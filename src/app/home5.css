@@ -87,3 +87,24 @@
   letter-spacing: -0.03em;
 }
 .h5-home .v3-section--tint { background: #eef3f0; }
+
+/* Dark bands: the canvas's drawn grid (42×37 hairlines fading out from the
+   centre at 21%) over its two greens. Painted on ::before, behind content. */
+.h5-home .v3-section--dark { position: relative; isolation: isolate; overflow: hidden; background-color: #06201a;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0); background-size: 28px 28px; }
+.h5-home .v3-section--dark.v3-testimonial { background: radial-gradient(60% 90% at 10% 100%, #0e4a3a, transparent 60%), #0a2b23; }
+.h5-home .v3-section--dark::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .21;
+  background-image: linear-gradient(90deg, #fff 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.5) 1px, transparent 1px);
+  background-size: 42px 37px;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000, transparent);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000, transparent);
+}
+/* Inline CTA: a rounded dark bar on the tinted band, as in the canvas. */
+.h5-home .v3-section--dark.v3-midcta { background: #eef3f0; --v3-pad: 0px; padding-bottom: 60px; }
+.h5-home .v3-midcta::before { display: none; }
+.h5-home .v3-midcta-inner {
+  padding: 34px 44px; border-radius: 36px; color: #fff;
+  background: radial-gradient(40% 140% at 80% 50%, #0e4f3d, transparent 70%), #06201a;
+}
+@media (max-width: 720px) { .h5-home .v3-midcta-inner { padding: 26px 24px; border-radius: 28px; } }
