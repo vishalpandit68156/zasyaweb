@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/seo';
 import { CASE_STUDIES, ECOSYSTEM_LAYERS, EUGENE, HENRY, HOW_WE_WORK, INDUSTRIES, INTELLIGENCE, PRODUCTS } from '@/data';
 import { HOME_CREATIVE, HOME_STEPS, HOME_VERTICAL_SLUGS, homeStepCase } from '@/data/navigation';
 import { WEDGES } from '@/data/wedges';
-import { CASE_PHOTOS, INDUSTRIES_PHOTO, INSIGHT_PHOTOS } from '@/data/photos';
+import { CASE_PHOTOS } from '@/data/photos';
 import { getAllInsights } from '@/lib/insights';
 import JsonLd from '@/components/JsonLd';
 import HeroDiagram from '@/components/home5/HeroDiagram';
@@ -17,7 +17,6 @@ import {
   ClientQuoteCarousel,
   FlowStrip,
   PageHero,
-  ProcessCard,
   PulseDot,
   Section,
   SectionHeader,
@@ -505,30 +504,43 @@ export default async function Home() {
           titleMaxCh={24}
           ledeMaxCh={62}
         />
-        <div className="v3-industries" data-r="two">
-          {/* §10 4a: the badge says the picture is illustrative, because it sits
-              beside a claim about work we have actually done. */}
-          <Photograph
-            photo={INDUSTRIES_PHOTO}
-            illustrative="Operations · illustrative"
-            sizes="(max-width: 1080px) 100vw, 56vw"
-            className="v3-industries-photo"
-          />
-          {/* Three separate cards stacked down the column, not one hairline
-              grid of three. The artboard gives each its own border and lift,
-              because each is a link to a different page. */}
-          <div className="v3-industry-list">
-            {HOME_VERTICAL_SLUGS.map((slug) => INDUSTRIES.find((i) => i.slug === slug)!).map((industry) => (
+        {/* Version 5: two large cards, one light and one dark. The chain chips are
+            the integration shorthand each industry page already uses; the three
+            rows are that industry's own focus list. */}
+        <div className="h5-inds">
+          {HOME_VERTICAL_SLUGS.map((slug) => INDUSTRIES.find((i) => i.slug === slug)!).map((industry, i) => {
+            const chain = IND_CHAIN[industry.slug] ?? [];
+            return (
               <Link
                 key={industry.slug}
                 href={`/industries/${industry.slug}/`}
-                className="v3-industry-card"
+                className="h5-ind"
+                data-dark={i === 1 ? '' : undefined}
               >
-                <h3 className="v3-industry-title">{industry.name} systems</h3>
-                <p className="v3-industry-focus">{industry.focus.slice(0, 3).join(' · ')}</p>
+                <span className="h5-ind-top">
+                  <span className="h5-ind-k">
+                    {String(i + 1).padStart(2, '0')} / {industry.name.toUpperCase()}
+                  </span>
+                  <span className="h5-ind-go" aria-hidden="true">
+                    ↗
+                  </span>
+                </span>
+                <h3 className="h5-ind-name">{industry.name} systems</h3>
+                <span className="h5-ind-chain">
+                  {chain.map((c, j) => (
+                    <span key={`${c}-${j}`} data-op={j % 2 ? '' : undefined} data-last={j === chain.length - 1 ? '' : undefined}>
+                      {c}
+                    </span>
+                  ))}
+                </span>
+                <span className="h5-ind-items">
+                  {industry.focus.slice(0, 3).map((f) => (
+                    <span key={f}>{f}</span>
+                  ))}
+                </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
         <p className="v3-industries-note">
           Automation isn&apos;t an industry. Reconciliation, ops and AI workflow work sits inside
@@ -547,15 +559,28 @@ export default async function Home() {
           titleMaxCh={22}
           ledeMaxCh={64}
         />
-        <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
-          {HOW_WE_WORK.map((step) => (
-            <article key={step.n} className="v3-card">
-              <ProcessCard index={step.n} title={step.t} body={step.d} />
+        <div className="h5-bar" aria-hidden="true">
+          {HOW_WE_WORK.map((step, i) => (
+            <span key={step.n} data-late={i >= 3 ? '' : undefined} />
+          ))}
+        </div>
+        <p className="h5-bar-k" aria-hidden="true">
+          <span>Find · Map · Build</span>
+          <span>Automate · Measure · Improve</span>
+        </p>
+        <div className="h5-steps">
+          {HOW_WE_WORK.map((step, i) => (
+            <article key={step.n} className="h5-step" data-late={i >= 3 ? '' : undefined}>
+              <div className="h5-step-head">
+                <h3>{step.t}</h3>
+                <span className="h5-step-n">{step.n}</span>
+              </div>
+              <p>{step.d}</p>
             </article>
           ))}
         </div>
         <div className="v3-section-action">
-          <Button href="/how-we-work" variant="out">
+          <Button href="/how-we-work" variant="pri">
             Our full engineering process
           </Button>
         </div>
@@ -579,9 +604,12 @@ export default async function Home() {
             part-filled row leaving the hairline ground bare, and a gutter grid
             has no ground to leave bare. */}
         <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
-          {ENGAGEMENT.map((step) => (
-            <article key={step.n} className="v3-card v3-engage">
-              <p className="v3-door-num">{step.n}</p>
+          {ENGAGEMENT.map((step, i) => (
+            <article key={step.n} className="v3-card v3-engage h5-engage" data-first={i === 0 ? '' : undefined}>
+              <p className="v3-door-num">
+                {step.n}
+                {i === 0 && <span className="h5-engage-tag">Most start here</span>}
+              </p>
               <h3 className="v3-cell-title">{step.t}</h3>
               <p className="v3-engage-lede">{step.d}</p>
               <p className="v3-engage-who">{step.who}</p>
@@ -599,7 +627,7 @@ export default async function Home() {
             steps={ENGAGEMENT.map((step) => ({ index: step.n, label: step.t }))}
             tone="light"
           />
-          <Button href="/estimate" variant="out">
+          <Button href="/estimate" variant="pri">
             Estimate a project
           </Button>
         </div>
@@ -644,19 +672,21 @@ export default async function Home() {
           titleMaxCh={26}
           ledeMaxCh={64}
         />
-        <div className="v3-posts" data-r="c3">
+        <div className="h5-posts">
           {latestInsights.map((post, i) => (
-            <Link key={post.slug} href={`/insights/${post.slug}`} className="v3-post-card">
-              <Photograph photo={INSIGHT_PHOTOS[i % INSIGHT_PHOTOS.length]} className="v3-post-photo" />
-              <span className="v3-post-cat">{post.tag}</span>
-              <h3 className="v3-post-title">{post.title}</h3>
-              <p className="v3-post-body">{post.desc}</p>
-              <span className="v3-post-go">Read →</span>
+            <Link key={post.slug} href={`/insights/${post.slug}`} className="h5-post" data-v={i % 3}>
+              <span className="h5-post-top">
+                <b>{post.tag}</b>
+              </span>
+              <h3 className="h5-post-title">{post.title}</h3>
+              <span className="h5-post-go">
+                Read<span aria-hidden="true">→</span>
+              </span>
             </Link>
           ))}
         </div>
         <div className="v3-section-action">
-          <Button href="/insights" variant="out">
+          <Button href="/insights" variant="pri">
             All insights
           </Button>
         </div>
@@ -716,11 +746,11 @@ export default async function Home() {
   );
 }
 
-/**
- * The hero console. V3 renders the four layers a second time here, with
- * shorter sub-item copy and a status word — hence `coversShort` and `status`
- * on the layer records rather than a second hand-written copy of the model.
- */
+/** The integration shorthand drawn on each industry card. Labels only, no figures. */
+const IND_CHAIN: Record<string, string[]> = {
+  logistics: ['EDI', '⇄', 'API', '→', 'TMS'],
+  ecommerce: ['Shopify', '⇄', 'Klaviyo', '→', 'Warehouse'],
+};
 
 /** The Build / Connect / Automate / Grow steps, resolved from the data so no label is renamed here. */
 function homeAccordionSteps(): AccordionStep[] {
