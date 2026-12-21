@@ -223,7 +223,7 @@
 body:has(.h5-home) .v3-cta { background: #fff; padding: 24px var(--v3-gut) 60px; overflow: visible; }
 body:has(.h5-home) .v3-cta::before { display: none; }
 body:has(.h5-home) .v3-cta-inner {
-  max-width: 1160px; padding: 48px 40px; border-radius: 28px; gap: 40px;
+  max-width: var(--v3-shell); padding: 48px 40px; border-radius: 28px; gap: 40px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
   background-color: var(--acc);
   background-image: linear-gradient(rgba(6,32,26,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(6,32,26,.06) 1px, transparent 1px);
