@@ -340,51 +340,77 @@ export default async function Home() {
           ledeMaxCh={64}
         />
 
-        {/* Decodes the chip colors on every card below. It is not decoration:
-            without it mint and white are two arbitrary chip styles. */}
-        <p className="v3-case-legend">
-          <span data-own="">Built by Zasya</span>
-          <span>Connected to</span>
-        </p>
-
-        <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
-          {cases.map(({ slug, lane, tag, title, desc, flow, study }) => (
-            <article key={slug} className="v3-card v3-card--media v3-case">
-              <div className="v3-case-figure">
+        {/* Version 5 layout: the first study is the featured band with its flow
+            spelled out; the rest are two cards. Every word is read off the same
+            case records the old card grid used. */}
+        {cases.slice(0, 1).map(({ slug, lane, title, desc, flow, study }) => (
+          <article key={slug} className="h5-feat">
+            <div className="h5-feat-main">
+              <p className="h5-feat-pills">
+                <span className="h5-pill-acc">Featured</span>
+                <span className="h5-pill-line">{lane}</span>
+              </p>
+              <h3 className="h5-feat-title">
+                <Link href={`/case-studies/${slug}`}>{title}</Link>
+              </h3>
+              <p className="h5-feat-desc">{desc}</p>
+              <p className="h5-feat-client">
+                <b>{study.client}</b>
+                <span>{study.duration}</span>
+              </p>
+            </div>
+            <div className="h5-feat-flow">
+              <p className="h5-feat-flow-k">The connected flow</p>
+              {flow.map((step, i) => (
+                <span key={step.label} className="h5-feat-row" {...(step.own ? { 'data-own': '' } : {})}>
+                  <i>{String(i + 1).padStart(2, '0')}</i>
+                  {step.label}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))}
+        <div className="h5-cases">
+          {cases.slice(1).map(({ slug, lane, tag, title, desc, flow, study }) => (
+            <article key={slug} className="h5-case">
+              <div className="h5-case-fig">
                 <Photograph photo={CASE_PHOTOS[slug]} className="v3-case-photo" />
-                <p className="v3-case-tag">{tag}</p>
+                <span className="h5-pill-acc h5-case-tag">{tag}</span>
               </div>
-              <div className="v3-card-body">
-                <p className="v3-case-lane">{lane}</p>
-                <h3 className="v3-case-title">
+              <div className="h5-case-body">
+                <p className="h5-case-lane">{lane}</p>
+                <h3 className="h5-case-title">
                   <Link href={`/case-studies/${slug}`}>{title}</Link>
                 </h3>
-                {/* Client and engagement shape, both read off the case record —
-                    nothing here is written twice. */}
-                <p className="v3-case-client">
-                  <i aria-hidden="true" />
-                  <span>
+                <p className="h5-case-desc">{desc}</p>
+                <div className="h5-case-foot">
+                  <p>
                     <b>{study.client}</b>
-                    <b>{study.duration}</b>
-                  </span>
-                </p>
-                <p className="v3-case-desc">{desc}</p>
-                <p className="v3-case-flow">
-                  {flow.map((step) => (
-                    <span key={step.label} {...(step.own ? { 'data-own': '' } : {})}>
-                      {step.label}
-                    </span>
-                  ))}
-                </p>
+                    <span>{study.duration}</span>
+                  </p>
+                  <p className="h5-case-chips">
+                    {flow.map((step) => (
+                      <span key={step.label} {...(step.own ? { 'data-own': '' } : {})}>
+                        {step.label}
+                      </span>
+                    ))}
+                  </p>
+                </div>
               </div>
             </article>
           ))}
         </div>
+        <div className="h5-case-bar">
+        <p className="v3-case-legend h5-legend">
+          <span data-own="">Built by Zasya</span>
+          <span>Connected to</span>
+        </p>
 
         <div className="v3-section-action">
           <Button href="/case-studies" variant="out">
             See all case studies
           </Button>
+        </div>
         </div>
       </Section>
 

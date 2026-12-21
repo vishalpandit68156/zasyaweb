@@ -108,3 +108,44 @@
   background: radial-gradient(40% 140% at 80% 50%, #0e4f3d, transparent 70%), #06201a;
 }
 @media (max-width: 720px) { .h5-home .v3-midcta-inner { padding: 26px 24px; border-radius: 28px; } }
+
+/* ── Case studies: featured band + two cards ────────────────────────────── */
+.h5-pill-acc { display: inline-block; padding: 7px 12px; border-radius: 999px; background: var(--acc); color: var(--ink); font: 500 12px var(--font-mono, monospace); letter-spacing: .02em; }
+.h5-pill-line { display: inline-block; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); font: 500 12px var(--font-mono, monospace); letter-spacing: .02em; }
+.h5-feat { display: flex; gap: 32px; flex-wrap: wrap; align-items: center; padding: 40px; border-radius: 28px; color: #fff; background: radial-gradient(80% 120% at 90% 100%, #0e4a3a, transparent 60%), #06201a; }
+.h5-feat-main { flex: 1 1 480px; min-width: 0; }
+.h5-feat-pills { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.h5-feat-title { margin: 22px 0 0; font: 600 clamp(28px, 3.4vw, 42px)/1.08 var(--font-inter, Inter, sans-serif); letter-spacing: -.035em; }
+.h5-feat-title a { color: inherit; text-decoration: none; }
+.h5-feat-desc { margin: 14px 0 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.75); }
+.h5-feat-client { margin: 24px 0 0; padding-left: 14px; border-left: 3px solid var(--acc); }
+.h5-feat-client b { display: block; font-size: 17px; }
+.h5-feat-client span { font: 500 11px var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.h5-feat-flow { flex: 1 1 320px; box-sizing: border-box; padding: 22px; border-radius: 20px; border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 8px; }
+.h5-feat-flow-k { margin: 0 0 6px; font: 500 11px var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.h5-feat-row { padding: 13px 16px; border-radius: 10px; font: 500 14px var(--font-mono, monospace); letter-spacing: .02em; background: rgba(255,255,255,.06); color: #fff; }
+.h5-feat-row i { font-style: normal; margin-right: 12px; color: rgba(255,255,255,.5); }
+.h5-feat-row[data-own] { background: var(--acc); color: var(--ink); }
+.h5-feat-row[data-own] i { color: rgba(6,32,26,.55); }
+.h5-cases { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.h5-case { display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: #fff; }
+.h5-case-fig { position: relative; height: 180px; background: #06201a; overflow: hidden; }
+.h5-case-fig .v3-case-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h5-case-fig img { object-fit: cover; }
+.h5-case-tag { position: absolute; left: 18px; top: 18px; z-index: 2; }
+.h5-case-body { padding: 26px 28px 28px; display: flex; flex-direction: column; flex: 1; }
+.h5-case-lane { margin: 0; font: 500 12px var(--font-mono, monospace); letter-spacing: .02em; color: #0b6e50; }
+.h5-case-title { margin: 10px 0 0; font: 600 24px/1.2 var(--font-inter, Inter, sans-serif); letter-spacing: -.02em; }
+.h5-case-title a { color: var(--ink); text-decoration: none; }
+.h5-case-desc { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #4b6a61; }
+.h5-case-foot { margin-top: auto; padding-top: 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.h5-case-foot p { margin: 0; }
+.h5-case-foot b { display: block; }
+.h5-case-foot span { font: 500 10.5px var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: #6d867f; }
+.h5-case-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.h5-case-chips span { padding: 6px 10px; border-radius: 999px; border: 1px solid #cfdcd6; background: #fff; color: #3d5c54; font: 500 11px var(--font-mono, monospace); letter-spacing: .02em; text-transform: none; }
+.h5-case-chips span[data-own] { background: #0b8a66; border-color: #0b8a66; color: #fff; }
+.h5-legend { margin: 24px 0 0; }
+@media (max-width: 720px) { .h5-feat { padding: 26px 22px; border-radius: 22px; } .h5-cases { grid-template-columns: 1fr; } }
+.h5-case-bar { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.h5-case-bar .h5-legend, .h5-case-bar .v3-section-action { margin: 0; }
