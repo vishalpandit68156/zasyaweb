@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Placeholder">
+    <rect width="1200" height="720" fill="#eceef1"/>
+    <rect x="8.0" y="8.0" width="1184" height="704" fill="none"
+          stroke="#b6bcc5" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <text x="600.0" y="354.0" font-size="22" fill="#5b6470" text-anchor="middle" dominant-baseline="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="600">Klaviyo revenue dashboard — email-attributed revenue, 12 months</text>
+    <text x="600.0" y="698" font-size="12" fill="#8b939e" text-anchor="middle" font-family="ui-monospace,monospace" letter-spacing="1.2">PLACEHOLDER · 1200×720 · feature screenshot</text>
+</svg>

@@ -1,0 +1,68 @@
+{
+  "_comment": "Zasya team roster. Source of truth for /team. Edit here to add/remove/reorder people. `photo` is a repo-local path under /public/assets/team. It used to hotlink WordPress media at zasyasolutions.com/wp-content/, which breaks the moment this site takes that domain — see doc/site-reference.md §12. Groups render in the order listed.",
+  "groups": [
+    {
+      "group": "Leadership",
+      "desc": "Strategy, operations, technology, and market direction.",
+      "members": [
+        { "name": "Anil Sharma", "role": "Strategist & Operation Head", "photo": "/assets/team/Anil-Sir.jpg" },
+        { "name": "Kshitij Sharma", "role": "Process & HR Head", "photo": "/assets/team/28.jpg" },
+        { "name": "Anoop Rajta", "role": "Engineering & Technology Head", "photo": "/assets/team/Anoop-Sir.jpg" },
+        { "name": "Himesh Sharma", "role": "Business & Market Penetration Head", "photo": "/assets/team/Himesh-Sir.jpg" }
+      ]
+    },
+    {
+      "group": "Engineering",
+      "desc": "Senior engineers who own outcomes end to end — from design to production.",
+      "members": [
+        { "name": "Arun Kumar", "role": "Front End & Project Lead", "photo": "/assets/team/Arun-Kumar.webp" },
+        { "name": "Gulshan Kumar", "role": "DevOps & Full Stack Lead", "photo": "/assets/team/Gulshan-Kumar.webp" },
+        { "name": "Nishant Verma", "role": "Full Stack Expert", "photo": "/assets/team/Nishant-Verma.webp" },
+        { "name": "Kartik Sharma", "role": "Full Stack Expert", "photo": "/assets/team/Kartik-Sharma.webp" },
+        { "name": "Shalini", "role": "Backend Expert", "photo": "/assets/team/Shalini.webp" },
+        { "name": "Rohit Gautam", "role": "Back-End Developer", "photo": "/assets/team/Rohit-Gautam.webp" },
+        { "name": "Ankit Sharma", "role": "Back-End Developer", "photo": "/assets/team/Ankit-Sharma.webp" },
+        { "name": "Avneesh", "role": "Front-End Developer", "photo": "/assets/team/Avneesh.webp" },
+        { "name": "Abhishek Sharma", "role": "DevOps Specialist", "photo": "/assets/team/Abhishek.jpg" },
+        { "name": "Aashish", "role": "CMS Development Associate", "photo": "/assets/team/Aashish.jpg" },
+        { "name": "Anjana", "role": "CMS Development Associate", "photo": "/assets/team/Anjana-png.png" },
+        { "name": "Aman", "role": "Frontend Development Trainee", "photo": "/assets/team/Aman.jpg" }
+      ]
+    },
+    {
+      "group": "Design & Creative",
+      "desc": "Systems-oriented designers and creatives who think in product and interaction flows.",
+      "members": [
+        { "name": "Ankush Thakur", "role": "UI/UX & Design Head", "photo": "/assets/team/Ankush-Thakur.webp" },
+        { "name": "Vishal Pandit", "role": "UI Designer & CMS Integration", "photo": "/assets/team/Vishal-Pandit.webp" },
+        { "name": "Abhineet Kumar", "role": "Email Designer & Klaviyo Expert", "photo": "/assets/team/Abhineet.jpg" },
+        { "name": "Aaditya Verma", "role": "Graphic Designer & Video Editor", "photo": "/assets/team/Aaditya.jpg" },
+        { "name": "Mahender", "role": "Video Editor", "photo": "/assets/team/Mahendar.jpg" }
+      ]
+    },
+    {
+      "group": "Growth, Marketing & SEO",
+      "desc": "Growth engineering — SEO, content, email systems, and lifecycle automation.",
+      "members": [
+        { "name": "Pooja Verma", "role": "SEO & Content Lead", "photo": "/assets/team/Pooja-Verma.webp" },
+        { "name": "Himani Sharma", "role": "SEO Content Writing & Business Specialist", "photo": "/assets/team/Himani.jpg" },
+        { "name": "Jitender Kumar", "role": "Digital Marketing Associate", "photo": "/assets/team/Jitender.jpg" }
+      ]
+    },
+    {
+      "group": "Quality Assurance",
+      "desc": "Testing discipline that keeps releases reliable.",
+      "members": [
+        { "name": "Lokesh Sharma", "role": "QA Associate", "photo": "/assets/team/Lokesh.jpg" }
+      ]
+    },
+    {
+      "group": "Business Development",
+      "desc": "Client partnerships, engagement, and growth.",
+      "members": [
+        { "name": "Saurabh Sharma", "role": "Business Development Executive", "photo": "/assets/team/Saurabh.jpg" },
+        { "name": "Jyoti Thakur", "role": "Business Development Associate", "photo": "/assets/team/Jyoti.jpg" }
+      ]
+    }
+  ]
+}
