@@ -239,3 +239,7 @@ body:has(.h5-home) .v3 [data-btn].v3-cta-secondary { color: #fff; border-color: 
 body:has(.h5-home) .v3-cta-note { color: rgba(255,255,255,.7); margin-top: 4px; }
 @media (max-width: 1080px) { body:has(.h5-home) .v3-cta-inner { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { body:has(.h5-home) .v3-cta-inner { padding: 32px 22px; border-radius: 22px; } }
+
+/* The testimonial band already paints its own grid (.v3-testimonial-bg); a
+   second one from the dark-band rule made two grids overlap. One grid only. */
+.h5-home .v3-testimonial::before { display: none; }
