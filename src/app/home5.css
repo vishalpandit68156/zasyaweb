@@ -73,3 +73,6 @@
 @media (max-width: 720px) { .h5-sys { padding: 20px; } .h5-sys-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); } .h5-sys-join { display: none; } }
 @media (prefers-reduced-motion: reduce) { .h5-acc-panel { transition: none; } }
 .h5-media { margin-top: 40px; }
+
+/* The site's global link underline reaches the SVG text inside the pill links. */
+.zsvg a, .zsvg a:hover, .zsvg a:focus-visible, .zsvg a text { text-decoration: none !important; }
