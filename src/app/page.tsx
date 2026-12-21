@@ -8,6 +8,9 @@ import { WEDGES } from '@/data/wedges';
 import { CASE_PHOTOS, INDUSTRIES_PHOTO, INSIGHT_PHOTOS } from '@/data/photos';
 import { getAllInsights } from '@/lib/insights';
 import JsonLd from '@/components/JsonLd';
+import HeroDiagram from '@/components/home5/HeroDiagram';
+import BuildAccordion, { type AccordionStep } from '@/components/home5/BuildAccordion';
+import './home5.css';
 import { BOOKING_LABEL, BOOKING_URL } from '@/lib/booking';
 import {
   Button,
@@ -251,7 +254,7 @@ export default async function Home() {
             </Button>
           </>
         }
-        aside={<EcosystemConsole />}
+        aside={<HeroDiagram />}
         /* The artboard puts the layer words inside the hero, between the
            heading and the lede — not in a band underneath it. */
         belowTitle={
@@ -302,7 +305,7 @@ export default async function Home() {
           Copy and links come from HOME_STEPS in `@/data/navigation`, the same
           file the nav and footer read, so the three cannot disagree. One proof
           case study per step. No figures: none of these has a register row. */}
-      <Section tone="tint">
+      <Section tone="light">
         <SectionHeader
           cut="display"
           eyebrow="How we work with you"
@@ -311,43 +314,14 @@ export default async function Home() {
           titleMaxCh={26}
           ledeMaxCh={68}
         />
-        <ol className="v3-steps" data-r="c4" aria-label="Build, Connect, Automate, Grow">
-          {HOME_STEPS.map((step) => {
-            const study = homeStepCase(step);
-            return (
-              <li key={step.id} className="v3-step" id={`step-${step.id}`}>
-                <span className="v3-step-num">{step.n}</span>
-                <h3 className="v3-step-title">{step.name}</h3>
-                <p className="v3-step-copy">{step.copy}</p>
-                <p className="v3-step-proof">
-                  <span className="v3-step-label">Proof</span>
-                  <Link href={`/case-studies/${study.slug}/`} data-step-case>
-                    {step.proof.line}
-                  </Link>
-                </p>
-                <p className="v3-step-pages">
-                  <Link href={step.page.href} data-step-page>
-                    {step.page.title} →
-                  </Link>
-                  {step.more.map((link) => (
-                    <Link key={link.href} href={link.href}>
-                      {link.title} →
-                    </Link>
-                  ))}
-                </p>
-                {step.id === 'grow' && (
-                  <p className="v3-step-media">
-                    <b>{HOME_CREATIVE.title}</b>
-                    <span>{HOME_CREATIVE.body}</span>
-                    <a href={HOME_CREATIVE.link.href} target="_blank" rel="noopener" data-step-media>
-                      {HOME_CREATIVE.link.title} ↗
-                    </a>
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <BuildAccordion steps={homeAccordionSteps()} />
+        <p className="v3-step-media h5-media">
+          <b>{HOME_CREATIVE.title}</b>
+          <span>{HOME_CREATIVE.body}</span>
+          <a href={HOME_CREATIVE.link.href} target="_blank" rel="noopener" data-step-media>
+            {HOME_CREATIVE.link.title} ↗
+          </a>
+        </p>
         <div className="v3-section-action">
           <Button href="/ecosystem/" variant="out">
             See how the parts connect
@@ -721,42 +695,16 @@ export default async function Home() {
  * shorter sub-item copy and a status word — hence `coversShort` and `status`
  * on the layer records rather than a second hand-written copy of the model.
  */
-/**
- * The hero aside — the console frame, holding the brand artwork.
- *
- * The frame is the book's console panel (§05 pattern 06): traffic lights and a
- * mono filename. What sits inside it on Home is the hero render, not a list.
- *
- * This used to draw the four ecosystem layers as console rows with status
- * pills. That was the V3 hero, and it survived the V3→V4 port untouched
- * because the port replaced sections rather than the parts inside them. The
- * artboard's hero has one subject and this is it.
- *
- * The image is decoration carrying the brand, not evidence — §10 rank 04 —
- * so its alt text describes the picture and claims nothing about a system.
- */
-function EcosystemConsole() {
-  return (
-    <div className="v3-console v3-console--art">
-      <div className="v3-console-bar">
-        <i />
-        <i />
-        <i />
-        <span>console.zasya — connected system, live</span>
-      </div>
-      <div className="v3-console-art">
-        <Image
-          src="/assets/hero-banner-brand.png"
-          alt="A connected system: data, apps and services rising from one hand"
-          /* The file's own pixels. It was declared square, and since the CSS
-             sets `height: auto` the browser reserved a square box and then
-             reflowed the whole fold ~6% when the bitmap decoded. */
-          width={1110}
-          height={1042}
-          priority
-          sizes="(max-width: 1080px) 100vw, 48vw"
-        />
-      </div>
-    </div>
-  );
+
+/** The Build / Connect / Automate / Grow steps, resolved from the data so no label is renamed here. */
+function homeAccordionSteps(): AccordionStep[] {
+  return HOME_STEPS.map((step) => ({
+    id: step.id,
+    n: step.n,
+    name: step.name,
+    copy: step.copy,
+    proofLine: step.proof.line,
+    proofHref: `/case-studies/${homeStepCase(step).slug}/`,
+    links: [step.page, ...step.more].map((l) => ({ title: l.title, href: l.href })),
+  }));
 }
