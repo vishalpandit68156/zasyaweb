@@ -1,52 +1,75 @@
-import Link from 'next/link';
+import { LIVE_SOLUTIONS, LIVE_SERVICES } from '@/data/livePages';
+import { mergedSlugs } from '@/data/mergedPages';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { SERVICE_PILLARS, SERVICES, SOLUTIONS, INDUSTRIES, CASE_STUDIES, INSIGHTS } from '@/data';
-import PageHero from '@/components/PageHero';
-import SectionHead from '@/components/SectionHead';
+import { Fragment } from 'react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { SERVICE_PILLARS, INDUSTRIES, CASE_STUDIES, TESTIMONIALS, FEATURED_CLIENTS } from '@/data';
+import type { Service } from '@/data';
+import { insightsBySlug } from '@/lib/insights';
+import { foldPillar, foldService } from '@/lib/folded';
+import { accentPhrase } from '@/lib/headingAccent';
 import FAQSection from '@/components/FAQSection';
 import CtaBlock from '@/components/CtaBlock';
 import JsonLd from '@/components/JsonLd';
+import QuoteSnippet from '@/components/QuoteSnippet';
+import {
+  ConsoleIndex,
+  DetailHero,
+  Figure,
+  GridCellLink,
+  serviceIcon,
+  CaseCard,
+  HairlineCell,
+  HairlineGrid,
+  IndexRow,
+  Section,
+  SectionHeader,
+  SelfFillingGrid,
+  ServiceArtwork,
+  StatPair,
+  StatusPill,
+  ClientQuoteCarousel,
+} from '@/components/v3';
+import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
+import { serviceJsonLd } from '@/lib/serviceLd';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const pillarParams = SERVICE_PILLARS.map((p) => ({ slug: p.slug }));
-  const serviceParams = SERVICES.map((s) => ({ slug: s.slug }));
+  const merged = new Set(mergedSlugs('services'));
+  const pillarParams = SERVICE_PILLARS.filter((p) => !merged.has(p.slug)).map((p) => ({ slug: p.slug }));
+  const serviceParams = LIVE_SERVICES.filter((s) => !merged.has(s.slug)).map((s) => ({ slug: s.slug }));
   return [...pillarParams, ...serviceParams];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const pillar = SERVICE_PILLARS.find((p) => p.slug === slug);
-  if (pillar) {
-    return {
-      title: pillar.seoTitle,
-      description: pillar.seoDesc,
-      alternates: { canonical: `https://zasyasolutions.com/services/${slug}/` },
-      openGraph: { title: pillar.seoTitle, description: pillar.seoDesc, url: `https://zasyasolutions.com/services/${slug}/` },
-    };
+  const url = `https://zasyasolutions.com/services/${slug}/`;
+  // `seoTitle` is the page's own title and no longer carries the brand — one
+  // place appends it, the root `template: '%s — Zasya Solutions'` in
+  // layout.tsx. This used to set `absolute`, which suppresses the template, and
+  // because these 21 strings were the ones that never had the suffix typed into
+  // them, all 21 service and pillar URLs shipped a <title> with no brand in it
+  // at all. `pageMeta` is the same object these four lines built by hand.
+  const entity = SERVICE_PILLARS.find((p) => p.slug === slug) ?? LIVE_SERVICES.find((x) => x.slug === slug);
+  if (entity) {
+    return pageMeta({ title: entity.seoTitle, description: entity.seoDesc, url });
   }
-  const service = SERVICES.find((s) => s.slug === slug);
-  if (service) {
-    return {
-      title: service.seoTitle,
-      description: service.seoDesc,
-      alternates: { canonical: `https://zasyasolutions.com/services/${slug}/` },
-      openGraph: { title: service.seoTitle, description: service.seoDesc, url: `https://zasyasolutions.com/services/${slug}/` },
-    };
-  }
-  return {};
+  // An unknown slug renders notFound(); NOT_FOUND_META is what stops the 404
+  // inheriting the root title and card as though it were a real page.
+  return NOT_FOUND_META;
 }
 
 // ── Engagement timeline used in service detail ──────────────────────────────
-const TIMELINE = [
-  ['Week 1', 'Discovery & diagnosis'],
-  ['Week 2', 'Technical design'],
-  ['Weeks 3–N', 'Build sprints'],
-  ['Final week', 'Handover & runbooks'],
+const TIMELINE: NonNullable<Service['engagementProcess']> = [
+  { phase: 'Week 1', title: 'Discovery & diagnosis' },
+  { phase: 'Week 2', title: 'Technical design' },
+  { phase: 'Weeks 3–N', title: 'Build sprints' },
+  { phase: 'Final week', title: 'Handover & runbooks' },
 ];
 
 export default async function ServiceOrPillarPage({ params }: Props) {
@@ -55,98 +78,292 @@ export default async function ServiceOrPillarPage({ params }: Props) {
   // ─── Pillar overview ───────────────────────────────────────────────────────
   const pillar = SERVICE_PILLARS.find((p) => p.slug === slug);
   if (pillar) {
-    const subs = SERVICES.filter((s) => s.pillar === pillar.slug);
+    const subs = LIVE_SERVICES.filter((s) => s.pillar === pillar.slug);
     const relatedSolutions = (pillar.relatedSolutionSlugs ?? [])
-      .map((sl) => SOLUTIONS.find((x) => x.slug === sl))
-      .filter(Boolean) as typeof SOLUTIONS;
+      .map((sl) => LIVE_SOLUTIONS.find((x) => x.slug === sl))
+      .filter(Boolean) as typeof LIVE_SOLUTIONS;
+    const pillarInsights = await insightsBySlug(pillar.relatedInsightSlugs ?? []);
+    // Copy from pages merged into this pillar (T-28775): whoFor extended in
+    // place, the rest in the same bands a service page draws for it.
+    const folded = foldPillar(pillar).record;
 
     const serviceSchema = {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: pillar.title,
       description: pillar.seoDesc,
-      provider: { '@type': 'Organization', name: 'Zasya Solutions', url: 'https://zasyasolutions.com' },
+      areaServed: 'Worldwide',
+      provider: { '@id': 'https://zasyasolutions.com/#organization' },
       url: `https://zasyasolutions.com/services/${slug}/`,
+      // The pillar's whole job is to be a parent of five services, and that
+      // relation was stated in the nav and the footer and nowhere a crawler
+      // reads. `hasOfferCatalog` is the same device the service pages use for
+      // their deliverables.
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: `${pillar.title} — services`,
+        itemListElement: subs.map((service) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: service.title,
+            url: `https://zasyasolutions.com/services/${service.slug}/`,
+          },
+        })),
+      },
     };
+
+    // The service pages have carried one since the V3 port; the four pillar
+    // pages sit at the same depth and emitted none.
+    const pillarBreadcrumbSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://zasyasolutions.com/' },
+        { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://zasyasolutions.com/services/' },
+        { '@type': 'ListItem', position: 3, name: pillar.title, item: `https://zasyasolutions.com/services/${slug}/` },
+      ],
+    };
+
+    // No artboard draws a pillar page, so this template has no drawing to
+    // conform to — but §07's alternation is a rule about the page, not about
+    // one drawing, and these four ran ink → white where every drawn detail
+    // template runs ink → tint. Two of the four bands are conditional, so the
+    // ground is computed over what renders rather than fixed per band.
+    const pillarBands: { key: string; node: (tone: 'tint' | undefined) => ReactNode }[] = [
+      {
+        key: 'capabilities',
+        node: (tone) => (
+          <Section tone={tone}>
+            <SectionHeader eyebrow="Capabilities" title="Services in this pillar." titleMaxCh={26} />
+            <div className="v3-idx-list">
+              {subs.map((sub, i) => (
+                <IndexRow
+                  key={sub.slug}
+                  href={`/services/${sub.slug}`}
+                  index={sub.num}
+                  title={sub.title}
+                  copy={sub.desc}
+                  last={i === subs.length - 1}
+                />
+              ))}
+            </div>
+          </Section>
+        ),
+      },
+      {
+        key: 'who-for',
+        node: (tone) => (
+          <Section tone={tone}>
+            <div className="v3-pairgrid" data-r="split">
+              <div>
+                <span className="v3-eyebrow">Who this is for</span>
+                <h3 className="v3-pair-title">The teams we do this work with.</h3>
+                <ul className="v3-prose">
+                  {folded.whoFor.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <span className="v3-eyebrow">What you get</span>
+                <h3 className="v3-pair-title">Our operating standard, every engagement.</h3>
+                <ul className="v3-prose">
+                  {pillar.promises.map((pr) => (
+                    <li key={pr}>{pr}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Section>
+        ),
+      },
+      ...(folded.problems.length > 0
+        ? [
+            {
+              key: 'folded-problems',
+              node: (tone: 'tint' | undefined) => (
+                <Section tone={tone}>
+                  <div className="v3-twoup" data-r="split">
+                    <SectionHeader eyebrow="The problem" title="Problems this service solves." titleMaxCh={26} />
+                    <ol className="v3-numlist">
+                      {folded.problems.map((prob, i) => (
+                        <li key={prob}>
+                          <span className="v3-numlist-n">{String(i + 1).padStart(2, '0')}</span>
+                          <span className="v3-numlist-t">{prob}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </Section>
+              ),
+            },
+          ]
+        : []),
+      ...(folded.whatWeDeliver.length > 0
+        ? [
+            {
+              key: 'folded-deliverables',
+              node: (tone: 'tint' | undefined) => (
+                <Section tone={tone}>
+                  <div className="v3-twoup" data-r="split">
+                    <SectionHeader eyebrow="What you get" title="Concrete deliverables, not activities." titleMaxCh={26} />
+                    <ul className="v3-prose">
+                      {folded.whatWeDeliver.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </Section>
+              ),
+            },
+          ]
+        : []),
+      ...(relatedSolutions.length > 0
+        ? [
+            {
+              key: 'solutions',
+              node: (tone: 'tint' | undefined) => (
+                <Section tone={tone}>
+                  <SectionHeader
+                    eyebrow="Related solutions"
+                    title={`Outcomes we deliver with ${pillar.title.toLowerCase()}.`}
+                    titleMaxCh={26}
+                  />
+                  <SelfFillingGrid>
+                    {relatedSolutions.map((sol) => (
+                      <GridCellLink
+                        key={sol.slug}
+                        href={`/solutions/${sol.slug}`}
+                        title={sol.title}
+                        body={sol.desc}
+                        bodyCut="prose"
+                        detail
+                        detailLabel="The solution"
+                      />
+                    ))}
+                  </SelfFillingGrid>
+                </Section>
+              ),
+            },
+          ]
+        : []),
+    ];
+
+    // "Further reading" closes the page: after the mechanism, the honest read,
+    // why-Zasya and the FAQ, so the related posts do not sit mid-page where
+    // they read like a footer. It used to be the last entry in `pillarBands`.
+    const pillarReading =
+      pillarInsights.length > 0 ? (
+        <Section>
+          <SectionHeader eyebrow="Reading" title="Further reading." titleMaxCh={26} />
+          <div>
+            {pillarInsights.map((a, i) => (
+              <IndexRow
+                key={a.slug}
+                href={`/insights/${a.slug}`}
+                index={String(i + 1).padStart(2, '0')}
+                title={a.title}
+                meta={`${a.tag} · ${a.read}`}
+                last={i === pillarInsights.length - 1}
+              />
+            ))}
+          </div>
+        </Section>
+      ) : null;
 
     return (
       <>
         <JsonLd data={serviceSchema} />
+        <JsonLd data={pillarBreadcrumbSchema} />
 
-        <PageHero
-          eyebrow={`Pillar ${pillar.num} · Services`}
-          title={pillar.title}
+        <DetailHero
+          eyebrow="Service pillar"
+          title={
+            <>
+              <span>{pillar.title}</span>
+              <span className="v3-h1-accent">{pillar.tagline}</span>
+            </>
+          }
           sub={pillar.intro}
-          breadcrumbs={[{ label: 'Services', href: '/services' }, { label: pillar.title }]}
-        />
-
-        {/* Sub-services list */}
-        <section className="section">
-          <div className="wrap">
-            <SectionHead eyebrow="Capabilities" title="Services in this" accent="pillar." />
-            <div className="svc-list reveal">
-              {subs.map((s) => (
-                <Link key={s.slug} href={`/services/${s.slug}`} className="svc-row" style={{ textDecoration: 'none' }}>
-                  <div className="svc-num">{s.num}</div>
-                  <div className="svc-name">{s.title}</div>
-                  <div className="svc-desc">{s.desc}</div>
-                  <span className="svc-arr">→</span>
-                </Link>
-              ))}
-            </div>
+          secondaryHref="/services"
+          secondaryLabel="All services"
+        >
+          <div className="v3-detail-side">
+            <ConsoleIndex items={subs.map((service) => ({ number: service.num, title: service.title }))} />
+            <StatPair
+              stats={[
+                { value: String(subs.length), label: 'Services in this pillar' },
+                { value: String(relatedSolutions.length), label: 'Solution paths' },
+              ]}
+              tone="dark"
+            />
           </div>
-        </section>
+        </DetailHero>
 
-        {/* Who this is for + Promises */}
-        <section className="section" style={{ background: 'var(--bg-2)' }}>
-          <div className="wrap">
-            <div className="g-2 reveal" style={{ gap: 64, alignItems: 'flex-start' }}>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>Who this is for</div>
-                <h3 className="h3" style={{ marginBottom: 24 }}>The teams we do this work with.</h3>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {pillar.whoFor.map((w, i) => (
-                    <li key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', fontSize: 15.5, lineHeight: 1.55, color: 'var(--body)' }}>
-                      <span style={{ color: 'var(--tq)', fontFamily: 'var(--mono)', fontSize: 13, marginTop: 1 }}>0{i + 1}</span>
-                      <span>{w}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>What you get</div>
-                <h3 className="h3" style={{ marginBottom: 24 }}>Our operating standard, every engagement.</h3>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {pillar.promises.map((w, i) => (
-                    <li key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', fontSize: 15.5, lineHeight: 1.55, color: 'var(--body)' }}>
-                      <span style={{ color: 'var(--tq)', fontFamily: 'var(--mono)', fontSize: 13, marginTop: 1 }}>✓</span>
-                      <span>{w}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
+        {pillarBands.map(({ key, node }, i) => (
+          <Fragment key={key}>{node(i % 2 === 0 ? 'tint' : undefined)}</Fragment>
+        ))}
 
-        {/* Related solutions */}
-        {relatedSolutions.length > 0 && (
-          <section className="section">
-            <div className="wrap">
-              <SectionHead eyebrow="Related solutions" title="Outcomes we" accent={`deliver with ${pillar.title}.`} />
-              <div className="g-3" style={{ gap: 20 }}>
-                {relatedSolutions.map((sol, i) => (
-                  <Link key={sol.slug} href={`/solutions/${sol.slug}`} className={`card solution-card reveal d${(i % 3) + 1}`} style={{ textDecoration: 'none' }}>
-                    <div className="sc-num">{sol.num} / {sol.tag}</div>
-                    <div className="sc-title">{sol.title}</div>
-                    <div className="sc-desc">{sol.desc}</div>
-                    <span className="sc-arrow">→</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
+        {folded.mechanism && (
+          <Section tone="deep">
+            <SectionHeader eyebrow="The mechanism" dot title="How one unit of work actually moves." tone="dark" titleMaxCh={26} />
+            <Figure
+              steps={folded.mechanism.steps}
+              branches={folded.mechanism.branches}
+              end={folded.mechanism.end}
+              caption={folded.mechanism.caption}
+              label={`How ${pillar.title.toLowerCase()} runs`}
+            />
+          </Section>
         )}
+
+        {folded.principlesSection && (
+          <Section tone="deep">
+            <SectionHeader eyebrow="The honest read" title={folded.principlesSection.title} tone="dark" titleMaxCh={26} />
+            {folded.principlesSection.fits && folded.principlesSection.refuses && (
+              <div className="v3-pairgrid v3-pairgrid--dark" data-r="split">
+                <div>
+                  <h3 className="v3-pair-title">We use it when</h3>
+                  <ul className="v3-prose v3-prose--dark">
+                    {folded.principlesSection.fits.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="v3-pair-title">We refuse it when</h3>
+                  <ul className="v3-prose v3-prose--dark">
+                    {folded.principlesSection.refuses.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+            <div className="v3-prose v3-prose--dark v3-section-action">
+              <blockquote>{folded.principlesSection.body}</blockquote>
+            </div>
+          </Section>
+        )}
+
+        {folded.whyZasya.length > 0 && (
+          <Section tone="deep">
+            <SectionHeader eyebrow={`Why Zasya for ${pillar.title}`} title="What makes us different." tone="dark" titleMaxCh={26} />
+            <SelfFillingGrid dark>
+              {folded.whyZasya.map((w) => (
+                <HairlineCell key={w.t} bg="ink2">
+                  <h3 className="v3-cell-title">{w.t}</h3>
+                  <p className="v3-cell-body--prose">{w.d}</p>
+                </HairlineCell>
+              ))}
+            </SelfFillingGrid>
+          </Section>
+        )}
+
+        {folded.faq.length > 0 && <FAQSection faqs={folded.faq} eyebrow={`${pillar.title} · FAQ`} tone="tint" />}
+
+        {pillarReading}
 
         <CtaBlock />
       </>
@@ -154,12 +371,14 @@ export default async function ServiceOrPillarPage({ params }: Props) {
   }
 
   // ─── Service detail ────────────────────────────────────────────────────────
-  const s = SERVICES.find((x) => x.slug === slug);
-  if (!s) notFound();
+  const rawService = LIVE_SERVICES.find((x) => x.slug === slug);
+  if (!rawService) notFound();
+  // Copy from pages merged into this one (T-28775), appended to its own lists.
+  const s = foldService(rawService).record;
 
   const relatedSolutions = (s.relatedSolutionSlugs ?? [])
-    .map((sl) => SOLUTIONS.find((x) => x.slug === sl))
-    .filter(Boolean) as typeof SOLUTIONS;
+    .map((sl) => LIVE_SOLUTIONS.find((x) => x.slug === sl))
+    .filter(Boolean) as typeof LIVE_SOLUTIONS;
 
   const relatedIndustries = (s.relatedIndustrySlugs ?? [])
     .map((sl) => INDUSTRIES.find((x) => x.slug === sl))
@@ -169,315 +388,474 @@ export default async function ServiceOrPillarPage({ params }: Props) {
     .map((sl) => CASE_STUDIES.find((x) => x.slug === sl))
     .filter(Boolean) as typeof CASE_STUDIES;
 
-  const relatedInsights = (s.relatedInsightSlugs ?? [])
-    .map((sl) => INSIGHTS.find((x) => x.slug === sl))
-    .filter(Boolean) as typeof INSIGHTS;
+  const testimonial = TESTIMONIALS.find((t) => t.id === (s.testimonialId ?? ''));
+  // A named client's quote gets their portrait and title, not a bare cite.
+  const namedClient = FEATURED_CLIENTS.find((c) => c.testimonialId === s.testimonialId);
 
-  const serviceSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: s.title,
-    description: s.seoDesc,
-    provider: { '@type': 'Organization', name: 'Zasya Solutions', url: 'https://zasyasolutions.com' },
-    url: `https://zasyasolutions.com/services/${slug}/`,
-  };
+  // Merged corpus, not the local INSIGHTS array — a WordPress article is
+  // linkable from here too. See insightsBySlug() for why it goes through one
+  // helper.
+  const relatedInsights = await insightsBySlug(s.relatedInsightSlugs ?? []);
 
-  const faqSchema = s.faq.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: s.faq.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  } : null;
+  const relatedServices = (s.relatedServiceSlugs ?? [])
+    .map((sl) => LIVE_SERVICES.find((x) => x.slug === sl))
+    .filter(Boolean) as typeof LIVE_SERVICES;
+
+  const engagement = s.engagementProcess ?? TIMELINE;
+
+  // The hero eyebrow names the pillar this service sits under, which is what
+  // the V4 artboard draws ("Service · Core Engineering"). It used to render
+  // `s.num` — the C4 / A2 / R1 scheme — which indexes the service inside its
+  // pillar and means nothing to a reader who has not seen the /services list.
+  const pillarTitle = SERVICE_PILLARS.find((p) => p.slug === s.pillar)?.title;
+
+  // Service + BreadcrumbList, and no FAQPage: see `serviceJsonLd`.
+  const jsonLd = serviceJsonLd(s, slug);
+
+  // ── The drawn order ─────────────────────────────────────────────────────
+  // `service-ai-workflow-automation.dc.html` is the only complete service
+  // artboard (doc/v4-conformance.md §6b); the other sixteen are three-section
+  // stubs, so it stands in for all seventeen. It draws fourteen bands:
+  //
+  //   ① Hero·ink   ② Problems·tint   ③ Deliverables·white
+  //   ④ Mechanism·ink   ⑤ Engagement·tint   ⑥ Where it fits·ink
+  //   ⑦ Work·white   ⑧ Solutions·tint   ⑨ Related services·white
+  //   ⑩ Difference·ink   ⑪ FAQ·tint   ⑫ Sectors·white
+  //   ⑬ Further reading·tint   ⑭ CTA·accent
+  //
+  // Strip the three ink bands and the light ones alternate perfectly — which
+  // is why ④, ⑥ and ⑩ can be absent without disturbing the metre.
+  //
+  // A *light* band cannot be gated the same way, and seven of these nine are.
+  // `relatedCases` is empty on three services and `relatedIndustries` on three,
+  // so a fixed `tone="tint"` per band ran `tint → tint` on exactly the slugs
+  // with the least to say. Rather than pad those pages with weak pairings —
+  // `content-map.md`: "empty beats a weak pairing" — the ground is decided
+  // here, over the bands that actually render. Light bands alternate from
+  // tint, as drawn, however many of them survive.
+  const light: { key: string; node: (tone: 'tint' | undefined) => ReactNode }[] = [];
+
+  // ② The header sits beside the list, not above it — the drawn `.8fr/1.2fr`
+  //    split. The count is deliberately not asserted: the artboard says "Five
+  //    failure modes" and `problems` runs four to six across the seventeen.
+  if (s.problems && s.problems.length > 0) {
+    light.push({
+      key: 'problems',
+      node: (tone) => (
+        <Section tone={tone}>
+          <div className="v3-twoup" data-r="split">
+            <SectionHeader eyebrow="The problem" title="Problems this service solves." titleMaxCh={26} />
+            <ol className="v3-numlist">
+              {s.problems!.map((prob, i) => (
+                <li key={prob}>
+                  <span className="v3-numlist-n">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="v3-numlist-t">{prob}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
+      ),
+    });
+  }
+
+  // Named bands (T-28784): store builds, custom apps and logic, integrations,
+  // proof. Same primitives as the industry pillar's "What we connect" band, and
+  // in `light` so the tint/white metre is computed over what renders.
+  (s.sections ?? []).forEach((sec, i) => {
+    light.push({
+      key: `section-${i}`,
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader eyebrow={sec.eyebrow} title={sec.title} lede={sec.lede} titleMaxCh={26} ledeMaxCh={62} />
+          <SelfFillingGrid>
+            {sec.items.map((item) => (
+              <HairlineCell key={item.name}>
+                <h3 className="v3-cell-title">{item.name}</h3>
+                <p className="v3-cell-body--prose">{item.body}</p>
+                {item.link && (
+                  <p className="v3-cell-body--prose">
+                    <Link href={item.link.href}>{item.link.label} →</Link>
+                  </p>
+                )}
+              </HairlineCell>
+            ))}
+          </SelfFillingGrid>
+          {sec.link && (
+            <div className="v3-section-action">
+              <Link href={sec.link.href}>{sec.link.label} →</Link>
+            </div>
+          )}
+        </Section>
+      ),
+    });
+  });
+
+  // ③ A framed two-cell pair with h3 headings at the card scale — not two
+  //    section h2s in a `.v3-twoup--even`. That construction was the loudest
+  //    type defect on the industry and solution pages and it was the same one
+  //    here (doc/v4-conformance.md §3). The stack is a list, as drawn; chips
+  //    were a V3 habit. `whoFor` closes the pair as the drawn "Built for these
+  //    teams" strip rather than standing as a band of its own.
+  light.push({
+    key: 'deliverables',
+    node: (tone) => (
+      <Section tone={tone}>
+        <div className="v3-pairgrid v3-pairgrid--wide" data-r="split">
+          <div>
+            <span className="v3-eyebrow">What you get</span>
+            <h3 className="v3-pair-title">Concrete deliverables, not activities.</h3>
+            <ul className="v3-prose">
+              {s.whatWeDeliver.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <span className="v3-eyebrow">The stack</span>
+            <h3 className="v3-pair-title">What this is built on.</h3>
+            <ul className="v3-outcard-list">
+              {s.stack.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {s.whoFor && s.whoFor.length > 0 && (
+          <div className="v3-pairfoot">
+            <p className="v3-pairfoot-label">Built for these teams</p>
+            <ul className="v3-outcard-list">
+              {s.whoFor.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+    ),
+  });
+
+  // ⑤ The phase label is the cell numeral, not a `.v3-step` rail: V3's rail is
+  //    60px and sized for "01", and these read "Weeks 3–N". The drawn progress
+  //    bar does not port — it renders a completion proportion nothing carries.
+  light.push({
+    key: 'engagement',
+    node: (tone) => (
+      <Section tone={tone}>
+        <SectionHeader eyebrow="Typical engagement" title="How the weeks run." titleMaxCh={26} />
+        <HairlineGrid cols={4}>
+          {engagement.map((step) => (
+            <HairlineCell key={step.phase}>
+              <p className="v3-cell-n">{step.phase.toUpperCase()}</p>
+              <h3 className="v3-cell-title">{step.title}</h3>
+              {step.body && <p className="v3-cell-body--prose">{step.body}</p>}
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
+      </Section>
+    ),
+  });
+
+  // ⑦ Proof, and it moved. It used to render after the FAQ and the industries
+  //    band; the drawing puts the work before the pages that link away.
+  if (relatedCases.length > 0) {
+    light.push({
+      key: 'work',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader eyebrow="Proof" title="Work in this area." titleMaxCh={26} />
+          <HairlineGrid cols={2}>
+            {relatedCases.map((cs) => (
+              <CaseCard
+                key={cs.slug}
+                href={`/case-studies/${cs.slug}`}
+                label={cs.tag}
+                proof={cs.hasVideo ? 'Client video testimonial' : cs.proofLabel}
+                title={cs.title}
+                summary={cs.summary}
+              />
+            ))}
+          </HairlineGrid>
+          {testimonial && (
+            <div className="v3-section-action">
+              {namedClient ? (
+                <ClientQuoteCarousel clients={[namedClient]} variant="card" />
+              ) : (
+                <QuoteSnippet {...testimonial} />
+              )}
+            </div>
+          )}
+        </Section>
+      ),
+    });
+  }
+
+  // ⑧
+  if (relatedSolutions.length > 0) {
+    light.push({
+      key: 'solutions',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader
+            eyebrow="Solutions"
+            title="Where this shows up."
+            lede="The outcome-oriented engagements this service powers."
+            titleMaxCh={26}
+            ledeMaxCh={62}
+          />
+          <HairlineGrid cols={2}>
+            {relatedSolutions.map((sol) => (
+              <GridCellLink
+                key={sol.slug}
+                href={`/solutions/${sol.slug}`}
+                title={sol.title}
+                body={sol.desc}
+                bodyCut="prose"
+                detail
+                detailLabel="The solution"
+              />
+            ))}
+          </HairlineGrid>
+        </Section>
+      ),
+    });
+  }
+
+  // ⑨ Self-filling: `relatedServiceSlugs` runs three to five, and a trailing
+  //    partial row left an orphan cell hanging in a dead column.
+  if (relatedServices.length > 0) {
+    light.push({
+      key: 'related-services',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader eyebrow="Related services" title="Services that work alongside this." titleMaxCh={26} />
+          <SelfFillingGrid>
+            {relatedServices.map((svc) => (
+              <GridCellLink
+                key={svc.slug}
+                href={`/services/${svc.slug}`}
+                icon={serviceIcon(svc.slug)}
+                title={svc.title}
+                body={svc.shortDescription ?? svc.desc}
+                bodyCut="prose"
+                detail
+              />
+            ))}
+          </SelfFillingGrid>
+        </Section>
+      ),
+    });
+  }
+
+  // ⑪ `FAQSection` grew a `tone` prop when the industry template hit this same
+  //    problem; it defaults to tint, so it has to be told when it is the white
+  //    one in the sequence.
+  if (s.faq.length > 0) {
+    light.push({
+      key: 'faq',
+      node: (tone) => <FAQSection faqs={s.faq} eyebrow={`${s.title} · FAQ`} tone={tone ?? 'light'} />,
+    });
+  }
+
+  // ⑫
+  if (relatedIndustries.length > 0) {
+    light.push({
+      key: 'industries',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader
+            eyebrow="Industries"
+            title="Relevant sectors."
+            lede="Industries where this service is most commonly applied."
+            titleMaxCh={26}
+            ledeMaxCh={62}
+          />
+          <SelfFillingGrid>
+            {relatedIndustries.map((ind) => (
+              <GridCellLink
+                key={ind.slug}
+                href={`/industries/${ind.slug}/`}
+                title={ind.name}
+                body={ind.desc}
+                bodyCut="prose"
+                detail
+                detailLabel="The sector"
+              />
+            ))}
+          </SelfFillingGrid>
+        </Section>
+      ),
+    });
+  }
+
+  // ⑬ Index rows, as drawn — `[data-idx]`, a numeral and a mono meta line, not
+  //    a card grid.
+  if (relatedInsights.length > 0) {
+    light.push({
+      key: 'reading',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader eyebrow="Reading" title="Further reading." titleMaxCh={26} />
+          <div>
+            {relatedInsights.map((a, i) => (
+              <IndexRow
+                key={a.slug}
+                href={`/insights/${a.slug}`}
+                index={String(i + 1).padStart(2, '0')}
+                title={a.title}
+                meta={`${a.tag} · ${a.read}`}
+                last={i === relatedInsights.length - 1}
+              />
+            ))}
+          </div>
+        </Section>
+      ),
+    });
+  }
+
+  // Alternate from tint over whatever survived, then look each band up by key
+  // so the ink bands can still be written in their drawn positions below.
+  const ground = new Map(light.map((b, i) => [b.key, i % 2 === 0 ? ('tint' as const) : undefined]));
+  const band = (key: string) => light.find((b) => b.key === key)?.node(ground.get(key));
 
   return (
     <>
-      <JsonLd data={serviceSchema} />
-      {faqSchema && <JsonLd data={faqSchema} />}
+      {jsonLd.map((node, i) => (
+        <JsonLd key={i} data={node} />
+      ))}
 
-      <PageHero
-        eyebrow={`Service · ${s.num}`}
-        title={s.title}
+      {/* ① */}
+      <DetailHero
+        eyebrow={pillarTitle ? `Service · ${pillarTitle}` : 'Service'}
+        /* `h1Accent` is optional and absent on sixteen of the seventeen
+           records, which is correct — sixteen service artboards draw an
+           unaccented h1. `accentPhrase` returns the bare string when the field
+           is unset, so this stays a plain heading everywhere but
+           `ai-workflow-automation`, whose board is the one that draws an inline
+           accent. See the field's note in `src/data/index.ts`. */
+        title={accentPhrase(s.h1 ?? s.title, s.h1Accent)}
         sub={s.desc}
-        breadcrumbs={[{ label: 'Services', href: '/services' }, { label: s.title }]}
+        note={s.heroNote}
+        secondaryHref="/case-studies"
+        secondaryLabel="See case studies"
+        art
+        h1MaxCh={22}
+        meta={s.klaviyoBadge ? <StatusPill label="Klaviyo Partner Program" tone="accent" /> : undefined}
       >
-        {s.klaviyoBadge && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '8px 16px', borderRadius: 8, border: '1px solid rgba(12,202,217,.25)', background: 'rgba(12,202,217,.06)', marginTop: 24 }}>
-            <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#0ccad9' }} />
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 11.5, color: '#0ccad9', letterSpacing: '.04em', fontWeight: 600 }}>Official Klaviyo Partner</span>
-          </div>
-        )}
-      </PageHero>
+        <ServiceArtwork variant={s.slug} />
+      </DetailHero>
 
-      {/* Problems this service solves */}
-      {s.problems && s.problems.length > 0 && (
-        <section className="section" style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Common challenges" title="Problems this" accent="service solves." />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14, marginTop: 36 }}>
-              {s.problems.map((prob, i) => (
-                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '16px 18px', background: '#fff', border: '1px solid var(--line)', borderRadius: 12 }}>
-                  <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(12,202,217,.12)', border: '1px solid rgba(12,202,217,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}>
-                    <svg width="8" height="6" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#0ccad9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  </span>
-                  <span style={{ fontSize: 14.5, color: 'var(--ink-3)', lineHeight: 1.55 }}>{prob}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      {band('problems')}
+      {(s.sections ?? []).map((_, i) => (
+        <Fragment key={i}>{band(`section-${i}`)}</Fragment>
+      ))}
+      {band('deliverables')}
+
+      {/* ④ §10's figure for a service page: "a pipeline with a decision gate".
+          One figure per page at most, and it describes a mechanism we have
+          actually built — so it is per-service data, and most services carry
+          none. Ink, so gating it is metre-safe. */}
+      {s.mechanism && (
+        <Section tone="deep">
+          <SectionHeader
+            eyebrow="The mechanism"
+            dot
+            title="How one unit of work actually moves."
+            tone="dark"
+            titleMaxCh={26}
+          />
+          <Figure
+            steps={s.mechanism.steps}
+            branches={s.mechanism.branches}
+            end={s.mechanism.end}
+            caption={s.mechanism.caption}
+            label={`How ${s.title.toLowerCase()} runs`}
+          />
+        </Section>
       )}
 
-      {/* Deliverables + Engagement timeline */}
-      <section className="section">
-        <div className="wrap">
-          <div className="g-2" style={{ gap: 64 }}>
-            {/* What we deliver */}
-            <div className="reveal">
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--teal)', textTransform: 'uppercase', letterSpacing: '.08em' }}>— What we deliver</span>
-              <h3 style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 28, color: 'var(--ink-2)', marginTop: 14, marginBottom: 24, letterSpacing: '-.02em' }}>Concrete deliverables, not activities.</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {s.whatWeDeliver.map((item, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '28px 1fr', gap: 12, alignItems: 'start' }}>
-                    <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(12,202,217,.12)', border: '1px solid rgba(12,202,217,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#0ccad9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </div>
-                    <span style={{ fontSize: 15, color: 'var(--ink-3)', lineHeight: 1.55 }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+      {band('engagement')}
 
-            {/* Engagement timeline + Stack */}
-            <div className="reveal" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div style={{ background: 'var(--bg-2)', border: '1px solid var(--line)', borderRadius: 20, padding: 32 }}>
-                <span style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--teal)', textTransform: 'uppercase', letterSpacing: '.08em' }}>— Typical engagement</span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 0, marginTop: 20 }}>
-                  {(s.engagementProcess ?? TIMELINE.map(([t, d]) => ({ phase: t, title: d }))).map((step, i, arr) => (
-                    <div key={step.phase} style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 16, padding: '16px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--line)' : 'none' }}>
-                      <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--muted)', letterSpacing: '.04em' }}>{step.phase}</div>
-                      <div style={{ fontFamily: 'var(--serif)', fontSize: 17, color: 'var(--ink)', letterSpacing: '-0.015em' }}>{step.title}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {s.stack.length > 0 && (
-                <div style={{ background: '#081a1c', border: '1px solid rgba(255,255,255,.06)', borderRadius: 14, padding: '22px 24px' }}>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'rgba(255,255,255,.4)', textTransform: 'uppercase', letterSpacing: '.08em' }}>— Tech we use</span>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-                    {s.stack.map((t) => (
-                      <span key={t} style={{ fontFamily: 'var(--mono)', fontSize: 11.5, color: '#0ccad9', background: 'rgba(12,202,217,.08)', border: '1px solid rgba(12,202,217,.2)', borderRadius: 6, padding: '5px 11px' }}>{t}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Who it's for */}
-      {s.whoFor && s.whoFor.length > 0 && (
-        <section className="section" style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Who it's for" title="Built for" accent="these teams." />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 32 }}>
-              {s.whoFor.map((w) => (
-                <span key={w} style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--teal)', background: 'rgba(10,160,146,.08)', border: '1px solid rgba(10,160,146,.2)', padding: '8px 16px', borderRadius: 20 }}>{w}</span>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Service areas */}
-      {s.serviceSections && s.serviceSections.length > 0 && (
-        <section className="section">
-          <div className="wrap">
-            <SectionHead eyebrow="Service areas" title="What we" accent="cover." />
-            <div className="g-2" style={{ gap: 16, marginTop: 36 }}>
-              {s.serviceSections.map((sec, i) => (
-                <div key={i} className={`card reveal d${(i % 2) + 1}`}>
-                  <div className="eyebrow" style={{ marginBottom: 10 }}>0{i + 1}</div>
-                  <h3 style={{ fontFamily: 'var(--serif)', fontSize: 20, color: 'var(--ink)', letterSpacing: '-0.015em', marginBottom: 10 }}>{sec.title}</h3>
-                  <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.65 }}>{sec.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* AI Tool / Copilot differentiator */}
-      {s.aiTool && (
-        <section className="section" style={{ background: '#040e0f', borderTop: '1px solid rgba(255,255,255,.06)' }}>
-          <div className="wrap">
-            <div className="g-2" style={{ gap: 48, alignItems: 'start' }}>
+      {/* ⑥ The honest read — where the approach fits and where it does not. The
+          opposed pair is `.v3-pairgrid` on ink rather than a second component:
+          one primitive, two grounds (§05d). The pull-quote goes through
+          `.v3-prose--dark`, one of the four sanctioned accent left borders,
+          rather than minting a tenth. */}
+      {s.principlesSection && (
+        <Section tone="deep">
+          <SectionHeader
+            eyebrow="The honest read"
+            title={s.principlesSection.title}
+            tone="dark"
+            titleMaxCh={26}
+          />
+          {s.principlesSection.fits && s.principlesSection.refuses && (
+            <div className="v3-pairgrid v3-pairgrid--dark" data-r="split">
               <div>
-                <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#0ccad9', textTransform: 'uppercase', letterSpacing: '.08em' }}>— Built-in tool</span>
-                <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 'clamp(22px,2.6vw,34px)', color: '#fff', letterSpacing: '-.025em', lineHeight: 1.2, marginTop: 14, marginBottom: 16 }}>
-                  {s.aiTool.name}<em>.</em>
-                </h2>
-                <p style={{ fontSize: 16, color: 'rgba(255,255,255,.7)', lineHeight: 1.65, marginBottom: 28 }}>{s.aiTool.desc}</p>
-                <Link
-                  href="/contact"
-                  style={{ display: 'inline-block', background: 'var(--teal)', color: '#fff', fontFamily: 'var(--mono)', fontSize: 12.5, letterSpacing: '.03em', padding: '13px 26px', borderRadius: 8, textDecoration: 'none' }}
-                >
-                  {s.aiTool.ctaLabel} <span className="icon-arrow" aria-hidden="true" />
-                </Link>
-                {s.aiTool.ctaNote && (
-                  <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,.4)', lineHeight: 1.6, marginTop: 16 }}>{s.aiTool.ctaNote}</p>
-                )}
+                <h3 className="v3-pair-title">We use it when</h3>
+                <ul className="v3-prose v3-prose--dark">
+                  {s.principlesSection.fits.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'rgba(255,255,255,.4)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 4 }}>What it does</span>
-                {s.aiTool.features.map((f, i) => (
-                  <div key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                    <span style={{ width: 22, height: 22, borderRadius: 6, background: 'rgba(12,202,217,.12)', border: '1px solid rgba(12,202,217,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#0ccad9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    </span>
-                    <span style={{ fontSize: 14, color: 'rgba(255,255,255,.65)', lineHeight: 1.6 }}>{f}</span>
-                  </div>
-                ))}
+              <div>
+                <h3 className="v3-pair-title">We refuse it when</h3>
+                <ul className="v3-prose v3-prose--dark">
+                  {s.principlesSection.refuses.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
               </div>
             </div>
+          )}
+          <div className="v3-prose v3-prose--dark v3-section-action">
+            <blockquote>{s.principlesSection.body}</blockquote>
           </div>
-        </section>
+        </Section>
       )}
 
-      {/* Related solutions */}
-      {relatedSolutions.length > 0 && (
-        <section className="section" style={{ background: 'var(--bg-2)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Solutions" title="Where this shows up" lead="The outcome-oriented engagements this service powers." />
-            <div className="g-2" style={{ gap: 20 }}>
-              {relatedSolutions.map((sol, i) => (
-                <Link key={sol.slug} href={`/solutions/${sol.slug}`} className={`card solution-card reveal d${i + 1}`} style={{ textDecoration: 'none' }}>
-                  <div className="sc-num">{sol.num} / {sol.tag}</div>
-                  <div className="sc-title">{sol.title}</div>
-                  <div className="sc-desc">{sol.desc}</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16 }}>
-                    {sol.outcomes.map((o) => (
-                      <span key={o} style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--teal)', background: 'rgba(10,160,146,.08)', border: '1px solid rgba(10,160,146,.2)', padding: '4px 9px', borderRadius: 6 }}>{o}</span>
-                    ))}
-                  </div>
-                  <span className="sc-arrow">→</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {band('work')}
+      {band('solutions')}
+      {band('related-services')}
 
-      {/* Related services */}
-      {s.relatedServiceSlugs && s.relatedServiceSlugs.length > 0 && (() => {
-        const relatedSvcs = s.relatedServiceSlugs!
-          .map((sl) => SERVICES.find((x) => x.slug === sl))
-          .filter(Boolean) as typeof SERVICES;
-        return relatedSvcs.length > 0 ? (
-          <section className="section">
-            <div className="wrap">
-              <SectionHead eyebrow="Related services" title="Services that work" accent="alongside this." />
-              <div className="g-3" style={{ gap: 16, marginTop: 36 }}>
-                {relatedSvcs.map((svc, i) => (
-                  <Link key={svc.slug} href={`/services/${svc.slug}`} className={`card reveal d${(i % 3) + 1}`} style={{ textDecoration: 'none' }}>
-                    <div className="eyebrow" style={{ marginBottom: 10 }}>{svc.num} · {svc.pillar.replace(/-/g, ' ')}</div>
-                    <h3 style={{ fontFamily: 'var(--serif)', fontSize: 18, color: 'var(--ink)', letterSpacing: '-0.015em', marginBottom: 10, lineHeight: 1.3 }}>{svc.title}</h3>
-                    <p style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.6 }}>{svc.desc.slice(0, 110)}…</p>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 16, color: 'var(--teal)', fontFamily: 'var(--mono)', fontSize: 12 }}>Explore <span className="icon-arrow" aria-hidden="true" /></span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null;
-      })()}
-
-      {/* Why Zasya */}
+      {/* ⑩ `deep`, not `dark`. All three drawn mid-page dark bands are `--ink`;
+          `.v3-section--dark` is `--ink2`, which is the card surface. */}
       {s.whyZasya && s.whyZasya.length > 0 && (
-        <section className="section" style={{ background: '#040e0f' }}>
-          <div className="wrap">
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#0ccad9', textTransform: 'uppercase', letterSpacing: '.08em' }}>— Why Zasya for {s.title}</span>
-            <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 400, fontSize: 'clamp(24px,3vw,36px)', color: '#fff', letterSpacing: '-.025em', lineHeight: 1.15, marginTop: 14, marginBottom: 36 }}>What makes us different<em>.</em></h2>
-            <div className="g-3" style={{ gap: 20 }}>
-              {s.whyZasya.map((w, i) => (
-                <div key={i} style={{ background: 'rgba(255,255,255,.03)', border: '1px solid rgba(255,255,255,.08)', borderRadius: 14, padding: '28px 26px' }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(12,202,217,.1)', border: '1px solid rgba(12,202,217,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
-                    <svg width="14" height="11" viewBox="0 0 14 11" fill="none"><path d="M1 5.5l4 4 8-8" stroke="#0ccad9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  </div>
-                  <div style={{ fontFamily: 'var(--serif)', fontSize: 17, color: '#fff', marginBottom: 10 }}>{w.t}</div>
-                  <div style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', lineHeight: 1.65 }}>{w.d}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Section tone="deep">
+          <SectionHeader
+            eyebrow={`Why Zasya for ${s.title}`}
+            title="What makes us different."
+            tone="dark"
+            titleMaxCh={26}
+          />
+          <SelfFillingGrid dark>
+            {s.whyZasya.map((w) => (
+              <HairlineCell key={w.t} bg="ink2">
+                <h3 className="v3-cell-title">{w.t}</h3>
+                <p className="v3-cell-body--prose">{w.d}</p>
+              </HairlineCell>
+            ))}
+          </SelfFillingGrid>
+        </Section>
       )}
 
-      {/* FAQ */}
-      {s.faq.length > 0 && (
-        <FAQSection faqs={s.faq} eyebrow={`${s.title} — FAQ`} />
-      )}
+      {band('faq')}
+      {band('industries')}
+      {band('reading')}
 
-      {/* Related industries */}
-      {relatedIndustries.length > 0 && (
-        <section className="section" style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Industries" title="Relevant" accent="sectors." lead="Industries where this service is most commonly applied." />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 32 }}>
-              {relatedIndustries.map((ind) => (
-                <Link key={ind.slug} href={`/industries/${ind.slug}`} style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--teal)', background: 'rgba(10,160,146,.08)', border: '1px solid rgba(10,160,146,.2)', padding: '10px 18px', borderRadius: 20, textDecoration: 'none' }}>
-                  {ind.name} <span className="icon-arrow" aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Related case studies */}
-      {relatedCases.length > 0 && (
-        <section className="section">
-          <div className="wrap">
-            <SectionHead eyebrow="Case studies" title="Work in" accent="this area." />
-            <div className="g-2" style={{ gap: 20, marginTop: 36 }}>
-              {relatedCases.map((cs, i) => (
-                <Link key={cs.slug} href={`/case-studies/${cs.slug}`} className={`card reveal d${(i % 2) + 1}`} style={{ textDecoration: 'none' }}>
-                  <div className="eyebrow" style={{ marginBottom: 10 }}>{cs.tag} · {cs.year}</div>
-                  <h3 style={{ fontFamily: 'var(--serif)', fontSize: 18, color: 'var(--ink)', letterSpacing: '-0.015em', marginBottom: 10, lineHeight: 1.3 }}>{cs.title}</h3>
-                  <p style={{ fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 16 }}>{cs.summary}</p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {cs.metrics.slice(0, 3).map((m) => (
-                      <span key={m.l} style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--teal)', background: 'rgba(10,160,146,.08)', border: '1px solid rgba(10,160,146,.2)', padding: '4px 9px', borderRadius: 6 }}>{m.v} {m.l}</span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Related insights */}
-      {relatedInsights.length > 0 && (
-        <section className="section" style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Resources" title="Further" accent="reading." />
-            <div className="g-2" style={{ gap: 16, marginTop: 36 }}>
-              {relatedInsights.map((a, i) => (
-                <Link key={a.slug} href={`/insights/${a.slug}`} className={`card reveal d${(i % 2) + 1}`} style={{ textDecoration: 'none' }}>
-                  <div className="eyebrow" style={{ marginBottom: 10 }}>{a.tag} · {a.read}</div>
-                  <h3 style={{ fontFamily: 'var(--serif)', fontSize: 17, color: 'var(--ink)', letterSpacing: '-0.015em', lineHeight: 1.3 }}>{a.title}</h3>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <CtaBlock />
+      {/* ⑭ CLOSE — accent. `heroCTA` alone left the body, both labels and the
+          trust line on `CtaBlock`'s defaults. The `cta` object is the same
+          seven fields the solution pages pass, and each still falls back. */}
+      <CtaBlock
+        heading={s.cta?.heading ?? s.heroCTA}
+        body={s.cta?.body}
+        primaryLabel={s.cta?.primaryLabel}
+        primaryUrl={s.cta?.primaryUrl}
+        secondaryLabel={s.cta?.secondaryLabel}
+        secondaryUrl={s.cta?.secondaryUrl}
+        trustText={s.cta?.trustText}
+      />
     </>
   );
 }

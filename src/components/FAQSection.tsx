@@ -1,49 +1,97 @@
-'use client';
-import { useState } from 'react';
 import type { FAQ } from '@/data';
+import { Section, SectionHeader } from '@/components/v3';
 
+/**
+ * FAQs on the detail routes.
+ *
+ * Rewritten from a client-side accordion to native <details>, which is what
+ * V3 uses and what /about already used.
+ *
+ * The old version kept every answer in the DOM and toggled the `hidden`
+ * attribute — the comment claimed this was for crawlability, but `hidden`
+ * resolves to display:none, which is precisely the pattern search engines
+ * treat as hidden text. Native <details> is genuinely expandable content, it
+ * opens on the browser's own find-in-page, it carries the right semantics for
+ * assistive tech for free, and it needs no JavaScript at all — so this is now
+ * a server component.
+ *
+ * V4 draws these as flush rows on a hairline rather than as cards — one 1px
+ * rule per item, no side padding. The `+` is an <i> because that is the hook
+ * the chassis rotates to a `×` on open.
+ *
+ * Callers pass `faqs` straight from a Solution / Service / Product record.
+ * Several of those records are also emitted as FAQPage structured data by the
+ * route, so the text here and the schema come from one source.
+ */
 interface FAQSectionProps {
   faqs: FAQ[];
   eyebrow?: string;
   dark?: boolean;
+  /**
+   * Which light ground the band sits on.
+   *
+   * The section metre is a property of the page, not of the block — §07 is
+   * "sections alternate between the light pair", so a block that fixes its own
+   * ground breaks the alternation wherever the page needs the other one. This
+   * defaulted to `tint` and had no way to say otherwise, which is why the
+   * industry template ran `tint → tint` into its FAQ. Default is unchanged, so
+   * every existing caller renders exactly as before; `dark` still wins.
+   */
+  tone?: 'light' | 'tint';
+  /**
+   * The heading. Defaults to the string every detail route draws, so existing
+   * callers are unchanged.
+   *
+   * A wedge overrides it: those pages answer objections rather than questions,
+   * and their artboards draw "The objections we hear first." Same block, a
+   * different job — and the heading is the part that says which.
+   */
+  title?: string;
+  /**
+   * `svg` draws the open/close mark as a stroked icon instead of a `+` glyph
+   * (T-29461). The glyph sits on the mono baseline and reads as a stray "_+_"
+   * beside a two-line question; the SVG is centred on the row's first line.
+   */
+  marker?: 'glyph' | 'svg';
 }
 
-export default function FAQSection({ faqs, eyebrow = 'Common questions', dark = false }: FAQSectionProps) {
-  const [open, setOpen] = useState<number | null>(null);
-
-  const bg = dark ? '#081a1c' : '#fff';
-  const border = dark ? '1px solid rgba(255,255,255,.08)' : '1px solid #e2ecec';
-  const col = dark ? '#fff' : '#123338';
-  const muted = dark ? 'rgba(255,255,255,.55)' : '#4d6e71';
+export default function FAQSection({
+  faqs,
+  eyebrow = 'Common questions',
+  dark = false,
+  tone = 'tint',
+  title = 'Questions we hear every time.',
+  marker = 'glyph',
+}: FAQSectionProps) {
+  if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section style={{ padding: '96px 0', background: dark ? '#040e0f' : bg, borderTop: border }}>
-      <div className="wrap">
-        <div className="g-faq" style={{ gap: 72 }}>
-          <div>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: '#0ccad9', textTransform: 'uppercase', letterSpacing: '.08em' }}>
-              — {eyebrow}
-            </span>
-            <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 400, letterSpacing: '-.025em', lineHeight: 1.12, fontSize: 'clamp(26px,3vw,38px)', color: col, marginTop: 16 }}>
-              Questions we hear<br />every time.
-            </h2>
-            <p style={{ marginTop: 16, fontSize: 14, lineHeight: 1.7, color: muted }}>
-              If yours isn&apos;t here, we answer it in the first call.
-            </p>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-            {faqs.map((f, i) => (
-              <div key={i} className="faq-item" onClick={() => setOpen(open === i ? null : i)}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 24 }}>
-                  <div className="faq-q" style={{ color: col }}>{f.q}</div>
-                  <div className="faq-icon" style={{ transform: open === i ? 'rotate(45deg)' : 'none', borderColor: dark ? 'rgba(255,255,255,.15)' : '#e2ecec' }}>+</div>
-                </div>
-                {open === i && <p className="faq-a" style={{ color: muted }}>{f.a}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
+    <Section tone={dark ? 'dark' : tone}>
+      <SectionHeader
+        eyebrow={eyebrow}
+        title={title}
+        tone={dark ? 'dark' : 'light'}
+        titleMaxCh={22}
+      />
+      <div className="v3-faq">
+        {faqs.map((faq) => (
+          <details key={faq.q} data-faq>
+            <summary>
+              {faq.q}
+              <i aria-hidden="true">
+                {marker === 'svg' ? (
+                  <svg width="18" height="18" viewBox="0 0 18 18" focusable="false">
+                    <path d="M9 2v14M2 9h14" stroke="currentColor" strokeWidth="2" fill="none" />
+                  </svg>
+                ) : (
+                  '+'
+                )}
+              </i>
+            </summary>
+            <div>{faq.a}</div>
+          </details>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

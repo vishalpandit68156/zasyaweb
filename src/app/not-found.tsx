@@ -1,10 +1,22 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import PageHero from '@/components/PageHero';
+import { Button, Section } from '@/components/v3';
 
+/**
+ * No canonical, and `robots: noindex`.
+ *
+ * A 404 must not claim a canonical URL — it would be claiming to be the page
+ * that was asked for. What it was missing is the noindex: the HTTP 404 status is
+ * enough for a crawler that reads it, but this file also inherited the ROOT
+ * `openGraph` object wholesale (it sets none of its own), so a dead link pasted
+ * into Slack or LinkedIn unfurled as the homepage card. `NOT_FOUND_META` is not
+ * reused here because that constant carries the absolute title the dynamic
+ * routes need, and this page has its own copy.
+ */
 export const metadata: Metadata = {
-  title: '404 — Page Not Found — Zasya Solutions',
+  title: '404 — Page Not Found',
   description: 'The page you are looking for does not exist.',
+  robots: { index: false, follow: false },
 };
 
 export default function NotFound() {
@@ -18,21 +30,22 @@ export default function NotFound() {
         breadcrumbs={[{ label: '404' }]}
       />
 
-      <section className="section">
-        <div className="wrap" style={{ textAlign: 'center', maxWidth: 560, margin: '0 auto' }}>
-          <p style={{ fontSize: 16, color: 'var(--muted)', lineHeight: 1.7, marginBottom: 40 }}>
-            It may have been moved, renamed, or never existed. If you followed a link that should work, let us know.
+      <Section>
+        <div className="v3-prose">
+          <p>
+            It may have been moved, renamed, or never existed. If you followed a link that should
+            work, let us know.
           </p>
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--teal)', color: '#fff', fontFamily: 'var(--mono)', fontSize: 12.5, letterSpacing: '.03em', padding: '13px 26px', borderRadius: 8, textDecoration: 'none' }}>
-              Back to homepage <span className="icon-arrow" aria-hidden="true" />
-            </Link>
-            <Link href="/services/" style={{ display: 'inline-block', background: 'transparent', color: 'var(--ink)', fontFamily: 'var(--mono)', fontSize: 12.5, letterSpacing: '.03em', padding: '13px 26px', borderRadius: 8, textDecoration: 'none', border: '1px solid var(--line)' }}>
-              Browse services
-            </Link>
-          </div>
         </div>
-      </section>
+        <div className="v3-section-action">
+          <Button href="/" variant="pri">
+            Back to homepage
+          </Button>
+          <Button href="/services" variant="out" arrow={false}>
+            Browse services
+          </Button>
+        </div>
+      </Section>
     </>
   );
 }

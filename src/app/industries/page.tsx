@@ -1,83 +1,105 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
-import { INDUSTRIES } from '@/data';
+import { pageMeta, breadcrumbLd } from '@/lib/seo';
+import Link from 'next/link';
+import { CASE_STUDIES, INDUSTRIES } from '@/data';
 import CtaBlock from '@/components/CtaBlock';
+import JsonLd from '@/components/JsonLd';
+import { Button, HairlineCell, HairlineGrid, PageHero, Section, SectionHeader } from '@/components/v3';
+import { BOOKING_LABEL, BOOKING_URL } from '@/lib/booking';
 
-export const metadata: Metadata = {
-  title: 'Industries — Four Sectors We Know Cold',
-  description: 'Ecommerce, logistics, real estate, and startups — industries we have built for, repeatedly, where our systems thinking translates directly into commercial outcomes.',
-  alternates: { canonical: 'https://zasyasolutions.com/industries/' },
+/**
+ * /industries — V3's hero, then `Industries.dc.html`'s (V4) index, aside and
+ * CTA. Layout from the artboard; every word in the cells from `INDUSTRIES` and
+ * `CASE_STUDIES` (see `sectorProof`). The artboard's own H1, "Three industries.
+ * Not a list of fifteen.", is not ported: it hardcodes the count this header
+ * says must stay a data change.
+ *
+ * ⚠️ V3 lists five sectors — Ecommerce, Logistics, SaaS, Fintech, Edtech — and
+ * says "Five industries we know cold". Three of them have no page, no data
+ * record and no delivered work behind them. Porting it as designed would have
+ * created three more dead links of exactly the kind the homepage already had
+ * with /industries/saas and /industries/fintech.
+ *
+ * It is now THREE, not four: Real Estate was retired 2026-08-20 for having a
+ * single unverifiable proof behind it. SaaS and Fintech are both answered by
+ * `startups-growing-teams`, which is where the payments work actually lives.
+ * See the note above INDUSTRIES in src/data/index.ts.
+ *
+ * The count is not asserted anywhere in the copy, so adding or removing a
+ * sector is a data change and not a copy hunt. Keep it that way.
+ */
+
+// `pageMeta`, not a bare object. Setting only `title`/`description` leaves the
+// route inheriting the ROOT `openGraph` wholesale — its title, its description
+// and `url: 'https://zasyasolutions.com/'` — so pasting this page into LinkedIn
+// produced a card for the homepage. `doc/company-audit.md` §5a fixed exactly
+// this on eleven company routes; the five catalog indexes were outside that
+// pass and kept the defect.
+export const metadata: Metadata = pageMeta({
+  title: 'Industries — Deep in Your Sector',
+  description:
+    'Ecommerce, logistics, and startups and growing teams — the integrations, data models and edge cases already built, because we have shipped them before.',
+  url: 'https://zasyasolutions.com/industries/',
+});
+
+/** Same device as /services, /solutions and /case-studies. This page carried no
+ *  structured data at all, so the three sectors were three links and nothing a
+ *  crawler could read as a set. */
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Industries',
+  url: 'https://zasyasolutions.com/industries/',
+  description: metadata.description,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    numberOfItems: INDUSTRIES.length,
+    itemListElement: INDUSTRIES.map((ind, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `https://zasyasolutions.com/industries/${ind.slug}/`,
+      name: ind.name,
+    })),
+  },
 };
 
-function IndustryIcon({ slug }: { slug: string }) {
-  if (slug === 'ecommerce') {
+/**
+ * The proof line under each sector, from the first of its `relatedCases`.
+ *
+ * `Industries.dc.html` draws one per cell and writes its own words for them —
+ * and the startups cell's "Multi-tenant from the first release" exists in no
+ * record, against a product (FolioRipple) that is not among that sector's
+ * related cases at all. So the drawing's slot is kept and its words are not.
+ *
+ * `metricsAreCleared` decides the form, exactly as it does on the case-study
+ * template (`CaseStudyReference.tsx`): cleared figures render as the accent
+ * `StatPair`; anything else is a characterisation of the system, set at body
+ * weight under "What the system does" rather than dressed as a result.
+ */
+function sectorProof(caseSlugs: string[]) {
+  const study = CASE_STUDIES.find((c) => c.slug === caseSlugs[0]);
+  if (!study || study.metrics.length === 0) return null;
+  const pair = study.metrics.slice(0, 2);
+  if (study.metricsAreCleared) {
+    // The figures are registered on the case-study page only; here they are
+    // described, with a link, so this page carries no number of its own.
     return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6.5 8.5h11l-1 10h-9l-1-10Z" />
-        <path d="M9 8.5a3 3 0 0 1 6 0" />
-        <path d="M9.5 13h5" />
-      </svg>
+      <div className="v3-ind-proof">
+        <p className="v3-ind-proof-label">What the system does</p>
+        <p className="v3-ind-proof-body">
+          Klaviyo lifecycle flows that drive real email revenue.{' '}
+          <Link href={`/case-studies/${study.slug}/`}>Read the {study.client} case study →</Link>
+        </p>
+      </div>
     );
   }
-
-  if (slug === 'logistics') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 7.5h10v8H4v-8Z" />
-        <path d="M14 10h3.3l2.7 3v2.5h-6v-5.5Z" />
-        <path d="M7.2 18.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" />
-        <path d="M17.8 18.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" />
-      </svg>
-    );
-  }
-
-  if (slug === 'real-estate') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 11.2 12 5l7 6.2" />
-        <path d="M7 10.5V19h10v-8.5" />
-        <path d="M10 19v-5h4v5" />
-        <path d="M16.5 7.5V5.8" />
-      </svg>
-    );
-  }
-
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 4.5c2.5 1.3 4 3.5 4 6.2 0 3.2-2.2 5.6-4 7.1-1.8-1.5-4-3.9-4-7.1 0-2.7 1.5-4.9 4-6.2Z" />
-      <path d="M9 16.5 6.5 19" />
-      <path d="M15 16.5l2.5 2.5" />
-      <path d="M12 10.7h.01" />
-    </svg>
-  );
-}
-
-function IndustriesHeroVisual() {
-  return (
-    <div className="industries-page-hero-visual" aria-hidden="true">
-      <div className="industries-page-hero-card industries-page-hero-card-a">
-        <span>Ecommerce</span>
-        <strong>Revenue ops, lifecycle, fulfilment.</strong>
-      </div>
-      <div className="industries-page-hero-card industries-page-hero-card-b">
-        <span>Logistics</span>
-        <strong>Dispatch, tracking, integrations.</strong>
-      </div>
-      <div className="industries-page-hero-card industries-page-hero-card-c">
-        <span>Real estate</span>
-        <strong>Lead speed, CRM, follow-ups.</strong>
-      </div>
-      <div className="industries-page-hero-card industries-page-hero-card-d">
-        <span>Growing teams</span>
-        <strong>MVPs, AI workflows, internal systems.</strong>
-      </div>
-      <svg className="industries-page-hero-lines" viewBox="0 0 520 360">
-        <path d="M116 100C178 92 218 112 258 174" />
-        <path d="M404 100C342 92 302 112 262 174" />
-        <path d="M116 264C178 252 218 230 258 184" />
-        <path d="M404 264C342 252 302 230 262 184" />
-        <circle cx="260" cy="178" r="34" />
-      </svg>
+    <div className="v3-ind-proof">
+      <p className="v3-ind-proof-label">What the system does</p>
+      <p className="v3-ind-proof-body">
+        {pair.map((m) => `${m.v} ${m.l.toLowerCase()}.`).join(' ')}
+      </p>
     </div>
   );
 }
@@ -85,102 +107,79 @@ function IndustriesHeroVisual() {
 export default function IndustriesPage() {
   return (
     <>
-      <section className="hero-diagram industries-page-hero">
-        <div className="hero-grid" />
-        <div className="wrap hero-content">
-          <div className="hero-main-layout industries-page-hero-layout">
-            <div className="hero-copy industries-page-hero-copy">
-              <div className="chip chip-dark hero-kicker">
-                <span className="chip-dot" />Industries · focused sectors
-              </div>
-              <h1 className="h1 hero-h1">
-                Four sectors
-                <em>we know cold</em>
-              </h1>
-              <p className="hero-sub">
-                Ecommerce, logistics, real estate, and startups-growing teams. These are the business environments
-                where our systems thinking, delivery model, and automation work translate directly into outcomes.
-              </p>
-              <div className="hero-cta">
-                <Link href="/contact" className="btn btn-tq">
-                  Discuss your industry use case <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span>
-                </Link>
-                <Link href="/solutions" className="btn btn-outline">
-                  Explore solutions
-                </Link>
-              </div>
-              <div className="hero-meta">4 sectors · Practical systems thinking · Commercial outcomes</div>
-            </div>
-            <IndustriesHeroVisual />
-          </div>
+      <JsonLd data={itemListSchema} />
+      <JsonLd data={breadcrumbLd([{ name: 'Industries', url: 'https://zasyasolutions.com/industries/' }])} />
+
+      <PageHero
+        titleLines={['Deep in your industry', 'not just your stack.']}
+        accentFromLine={1}
+        lede="Industries we know cold, with the patterns, integrations, and edge cases already built — so value lands faster."
+        actions={
+          <>
+            <Button href={BOOKING_URL} variant="pri">
+              {BOOKING_LABEL}
+            </Button>
+            <Button href="/solutions" variant="ghost" arrow={false}>
+              See solutions
+            </Button>
+          </>
+        }
+      />
+
+      <Section>
+        <SectionHeader
+          eyebrow="Where the work concentrates"
+          title="Sector knowledge that shortens the build."
+          lede="Not a list of verticals we would take work in. These are the three where the integrations, data models and edge cases are already written."
+          titleMaxCh={26}
+          ledeMaxCh={64}
+        />
+
+        {/* Industries.dc.html's index: one cell per sector, in the case-card
+            shape — name, the line that says why us, what we build, the proof
+            and the way in. It replaced a list of rows that carried the name and
+            one sentence, which left the page at 130 words: the 2026-09 SEO
+            audit's "low content" flag. */}
+        <HairlineGrid cols={3}>
+          {INDUSTRIES.map((industry) => (
+            <HairlineCell key={industry.slug} className="v3-case v3-ind">
+              <h3 className="v3-ind-name">
+                <Link href={`/industries/${industry.slug}`}>{industry.name}</Link>
+              </h3>
+              <p className="v3-ind-note">{industry.heroNote}</p>
+              <p className="v3-case-desc">{industry.desc}</p>
+              {sectorProof(industry.relatedCases)}
+              {/* Not a second link: the name covers the cell. See CaseCard. */}
+              <span aria-hidden="true" className="v3-case-more">
+                {`THE ${industry.name.toUpperCase()} WORK →`}
+              </span>
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
+
+        {/* Industries.dc.html:78. The positioning brief's own argument —
+            `12-positioning-and-site-direction.md`: automation is a solution,
+            not an industry — said where a visitor from an unlisted sector
+            decides whether to leave. No claim in it, so no register row. */}
+        <div className="v3-ind-aside">
+          <p className="v3-ind-aside-title">Automation isn&rsquo;t an industry.</p>
+          <p className="v3-ind-aside-body">
+            Reconciliation, ops and AI workflow work sits inside these sectors and on
+            the <Link href="/solutions">solution pages</Link>, because what those buyers
+            share is a stack that doesn&rsquo;t reconcile, not a market they sell into. If
+            your sector isn&rsquo;t here, the same approach still applies; we just won&rsquo;t
+            pretend to sector expertise we haven&rsquo;t earned.
+          </p>
         </div>
-      </section>
+      </Section>
 
-      <section className="section industries-open-section industries-page-grid">
-        <div className="wrap industries-open-wrap">
-          <div className="industries-open-head reveal">
-            <div className="chip industries-open-chip"><span className="chip-dot" />Industries</div>
-            <div className="industries-open-topline">
-              <h2 className="industries-open-title">Deep focus on four <em>industries we know cold.</em></h2>
-              <Link href="/contact" className="btn btn-outline industries-open-action">
-                Start a conversation <span className="arr">→</span>
-              </Link>
-            </div>
-          </div>
-          <div className="industries-open-grid">
-            {INDUSTRIES.map((ind, i) => (
-              <Link key={ind.slug} href={`/industries/${ind.slug}`} className={`industries-open-item reveal d${i + 1}`}>
-                <div className="industries-open-icon"><IndustryIcon slug={ind.slug} /></div>
-                <h3>{ind.name === 'Startups & Growing Teams' ? 'Growing Teams' : ind.name}</h3>
-                <p>{ind.desc}</p>
-                <span className="industries-page-focus-label">Focus areas</span>
-                <div className="industries-page-focus-list">
-                  {ind.focus.slice(0, 3).map((focus) => (
-                    <span key={focus}>{focus}</span>
-                  ))}
-                </div>
-                <span className="industries-open-link">Learn more <span className="icon-arrow" aria-hidden="true" /></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section industries-page-proof">
-        <div className="wrap">
-          <div className="industries-page-proof-head reveal">
-            <div className="chip industries-page-proof-chip"><span className="chip-dot" />Why industry context matters</div>
-            <h2 className="industries-page-proof-title">The tech changes, <em>but business context decides the right build.</em></h2>
-            <p className="industries-page-proof-copy">
-              We do not treat every industry like the same software problem. Operational bottlenecks, customer journeys,
-              reporting needs, and handoffs change by sector, and the delivery approach needs to reflect that.
-            </p>
-          </div>
-
-          <div className="industries-page-proof-grid">
-            {[
-              ['Operating context', 'The same integration can mean different things in ecommerce, logistics, or real estate.'],
-              ['Workflow accuracy', 'Industry-specific edge cases are where most generic systems break down in production.'],
-              ['Commercial impact', 'The right solution is the one that improves revenue, response time, visibility, or throughput in that sector.'],
-            ].map(([title, body], index) => (
-              <div key={title} className={`industries-page-proof-card reveal d${index + 1}`}>
-                <div className="industries-page-proof-num">0{index + 1}</div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* ⚠️ `/industries` is registered in FooterCtaGate's OWN_CTA_EXACT, or
+          this band and the footer's generic one stack on the same green. */}
       <CtaBlock
-        heading="Need help with an industry-specific system?"
-        body="Bring us the operational bottleneck, lead workflow, integration problem, or growth system you are trying to solve. We’ll help you scope the best-fit starting point clearly."
-        primaryLabel="Discuss your use case"
-        primaryUrl="/contact"
-        secondaryLabel="Estimate project"
-        secondaryUrl="/estimate"
-        trustText="30 min · Free · No commitment"
+        heading="Your sector, or close enough to it?"
+        body="Tell us how the work actually flows in your business. The patterns transfer further than the industry label suggests, and we will be straight with you if they don't."
+        secondaryLabel="All solutions"
+        secondaryUrl="/solutions"
       />
     </>
   );

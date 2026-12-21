@@ -1,9 +1,60 @@
 stages:
+  - verify
   - deploy
 
+# T-28863: no number ships without a claims-register row. This job builds the
+# site and runs scripts/claims-crawl.mjs on the built HTML (body, meta, og, img
+# alt, aria-label, JSON-LD, llms.txt). It exits 1 on any UNMAPPED number, which
+# fails the pipeline in the `verify` stage, so `deploy_staging` (stage `deploy`,
+# the LIVE site) does not start. deploy_staging itself is unchanged.
+#
+# Runs on merge request pipelines ONLY (T-29141). It is not run on `develop`, so
+# it never holds back deploy_staging. The MR that merged into develop already
+# passed it. There is ONE GitLab runner and this job is a full `next build`.
+# Emergency bypass: run a pipeline with the variable SKIP_CLAIMS_CRAWL=1.
+claims_crawl:
+  stage: verify
+  image: node:22-bookworm-slim
+  interruptible: true
+  rules:
+    - if: '$SKIP_CLAIMS_CRAWL == "1"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  variables:
+    # Without this the build emits noindex and robots `Disallow: /`, which is
+    # not what the crawl should read (llms.txt and meta follow the flag).
+    NEXT_PUBLIC_ALLOW_INDEXING: "true"
+    NEXT_TELEMETRY_DISABLED: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npm run build
+    - node scripts/claims-crawl.mjs
+
+# ⚠️ THIS JOB DEPLOYS PRODUCTION. The name is historical and it is the only
+# deploy that runs: `develop` is tied to zasyasolutions.com, and 203.129.208.146
+# is the origin Cloudflare fronts (verified 2026-09-11 — the apex and this host
+# serve byte-identical sitemaps). There is no separate staging environment.
+#
+# `deploy_production` below is UNREACHABLE — its rule is `main`, and no `main`
+# branch exists on the remote (develop, master and four feature branches do). So
+# every safeguard written into that job has never once run. The indexing gate
+# was one of them, which is how a production build shipped `noindex` plus
+# `Disallow: /` to a domain with 132 indexed URLs. The gate now lives here,
+# where the deploys actually happen.
 deploy_staging:
   stage: deploy
   image: alpine:3.20
+
+  # T-30362: one deploy at a time. Two overlapping runs would fight over the
+  # checkout, .next-new and the swap.
+  resource_group: zasya-website-deploy
 
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
@@ -23,12 +74,110 @@ deploy_staging:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
+  # T-30362: the deploy logic lives in scripts/deploy.sh (tested in
+  # tests/deployScript.test.ts). Read that file's header for what it does and why:
+  # the app is never stopped, the build goes into a separate folder, a failed
+  # install or build leaves the live site and the checkout as they were, and a
+  # failed health check after the restart rolls back.
+  #
+  # This heredoc is UNQUOTED, so the RUNNER expands every $ and backtick in it.
+  # Only $TARGET_DIR, $CI_DEPLOY_USER and $CI_DEPLOY_PASSWORD are meant to be
+  # expanded here; anything the SERVER must evaluate is escaped with a backslash.
+  # Keep it that way, and keep logic out of it.
+  #
+  # The script is copied out of git into a temp file before it runs: its own
+  # `git reset --hard` rewrites scripts/deploy.sh while bash is reading it.
+  # `bash -l -s` is a LOGIN shell, like the old no-command `ssh host`: it reads
+  # the profile where nvm/npm/pm2 get onto PATH. A bare `bash -s` does not, and
+  # every deploy would fail with "npm: command not found". `set -euo pipefail`
+  # comes after the profile in the piped script, so profile code cannot trip -u.
+  # The script's exit status goes back through ssh, so a rollback or an abort turns
+  # this job red. It ends with `exec`, not `exit`: a login shell runs ~/.bash_logout
+  # on exit, and the server's fails without a console, which under `set -e` turned
+  # every good deploy red too.
+  script:
+  - |
+    ssh -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" bash -l -s << EOF
+      set -euo pipefail
+
+      cd $TARGET_DIR
+
+      echo "Setting Git credentials..."
+      git config credential.helper store
+      echo "https://${CI_DEPLOY_USER}:${CI_DEPLOY_PASSWORD}@gitlab.zasyasolutions.com" > ~/.git-credentials
+
+      git fetch origin
+      DEPLOY_SCRIPT=\$(mktemp /tmp/zasya-deploy.XXXXXX)
+      git show origin/develop:scripts/deploy.sh > "\$DEPLOY_SCRIPT"
+
+      rc=0
+      TARGET_DIR="$TARGET_DIR" bash "\$DEPLOY_SCRIPT" < /dev/null || rc=\$?
+      rm -f "\$DEPLOY_SCRIPT"
+      exec bash -c "exit \$rc"
+    EOF
+
+# ⚠️⚠️ THIS JOB HAS NEVER RUN AND CANNOT RUN. DO NOT RELY ON ANYTHING IN IT.
+#
+# Its rule is `$CI_COMMIT_BRANCH == "main"`. There is no `main` branch on the
+# remote — `git ls-remote --heads origin` returns develop, master and four
+# feature branches (checked 2026-09-11). A rule that matches no branch produces
+# no job, silently: nothing in the GitLab UI says a deploy is unreachable.
+#
+# The cost was concrete. The indexing gate below was written to stop exactly one
+# failure — a production build shipping `noindex` + `Disallow: /` over a site
+# Google already knew. That failure then happened anyway, on a domain carrying
+# 132 indexed URLs, because `deploy_staging` is what actually deploys and it had
+# no gate. The gate has been copied there.
+#
+# KEEP OR DELETE, BUT DECIDE. This is either the plan for a real second
+# environment — in which case it needs a branch that exists and the seven CI/CD
+# variables set — or it is a comment pretending to be a safeguard. It currently
+# reads as the latter. `develop` is production; see the header on deploy_staging.
+#
+# Mirrors deploy_staging, with three deliberate differences:
+#
+#   1. It runs on `main`, and `when: manual` — a cutover is not something a
+#      merge should trigger on its own. (This is also the reason it never runs.)
+#   2. Host, target dir and PM2 app name come from GitLab CI/CD variables, not
+#      hardcoded as they are above. Production infra does not belong in a file
+#      that every developer can read.
+#   3. It refuses to deploy if the server's .env would leave the site
+#      unindexed. NEXT_PUBLIC_ALLOW_INDEXING drives meta robots, robots.txt and
+#      llms.txt from one flag; shipping production with it unset publishes a
+#      site that tells Google to go away, and that failure is silent.
+#
+# Required CI/CD variables: PROD_SSH_HOST, PROD_SSH_USER, PROD_TARGET_DIR,
+# PROD_PM2_APP, SSH_PRIVATE_KEY, CI_DEPLOY_USER, CI_DEPLOY_PASSWORD.
+deploy_production:
+  stage: deploy
+  image: alpine:3.20
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: false
+
+  variables:
+    GIT_STRATEGY: none
+    SSH_USER: "$PROD_SSH_USER"
+    SSH_HOST: "$PROD_SSH_HOST"
+    TARGET_DIR: "$PROD_TARGET_DIR"
+    PM2_APP: "$PROD_PM2_APP"
+
+  before_script:
+    - apk add --no-cache bash git openssh-client curl
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
   script:
   - |
     ssh -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" << EOF
       set -e
 
-      echo "----- NEXT.JS DEPLOY STARTED -----"
+      echo "----- NEXT.JS PRODUCTION DEPLOY STARTED -----"
 
       cd $TARGET_DIR
 
@@ -38,21 +187,38 @@ deploy_staging:
 
       echo "Updating repository..."
       git fetch origin
-      git reset --hard origin/develop
+      git reset --hard origin/main
+
+      # Gate, not a warning. A production build with indexing off is worse than
+      # no deploy: it replaces a site Google knows with one that is noindex.
+      echo "Checking indexing flag..."
+      grep -q '^NEXT_PUBLIC_ALLOW_INDEXING=true' .env || {
+        echo "ABORT: NEXT_PUBLIC_ALLOW_INDEXING is not true in $TARGET_DIR/.env."
+        echo "The build would ship noindex + 'Disallow: /'. Fix .env, then re-run."
+        exit 1
+      }
 
       echo "Stopping app..."
-      pm2 stop zasya-app || true
+      pm2 stop $PM2_APP || true
 
       echo "Installing dependencies..."
-      npm install
+      npm ci
 
       echo "Building project..."
       npm run build
 
+      # next-sitemap rewrites public/robots.txt at build time. Confirm the flag
+      # actually took effect rather than trusting that it did.
+      grep -q 'Disallow: /$' public/robots.txt && {
+        echo "ABORT: robots.txt still disallows everything after build."
+        exit 1
+      }
+
       echo "Starting PM2..."
-      pm2 restart zasya-app || pm2 start npm --name "zasya-app" -- start
+      pm2 restart $PM2_APP || pm2 start npm --name "$PM2_APP" -- start
 
       pm2 save
 
-      echo "----- DEPLOY DONE -----"
+      echo "----- PRODUCTION DEPLOY DONE -----"
     EOF
+    

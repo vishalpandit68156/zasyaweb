@@ -1,31 +1,55 @@
 'use client';
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useState } from 'react';
+import { BOOKING_LABEL, BOOKING_URL } from '@/lib/booking';
+import { Button, PulseDot } from '@/components/v3';
+import { browserLeadSource } from '@/lib/leadSource';
+import { trackLeadIfAccepted } from '@/lib/analytics';
 
-const TQ = 'var(--tq)';
-const INK = 'var(--ink)';
-const MUTED = 'var(--muted)';
-const LINE = 'var(--line)';
-const MONO = 'var(--mono)';
-const SERIF = 'var(--serif)';
-const SANS = 'var(--sans)';
-const ESTIMATE_MAX_WIDTH = 980;
-const STEP_TITLE_STYLE = {
-  fontFamily: SERIF,
-  fontWeight: 400,
-  fontSize: 'clamp(30px,3.2vw,40px)',
-  color: INK,
-  letterSpacing: '-0.025em',
-  lineHeight: 1.1,
-  marginBottom: 8,
-} as const;
-const STEP_LEAD_STYLE = {
-  fontSize: 15,
-  color: MUTED,
-  marginBottom: 24,
-  lineHeight: 1.65,
-  maxWidth: '66ch',
-} as const;
+type SubmitStatus = 'idle' | 'sending' | 'sent' | 'error';
+
+/**
+ * The project roadmap estimator — /estimate.
+ *
+ * ── Ported off inline styles 2026-08-20 ─────────────────────────────────────
+ *
+ * Every rule now lives in the `v3-est-*` block at the foot of `src/app/v3.css`.
+ * Three things that were wrong are worth naming, because they are the reason
+ * the port happened rather than side effects of it.
+ *
+ * **It drew two accents at once.** The file read `var(--tq)` for some accents,
+ * which resolves through the `.v3` alias block to mint `#10d9a3` — and
+ * hardcoded `rgba(12, 202, 217, …)`, the old V2 turquoise, for fourteen others.
+ * Selection rings, chips and the results glow were turquoise while the progress
+ * rail beside them was mint.
+ *
+ * **`CAT_COLORS` was a ten-color palette.** #9b87f5, #f59e0b, #a855f7, #ef4444
+ * and six more, one per module category, on a site that is ink, tint, line and
+ * one mint. Categories are mono eyebrows now — the same treatment every other
+ * label on the site gets. Nothing was encoded by color alone, so nothing is
+ * lost; the category name was always written out next to its swatch.
+ *
+ * **The options were not keyboard reachable.** Every selectable card was a
+ * `<div onClick>` with no role, no tabindex and no key handler — ten project
+ * types, seven stages, thirty-odd modules, four complexity levels and six
+ * budgets, none of them focusable. They are `<button type="button">` now, which
+ * is the whole fix.
+ *
+ * ── What was deliberately NOT touched ───────────────────────────────────────
+ *
+ * The logic. `PROJECT_TYPES`, `PROJECT_STAGE`, `ALL_MODULES`, `STAGE_STRATEGY`,
+ * `getMilestone`, `getConf`, the USD/INR arrays and the `/api/contact` submit
+ * path are unchanged. This was a restyle, and the pricing is somebody else's
+ * decision to revise.
+ *
+ * The emoji on the project-type cards. They appear nowhere else on the site and
+ * are a fair thing to question, but removing them is a content call rather than
+ * a styling one.
+ *
+ * ⚠️ PRICES ARE NOT CLAIMS-REGISTER NUMBERS. Everything this tool prints is a
+ * forward-looking range for work not yet scoped — a commitment about what we
+ * would charge, not an assertion about what we achieved. That is why the
+ * "This is not a fixed quote." card is not optional furniture.
+ */
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
@@ -117,12 +141,6 @@ const ALL_MODULES: Module[] = [
   { id:'brand_story',       category:'Content',      label:'Brand Story & Thought Leadership',   desc:'Founder posts, case studies, articles, company storytelling',                  timeline:'Monthly',  usd:[500,3000],    inr:[35000,250000] },
 ];
 
-const CAT_COLORS: Record<string,string> = {
-  Planning:'#0ccad9', 'UI/UX':'#9b87f5', Creative:'#f59e0b',
-  Dev:'#3b82f6', AI:'#a855f7', Integrations:'#0ea5e9',
-  Ecommerce:'#14b8a6', SEO:'#6366f1', Website:'#8b5cf6', Content:'#ef4444',
-};
-
 const SMART: Record<string,string> = {
   mvp:            'You do not need to build every feature in version one. Identify the core user journey, build the smallest valuable workflow, and add automation, analytics, and AI in later milestones.',
   saas:           'SaaS products grow best when the first milestone delivers real value to a small cohort. Focus on core subscription flows, user management, and one key workflow before expanding.',
@@ -213,8 +231,13 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
   const [budget,          setBudget]         = useState('not_sure');
   const [currency,        setCurrency]       = useState('usd');
   const [form,            setForm]           = useState({ name:'', email:'', phone:'', company:'', notes:'' });
-  const [submitted,       setSubmitted]      = useState(false);
+  const [status,          setStatus]         = useState<SubmitStatus>('idle');
+  const [errorMsg,        setErrorMsg]       = useState('');
   const [showResults,     setShowResults]    = useState(false);
+
+
+  const submitted = status === 'sent';
+  const sending   = status === 'sending';
 
   const toggle = (id: string) => setSelectedMods(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
 
@@ -261,63 +284,119 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
     ? `${fmt(Math.round(m.inr[0]*fmMul),'inr')} – ${fmt(Math.round(m.inr[1]*fmMul),'inr')}`
     : `${fmt(Math.round(m.usd[0]*fmMul),'usd')} – ${fmt(Math.round(m.usd[1]*fmMul),'usd')}`;
 
-  const confStyle = conf === 'High'
-    ? { background:'rgba(12,202,217,.1)', border:'1px solid rgba(12,202,217,.25)', color:'var(--tq)' }
-    : conf === 'Medium'
-    ? { background:'rgba(245,158,11,.1)', border:'1px solid rgba(245,158,11,.25)', color:'#f59e0b' }
-    : { background:'rgba(139,92,246,.1)', border:'1px solid rgba(139,92,246,.25)', color:'#a78bfa' };
+  // Was three hardcoded color objects — mint, amber, violet — two of them off
+  // the palette entirely. The tone is an attribute now and the CSS owns it; the
+  // word "Confidence: Medium" is what actually carries the meaning.
+  const confTone = conf === 'High' ? 'high' : conf === 'Medium' ? 'medium' : 'discovery';
 
-  const reset = () => { setShowResults(false); setStep(0); setProjectType(null); setProjectStage(null); setSelectedMods([]); setComplexity('moderate'); setBudget('not_sure'); setSubmitted(false); };
+  const reset = () => { setShowResults(false); setShowAllModules(false); setStep(0); setProjectType(null); setProjectStage(null); setSelectedMods([]); setComplexity('moderate'); setBudget('not_sure'); setStatus('idle'); setErrorMsg(''); };
 
-  useEffect(() => {
-    setShowAllModules(false);
-  }, [projectType, projectStage]);
+  // The estimator collects far more than /api/contact has fields for. Rather
+  // than lose the selections, fold them into the message body so the whole
+  // qualified lead arrives in one email.
+  const buildMessage = () => {
+    const label = <T extends { id: string; label: string }>(list: T[], id: string | null) =>
+      list.find(x => x.id === id)?.label ?? '—';
+
+    const lines = [
+      `Project type:  ${label(PROJECT_TYPES, projectType)}`,
+      `Stage:         ${label(PROJECT_STAGE, projectStage)}`,
+      `Complexity:    ${label(COMPLEXITY, complexity)}`,
+      `Budget:        ${label(BUDGET_OPTIONS, budget)}`,
+      `Currency:      ${currency.toUpperCase()}`,
+      '',
+      `Selected modules (${pickedMods.length}):`,
+      ...pickedMods.map(m => `  • [${m.category}] ${m.label} — ${m.timeline}, ${fmtModRange(m)}`),
+      '',
+      `Total roadmap estimate: ${fmtRoadmap()}`,
+    ];
+
+    if (milestone) {
+      lines.push(
+        `First milestone quoted: ${fmtMilestone(milestone)} over ${milestone.timeline}`,
+        `Confidence: ${conf}`,
+      );
+    }
+
+    if (form.notes.trim()) lines.push('', 'Their notes:', form.notes.trim());
+
+    return lines.join('\n');
+  };
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatus('sending');
+    setErrorMsg('');
+
+    const honeypot = (new FormData(e.currentTarget).get('honeypot') as string) ?? '';
+    const source = browserLeadSource();
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          company: form.company,
+          message: buildMessage(),
+          budget: BUDGET_OPTIONS.find(b => b.id === budget)?.label ?? budget,
+          honeypot,
+          ...source,
+        }),
+      });
+      const json = await res.json();
+      if (json.ok) {
+        trackLeadIfAccepted('estimator', source, json);
+        setStatus('sent');
+      } else {
+        setStatus('error');
+        setErrorMsg(json.error ?? 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setStatus('error');
+      setErrorMsg('Network error. Please check your connection and try again.');
+    }
+  }
 
   return (
-    <div style={{ fontFamily: SANS }}>
+    <div className="v3-est">
 
-      {/* ── Header ── */}
+      {/* ── Standalone header (hidden when embedded in /estimate) ── */}
       {!embedded && (
-        <div style={{ background: INK, borderBottom: `3px solid ${TQ}`, padding: '16px 0 14px' }}>
-          <div className="wrap-tight" style={{ maxWidth: ESTIMATE_MAX_WIDTH, display:'flex', justifyContent:'space-between', alignItems:'center', gap:16, flexWrap:'wrap' }}>
+        <div className="v3-est-bar">
+          <div className="v3-est-shell v3-est-bar-inner">
             <div>
-              <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:5 }}>
-                <div style={{ width:7, height:7, borderRadius:'50%', background:TQ, boxShadow:'0 0 0 3px rgba(12,202,217,.2)' }}/>
-                <span style={{ fontFamily:MONO, fontSize:11, color:TQ, letterSpacing:'.1em', textTransform:'uppercase' }}>Project Roadmap Estimator</span>
-              </div>
-              <p style={{ fontSize:14.5, color:'rgba(255,255,255,.45)', lineHeight:1.6, margin:0 }}>
-                Select modules you need — get a practical starting plan.&nbsp;
-                <span style={{ color:'rgba(255,255,255,.22)' }}>You do not need to build everything at once.</span>
+              <p className="v3-est-bar-label">
+                <PulseDot />
+                Project Roadmap Estimator
+              </p>
+              <p className="v3-est-bar-sub">
+                Select modules you need — get a practical starting plan.{' '}
+                <em>You do not need to build everything at once.</em>
               </p>
             </div>
-            <div style={{ display:'flex', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.1)', borderRadius:8, padding:3, gap:2 }}>
-              {['USD','INR'].map(c => (
-                <button key={c} onClick={() => setCurrency(c.toLowerCase())} style={{ fontFamily:MONO, fontSize:11, fontWeight:700, padding:'5px 14px', borderRadius:6, border:'none', cursor:'pointer', letterSpacing:'.06em', background: currency === c.toLowerCase() ? TQ : 'transparent', color: currency === c.toLowerCase() ? INK : 'rgba(255,255,255,.4)', transition:'all .15s' }}>{c}</button>
-              ))}
-            </div>
+            <CurrencyToggle currency={currency} onChange={setCurrency} dark />
           </div>
         </div>
       )}
 
-      <div className="wrap-tight" style={{ maxWidth: ESTIMATE_MAX_WIDTH, padding: embedded ? '16px 0 80px' : '40px 0 80px' }}>
+      <div className={`v3-est-shell v3-est-body${embedded ? ' v3-est-body--embedded' : ''}`}>
         {embedded && (
-          <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:24 }}>
-            <div style={{ display:'flex', background:'var(--bg-2)', border:'1px solid var(--line)', borderRadius:8, padding:3, gap:2 }}>
-              {['USD','INR'].map(c => (
-                <button key={c} onClick={() => setCurrency(c.toLowerCase())} style={{ fontFamily:MONO, fontSize:11, fontWeight:700, padding:'5px 14px', borderRadius:6, border:'none', cursor:'pointer', letterSpacing:'.06em', background: currency === c.toLowerCase() ? TQ : 'transparent', color: currency === c.toLowerCase() ? INK : MUTED, transition:'all .15s' }}>{c}</button>
-              ))}
-            </div>
+          <div className="v3-est-curwrap">
+            <CurrencyToggle currency={currency} onChange={setCurrency} />
           </div>
         )}
 
         {/* ── Progress ── */}
         {!showResults && (
-          <div style={{ display:'flex', gap:4, marginBottom:36 }}>
+          <div className="v3-est-progress">
             {STEPS.map((s, i) => (
-              <div key={s} style={{ flex:1 }}>
-                <div style={{ height:3, borderRadius:2, background: i <= step ? TQ : 'var(--line)', transition:'background .3s' }}/>
-                <div style={{ fontFamily:MONO, fontSize:11, color: i <= step ? INK : MUTED, marginTop:5, letterSpacing:'.04em' }}>
-                  {String(i+1).padStart(2,'0')} {s}
+              <div key={s} className="v3-est-progress-item" {...(i <= step ? { 'data-done': '' } : {})}>
+                <div className="v3-est-progress-bar" />
+                <div className="v3-est-progress-label">
+                  {String(i + 1).padStart(2, '0')} {s}
                 </div>
               </div>
             ))}
@@ -325,20 +404,18 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         )}
 
         {showResults && !submitted && (
-          <div style={{ marginBottom:24, fontFamily:MONO, fontSize:11, color:TQ, letterSpacing:'.08em', textTransform:'uppercase' }}>
-            ✓ Roadmap complete — review your estimate below
-          </div>
+          <p className="v3-est-done">✓ Roadmap complete — review your estimate below</p>
         )}
 
         {/* Sticky selected chips on step 2 */}
         {step === 2 && selectedMods.length > 0 && !showResults && (
-          <div style={{ background:'rgba(10,35,39,.97)', borderBottom:'1px solid rgba(12,202,217,.15)', padding:'8px 0', marginBottom:16, display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', position:'sticky', top:72, zIndex:10 }}>
-            <span style={{ fontFamily:MONO, fontSize:10.5, color:'rgba(255,255,255,.45)', textTransform:'uppercase', letterSpacing:'.06em', flexShrink:0 }}>{selectedMods.length} selected</span>
-            <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
+          <div className="v3-est-sticky">
+            <span className="v3-est-sticky-count">{selectedMods.length} selected</span>
+            <div className="v3-est-sticky-list">
               {pickedMods.map(m => (
-                <span key={m.id} style={{ fontFamily:MONO, fontSize:10.5, color:TQ, background:'rgba(12,202,217,.1)', border:'1px solid rgba(12,202,217,.2)', padding:'3px 9px', borderRadius:20, display:'flex', alignItems:'center', gap:5 }}>
+                <span key={m.id} className="v3-est-sticky-chip">
                   {m.label}
-                  <button onClick={() => toggle(m.id)} style={{ cursor:'pointer', fontSize:11, color:'rgba(12,202,217,.5)', background:'none', border:'none', lineHeight:1, padding:0 }}>✕</button>
+                  <button type="button" onClick={() => toggle(m.id)} aria-label={`Remove ${m.label}`}>✕</button>
                 </span>
               ))}
             </div>
@@ -348,16 +425,23 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         {/* ── Step 0: Project Type ── */}
         {step === 0 && !showResults && (
           <>
-            <h2 style={STEP_TITLE_STYLE}>What are you building?</h2>
-            <p style={STEP_LEAD_STYLE}>Choose the category closest to your project.</p>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(195px,1fr))', gap:10 }}>
+            <h3 className="v3-est-h2">What are you building?</h3>
+            <p className="v3-est-lead">Choose the category closest to your project.</p>
+            <div className="v3-est-grid">
               {PROJECT_TYPES.map(pt => (
-                <div key={pt.id} onClick={() => setProjectType(pt.id)} style={{ padding:'18px 16px', borderRadius:12, cursor:'pointer', transition:'all .18s', border: projectType === pt.id ? `2px solid ${TQ}` : `1.5px solid ${LINE}`, background: projectType === pt.id ? 'rgba(12,202,217,.05)' : '#fff', position:'relative' }}>
-                  {projectType === pt.id && <div style={{ position:'absolute', top:10, right:10, width:18, height:18, background:TQ, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:9, color:INK, fontWeight:900 }}>✓</div>}
-                  <div style={{ fontSize:22, marginBottom:8 }}>{pt.icon}</div>
-                  <div style={{ fontWeight:700, fontSize:14.5, color:INK, marginBottom:4, lineHeight:1.3, paddingRight: projectType === pt.id ? 20 : 0 }}>{pt.label}</div>
-                  <div style={{ fontSize:13, color:MUTED, lineHeight:1.55 }}>{pt.desc}</div>
-                </div>
+                <button
+                  key={pt.id}
+                  type="button"
+                  className="v3-est-opt"
+                  onClick={() => { if (pt.id !== projectType) setShowAllModules(false); setProjectType(pt.id); }}
+                  aria-pressed={projectType === pt.id}
+                  {...(projectType === pt.id ? { 'data-sel': '' } : {})}
+                >
+                  {projectType === pt.id && <span className="v3-est-opt-check" aria-hidden="true">✓</span>}
+                  <span className="v3-est-opt-icon" aria-hidden="true">{pt.icon}</span>
+                  <span className="v3-est-opt-title">{pt.label}</span>
+                  <span className="v3-est-opt-desc">{pt.desc}</span>
+                </button>
               ))}
             </div>
           </>
@@ -366,18 +450,25 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         {/* ── Step 1: Stage ── */}
         {step === 1 && !showResults && (
           <>
-            <h2 style={STEP_TITLE_STYLE}>What stage are you at?</h2>
-            <p style={STEP_LEAD_STYLE}>This shapes the recommended first milestone.</p>
-            <div style={{ display:'flex', flexDirection:'column', gap:9 }}>
+            <h3 className="v3-est-h2">What stage are you at?</h3>
+            <p className="v3-est-lead">This shapes the recommended first milestone.</p>
+            <div className="v3-est-list">
               {PROJECT_STAGE.map(st => (
-                <div key={st.id} onClick={() => setProjectStage(st.id)} style={{ padding:'16px 20px', borderRadius:12, cursor:'pointer', transition:'all .18s', border: projectStage === st.id ? `2px solid ${TQ}` : `1.5px solid ${LINE}`, background: projectStage === st.id ? 'rgba(12,202,217,.05)' : '#fff', display:'flex', alignItems:'center', gap:16 }}>
-                  <div style={{ width:20, height:20, borderRadius:'50%', flexShrink:0, border: projectStage === st.id ? `6px solid ${TQ}` : '2px solid #c8dfe0', transition:'border .15s' }}/>
-                  <div style={{ flex:1 }}>
-                    <div style={{ fontWeight:700, fontSize:15, color:INK }}>{st.label}</div>
-                    <div style={{ fontSize:13, color:MUTED, marginTop:2 }}>{st.desc}</div>
-                  </div>
-                  <span style={{ fontFamily:MONO, fontSize:10.5, color:TQ, background:'rgba(12,202,217,.08)', border:'1px solid rgba(12,202,217,.2)', padding:'3px 9px', borderRadius:5, whiteSpace:'nowrap' }}>{st.tag}</span>
-                </div>
+                <button
+                  key={st.id}
+                  type="button"
+                  className="v3-est-row"
+                  onClick={() => { if (st.id !== projectStage) setShowAllModules(false); setProjectStage(st.id); }}
+                  aria-pressed={projectStage === st.id}
+                  {...(projectStage === st.id ? { 'data-sel': '' } : {})}
+                >
+                  <span className="v3-est-radio" aria-hidden="true" />
+                  <span className="v3-est-row-main">
+                    <span className="v3-est-row-title">{st.label}</span>
+                    <span className="v3-est-row-desc">{st.desc}</span>
+                  </span>
+                  <span className="v3-est-row-tag">{st.tag}</span>
+                </button>
               ))}
             </div>
           </>
@@ -386,56 +477,58 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         {/* ── Step 2: Modules (filtered to project type) ── */}
         {step === 2 && !showResults && (
           <>
-            <h2 style={STEP_TITLE_STYLE}>What support do you need?</h2>
-            <p style={{ ...STEP_LEAD_STYLE, marginBottom: 28 }}>Pick one or more modules. You can plan them in phases — you don't need all at once.</p>
+            <h3 className="v3-est-h2">What support do you need?</h3>
+            <p className="v3-est-lead v3-est-lead--tight">
+              Pick one or more modules. You can plan them in phases — you don&apos;t need all at once.
+            </p>
             {stageStrategy && (
-              <div style={{ background:'var(--bg-2)', border:`1px solid ${LINE}`, borderLeft:`4px solid ${TQ}`, borderRadius:10, padding:'12px 14px', marginBottom:16 }}>
-                <div style={{ fontFamily:MONO, fontSize:10.5, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:TQ, marginBottom:4 }}>Step-based suggestions</div>
-                <div style={{ fontSize:13.5, color:'var(--ink-2)', lineHeight:1.6 }}>{stageStrategy.note}</div>
+              <div className="v3-est-note">
+                <p className="v3-est-note-label">Step-based suggestions</p>
+                <p className="v3-est-note-body">{stageStrategy.note}</p>
               </div>
             )}
             {hasDeferredModules && (
-              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, flexWrap:'wrap', marginBottom:18 }}>
-                <div style={{ fontSize:13, color:MUTED }}>
+              <div className="v3-est-filter">
+                <span className="v3-est-filter-state">
                   {showAllModules ? 'Showing all modules.' : 'Showing recommended modules first.'}
-                </div>
-                <button
-                  onClick={() => setShowAllModules(v => !v)}
-                  style={{ padding:'8px 14px', borderRadius:999, border:`1.5px solid ${LINE}`, background:'#fff', fontFamily:MONO, fontSize:10.5, fontWeight:600, letterSpacing:'.06em', textTransform:'uppercase', color:INK }}
-                >
+                </span>
+                <button type="button" className="v3-est-toggle" onClick={() => setShowAllModules(v => !v)}>
                   {showAllModules ? 'Show Recommended Only' : 'Show All Options'}
                 </button>
               </div>
             )}
             {visibleGroups.map(({ cat, mods }) => (
-              <div key={cat} style={{ marginBottom:28 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:12, paddingBottom:8, borderBottom:`1px solid ${LINE}` }}>
-                  <span style={{ fontFamily:MONO, fontSize:11, fontWeight:600, letterSpacing:'.09em', textTransform:'uppercase', color: CAT_COLORS[cat] ?? TQ }}>{cat}</span>
-                </div>
-                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(215px,1fr))', gap:9 }}>
+              <div key={cat} className="v3-est-catgroup">
+                <p className="v3-est-cathead">{cat}</p>
+                <div className="v3-est-grid v3-est-grid--mods">
                   {mods.map(m => {
                     const sel = selectedMods.includes(m.id);
-                    const cc = CAT_COLORS[m.category] ?? TQ;
                     return (
-                      <div key={m.id} onClick={() => toggle(m.id)} style={{ padding:'14px 14px 12px', borderRadius:11, cursor:'pointer', transition:'all .16s', border: sel ? `2px solid ${TQ}` : `1.5px solid ${LINE}`, background: sel ? 'rgba(12,202,217,.04)' : '#fff', display:'flex', flexDirection:'column', position:'relative' }}>
-                        {sel && <div style={{ position:'absolute', top:9, right:9, width:17, height:17, background:TQ, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:8, color:INK, fontWeight:900 }}>✓</div>}
-                        <div style={{ display:'inline-flex', marginBottom:6 }}>
-                          <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.09em', textTransform:'uppercase', padding:'2px 7px', borderRadius:4, background:`${cc}20`, color:cc }}>{m.category}</span>
-                        </div>
-                        <div style={{ fontWeight:700, fontSize:14, color:INK, marginBottom:5, lineHeight:1.35, paddingRight: sel ? 20 : 0 }}>{m.label}</div>
-                        <div style={{ fontSize:12.5, color:MUTED, lineHeight:1.55, flex:1 }}>{m.desc}</div>
-                        {/* Timeline hint only — no pricing shown on cards */}
-                        <div style={{ marginTop:10, fontFamily:MONO, fontSize:11, color:'var(--muted-2)', background:'var(--bg-2)', padding:'3px 8px', borderRadius:5, alignSelf:'flex-start' }}>⏱ {m.timeline}</div>
-                      </div>
+                      <button
+                        key={m.id}
+                        type="button"
+                        className="v3-est-opt v3-est-mod"
+                        onClick={() => toggle(m.id)}
+                        aria-pressed={sel}
+                        {...(sel ? { 'data-sel': '' } : {})}
+                      >
+                        {sel && <span className="v3-est-opt-check" aria-hidden="true">✓</span>}
+                        <span className="v3-est-mod-cat">{m.category}</span>
+                        <span className="v3-est-mod-title">{m.label}</span>
+                        <span className="v3-est-mod-desc">{m.desc}</span>
+                        {/* Timeline hint only — pricing appears on the results screen */}
+                        <span className="v3-est-mod-time">⏱ {m.timeline}</span>
+                      </button>
                     );
                   })}
                 </div>
               </div>
             ))}
             {!showAllModules && hasDeferredModules && (
-              <div style={{ fontSize:12.5, color:MUTED, lineHeight:1.6, marginTop:-6 }}>
-                Need broader scope? Use <strong style={{ color:INK }}>Show All Options</strong> to include lower-priority modules for this stage.
-              </div>
+              <p className="v3-est-hint">
+                Need broader scope? Use <strong>Show All Options</strong> to include lower-priority
+                modules for this stage.
+              </p>
             )}
           </>
         )}
@@ -443,17 +536,26 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         {/* ── Step 3: Complexity ── */}
         {step === 3 && !showResults && (
           <>
-            <h2 style={STEP_TITLE_STYLE}>How complex is the requirement?</h2>
-            <p style={STEP_LEAD_STYLE}>This adjusts your estimate. Start conservative — we refine it in discovery.</p>
-            <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+            <h3 className="v3-est-h2">How complex is the requirement?</h3>
+            <p className="v3-est-lead">
+              This adjusts your estimate. Start conservative — we refine it in discovery.
+            </p>
+            <div className="v3-est-list">
               {COMPLEXITY.map(cx => (
-                <div key={cx.id} onClick={() => setComplexity(cx.id)} style={{ padding:'18px 22px', borderRadius:12, cursor:'pointer', transition:'all .18s', border: complexity === cx.id ? `2px solid ${TQ}` : `1.5px solid ${LINE}`, background: complexity === cx.id ? 'rgba(12,202,217,.05)' : '#fff', display:'flex', alignItems:'center', gap:16 }}>
-                  <div style={{ width:20, height:20, borderRadius:'50%', flexShrink:0, border: complexity === cx.id ? `6px solid ${TQ}` : '2px solid #c8dfe0', transition:'border .15s' }}/>
-                  <div>
-                    <div style={{ fontWeight:700, fontSize:15, color:INK }}>{cx.label}</div>
-                    <div style={{ fontSize:13, color:MUTED, marginTop:3 }}>{cx.desc}</div>
-                  </div>
-                </div>
+                <button
+                  key={cx.id}
+                  type="button"
+                  className="v3-est-row"
+                  onClick={() => setComplexity(cx.id)}
+                  aria-pressed={complexity === cx.id}
+                  {...(complexity === cx.id ? { 'data-sel': '' } : {})}
+                >
+                  <span className="v3-est-radio" aria-hidden="true" />
+                  <span className="v3-est-row-main">
+                    <span className="v3-est-row-title">{cx.label}</span>
+                    <span className="v3-est-row-desc">{cx.desc}</span>
+                  </span>
+                </button>
               ))}
             </div>
           </>
@@ -462,15 +564,24 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
         {/* ── Step 4: Budget ── */}
         {step === 4 && !showResults && (
           <>
-            <h2 style={STEP_TITLE_STYLE}>What's your starting budget comfort?</h2>
-            <p style={STEP_LEAD_STYLE}>We use this to shape a practical first milestone — not to lock you in.</p>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:10 }}>
+            <h3 className="v3-est-h2">What&apos;s your starting budget comfort?</h3>
+            <p className="v3-est-lead">
+              We use this to shape a practical first milestone — not to lock you in.
+            </p>
+            <div className="v3-est-grid v3-est-grid--wide">
               {BUDGET_OPTIONS.map(b => (
-                <div key={b.id} onClick={() => setBudget(b.id)} style={{ padding:'18px 16px', borderRadius:12, cursor:'pointer', transition:'all .18s', border: budget === b.id ? `2px solid ${TQ}` : `1.5px solid ${LINE}`, background: budget === b.id ? 'rgba(12,202,217,.05)' : '#fff', position:'relative' }}>
-                  {budget === b.id && <div style={{ position:'absolute', top:10, right:10, width:17, height:17, background:TQ, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', fontSize:8, color:INK, fontWeight:900 }}>✓</div>}
-                  <div style={{ fontWeight:700, fontSize:15, color:INK, marginBottom:4 }}>{b.label}</div>
-                  <div style={{ fontSize:13, color:MUTED, lineHeight:1.55 }}>{b.desc}</div>
-                </div>
+                <button
+                  key={b.id}
+                  type="button"
+                  className="v3-est-opt"
+                  onClick={() => setBudget(b.id)}
+                  aria-pressed={budget === b.id}
+                  {...(budget === b.id ? { 'data-sel': '' } : {})}
+                >
+                  {budget === b.id && <span className="v3-est-opt-check" aria-hidden="true">✓</span>}
+                  <span className="v3-est-opt-title">{b.label}</span>
+                  <span className="v3-est-opt-desc">{b.desc}</span>
+                </button>
               ))}
             </div>
           </>
@@ -478,53 +589,66 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
 
         {/* ── Nav buttons ── */}
         {!showResults && (
-          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:32, paddingTop:24, borderTop:`1px solid ${LINE}` }}>
-            <button onClick={() => step > 0 && setStep(step-1)} style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'10px 22px', borderRadius:8, fontSize:13, fontWeight:600, background:'transparent', border:`1.5px solid ${LINE}`, color: step > 0 ? INK : '#ccc', cursor: step > 0 ? 'pointer' : 'default', opacity: step > 0 ? 1 : 0.4, fontFamily:SANS, transition:'all .15s' }}><span className="icon-arrow is-left" aria-hidden="true" /> Back</button>
-            <button onClick={() => { if (!canNext()) return; if (step < 4) setStep(step+1); else setShowResults(true); }} style={{ padding:'10px 26px', borderRadius:8, fontSize:13, fontWeight:700, background: canNext() ? TQ : 'var(--bg-3)', border:'none', color: canNext() ? INK : MUTED, cursor: canNext() ? 'pointer' : 'default', fontFamily:SANS, transition:'all .2s' }}>
-              <span style={{ display:'inline-flex', alignItems:'center', gap:8 }}>
-                {step === 4 ? 'See my roadmap' : 'Next'}
-                <span className="icon-arrow" aria-hidden="true" />
-              </span>
-            </button>
+          <div className="v3-est-nav">
+            <Button
+              variant="out"
+              arrow={false}
+              disabled={step === 0}
+              onClick={() => step > 0 && setStep(step - 1)}
+            >
+              ← Back
+            </Button>
+            <Button
+              variant="pri"
+              arrow={false}
+              disabled={!canNext()}
+              onClick={() => {
+                if (!canNext()) return;
+                if (step < 4) setStep(step + 1);
+                else setShowResults(true);
+              }}
+            >
+              {step === 4 ? 'See my roadmap →' : 'Next →'}
+            </Button>
           </div>
         )}
 
         {/* ── Results ── */}
         {showResults && milestone && !submitted && (
           <div>
-            {/* Hero card */}
-            <div style={{ background:INK, borderRadius:20, padding:'32px 28px', marginBottom:16, position:'relative', overflow:'hidden' }}>
-              <div style={{ position:'absolute', top:-80, right:-80, width:280, height:280, borderRadius:'50%', background:'radial-gradient(circle,rgba(12,202,217,.12) 0%,transparent 70%)', pointerEvents:'none' }}/>
-              <div style={{ position:'relative' }}>
-                <div style={{ fontFamily:MONO, fontSize:11, color:TQ, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:8 }}>Your recommended starting plan</div>
-                <div style={{ fontWeight:800, fontSize:'clamp(18px,3vw,24px)', color:'#fff', marginBottom:16, lineHeight:1.25 }}>
-                  Start with: <span style={{ color:TQ }}>{milestone.label}</span>
-                </div>
-                <div style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:700, fontFamily:MONO, padding:'4px 12px', borderRadius:20, marginBottom:22, ...confStyle }}>
-                  ● Confidence: {conf}
-                </div>
-                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))', gap:12, marginBottom:20 }}>
+            {/* Summary card */}
+            <div className="v3-est-hero">
+              <div className="v3-est-hero-glow" aria-hidden="true" />
+              <div className="v3-est-hero-inner">
+                <p className="v3-est-hero-eyebrow">Your recommended starting plan</p>
+                <p className="v3-est-hero-title">
+                  Start with: <span>{milestone.label}</span>
+                </p>
+                <p className="v3-est-conf" data-conf={confTone}>● Confidence: {conf}</p>
+                <div className="v3-est-figs">
                   {([
-                    { label:'Starting range', value: fmtMilestone(milestone), sub:'Initial investment',   color:TQ },
-                    { label:'Timeline',        value: milestone.timeline,       sub:'First milestone',     color:'#fff' },
-                    ...(selectedMods.length > 0 ? [{ label:'Full roadmap', value: fmtRoadmap(), sub:'All selected modules', color:'rgba(255,255,255,.65)' }] : []),
-                  ] as {label:string;value:string;sub:string;color:string}[]).map((m, i) => (
-                    <div key={i} style={{ background:'rgba(255,255,255,.05)', border:'1px solid rgba(255,255,255,.08)', borderRadius:10, padding:'12px 14px' }}>
-                      <div style={{ fontFamily:MONO, fontSize:10, color:'rgba(255,255,255,.3)', letterSpacing:'.08em', textTransform:'uppercase', marginBottom:4 }}>{m.label}</div>
-                      <div style={{ fontFamily:SERIF, fontWeight:700, fontSize:20, lineHeight:1, color:m.color }}>{m.value}</div>
-                      <div style={{ fontFamily:MONO, fontSize:10, color:'rgba(255,255,255,.2)', marginTop:3 }}>{m.sub}</div>
+                    { label: 'Starting range', value: fmtMilestone(milestone), sub: 'Initial investment', tone: 'acc' },
+                    { label: 'Timeline', value: milestone.timeline, sub: 'First milestone', tone: '' },
+                    ...(selectedMods.length > 0
+                      ? [{ label: 'Full roadmap', value: fmtRoadmap(), sub: 'All selected modules', tone: 'dim' }]
+                      : []),
+                  ] as { label: string; value: string; sub: string; tone: string }[]).map(m => (
+                    <div key={m.label} className="v3-est-fig">
+                      <p className="v3-est-fig-label">{m.label}</p>
+                      <p className={`v3-est-fig-value${m.tone ? ` v3-est-fig-value--${m.tone}` : ''}`}>{m.value}</p>
+                      <p className="v3-est-fig-sub">{m.sub}</p>
                     </div>
                   ))}
                 </div>
-                <div style={{ fontSize:12.5, color:'rgba(255,255,255,.45)', lineHeight:1.65 }}>{milestone.note}</div>
-                <div style={{ display:'flex', gap:7, flexWrap:'wrap', marginTop:18, paddingTop:16, borderTop:'1px solid rgba(255,255,255,.08)' }}>
+                <p className="v3-est-hero-note">{milestone.note}</p>
+                <div className="v3-est-hero-pills">
                   {[
                     PROJECT_TYPES.find(p => p.id === projectType)?.label,
                     PROJECT_STAGE.find(s => s.id === projectStage)?.label,
                     COMPLEXITY.find(c => c.id === complexity)?.label + ' complexity',
                     selectedMods.length + ' module' + (selectedMods.length !== 1 ? 's' : ''),
                   ].map((pill, i) => pill && (
-                    <span key={i} style={{ fontFamily:MONO, fontSize:10.5, color:TQ, background:'rgba(12,202,217,.08)', border:'1px solid rgba(12,202,217,.18)', padding:'3px 10px', borderRadius:6 }}>{pill}</span>
+                    <span key={i} className="v3-est-hero-pill">{pill}</span>
                   ))}
                 </div>
               </div>
@@ -532,101 +656,182 @@ export default function RoadmapEstimator({ embedded = false }: { embedded?: bool
 
             {/* Smart suggestion */}
             {projectType && SMART[projectType] && (
-              <div style={{ background:'#fff', border:`1.5px solid ${LINE}`, borderLeft:`4px solid ${TQ}`, borderRadius:10, padding:'14px 18px', marginBottom:14 }}>
-                <div style={{ fontFamily:MONO, fontSize:10.5, fontWeight:600, letterSpacing:'.1em', textTransform:'uppercase', color:TQ, marginBottom:5 }}>Smart Build Suggestion</div>
-                <div style={{ fontSize:14.5, color:'var(--ink-2)', lineHeight:1.65 }}>{SMART[projectType]}</div>
+              <div className="v3-est-card v3-est-card--flag">
+                <p className="v3-est-card-eyebrow">Smart Build Suggestion</p>
+                <p className="v3-est-card-body">{SMART[projectType]}</p>
               </div>
             )}
 
             {/* Selected modules — pricing shown only here */}
             {pickedMods.length > 0 && (
-              <div style={{ background:'#fff', border:`1.5px solid ${LINE}`, borderRadius:14, padding:'20px 22px', marginBottom:14 }}>
-                <div style={{ fontWeight:700, fontSize:11.5, color:INK, marginBottom:16, fontFamily:MONO, letterSpacing:'.06em', textTransform:'uppercase' }}>Your Selected Modules</div>
-                {pickedMods.map((m, idx) => {
-                  const cc = CAT_COLORS[m.category] ?? TQ;
-                  return (
-                    <div key={m.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', padding:'10px 0', borderBottom: idx < pickedMods.length-1 ? '1px solid var(--line-soft)' : 'none', gap:12 }}>
-                      <div style={{ display:'flex', gap:10, alignItems:'flex-start', flex:1 }}>
-                        <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.07em', textTransform:'uppercase', padding:'3px 7px', borderRadius:4, background:`${cc}18`, color:cc, flexShrink:0, marginTop:2 }}>{m.category}</span>
-                        <div>
-                          <div style={{ fontSize:14.5, color:INK, fontWeight:600 }}>{m.label}</div>
-                          <div style={{ fontFamily:MONO, fontSize:11, color:MUTED, marginTop:2 }}>⏱ {m.timeline}</div>
-                        </div>
+              <div className="v3-est-card">
+                <p className="v3-est-card-label">Your Selected Modules</p>
+                {pickedMods.map(m => (
+                  <div key={m.id} className="v3-est-picked">
+                    <div className="v3-est-picked-main">
+                      <span className="v3-est-picked-cat">{m.category}</span>
+                      <div>
+                        <div className="v3-est-picked-title">{m.label}</div>
+                        <div className="v3-est-picked-time">⏱ {m.timeline}</div>
                       </div>
-                      <div style={{ fontFamily:MONO, fontSize:12.5, fontWeight:600, color:'#0aa092', whiteSpace:'nowrap', textAlign:'right' }}>{fmtModRange(m)}</div>
                     </div>
-                  );
-                })}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', paddingTop:14, marginTop:6, borderTop:`1.5px solid ${LINE}` }}>
-                  <div style={{ fontSize:13, color:MUTED }}>Total roadmap estimate</div>
-                  <div style={{ fontFamily:SERIF, fontWeight:700, fontSize:22, color:INK }}>{fmtRoadmap()}</div>
+                    <div className="v3-est-picked-price">{fmtModRange(m)}</div>
+                  </div>
+                ))}
+                <div className="v3-est-total">
+                  <span className="v3-est-total-label">Total roadmap estimate</span>
+                  <span className="v3-est-total-value">{fmtRoadmap()}</span>
                 </div>
-                <div style={{ fontSize:13, color:MUTED, marginTop:8, lineHeight:1.6 }}>We don't recommend building everything at once. Start with the highest-value milestone first.</div>
+                <p className="v3-est-total-note">
+                  We don&apos;t recommend building everything at once. Start with the highest-value
+                  milestone first.
+                </p>
               </div>
             )}
 
             {/* Disclaimer */}
-            <div style={{ background:'#fff', border:`1px solid ${LINE}`, borderRadius:10, padding:'14px 18px', marginBottom:16 }}>
-              <div style={{ fontWeight:700, fontSize:14.5, color:INK, marginBottom:5 }}>This is not a fixed quote.</div>
-              <div style={{ fontSize:14.5, color:MUTED, lineHeight:1.65 }}>It is an initial planning estimate based on typical project patterns. Final scope depends on requirements, design clarity, integrations, data complexity, and launch expectations. Our goal is to help you avoid overbuilding and start with a practical first milestone.</div>
+            <div className="v3-est-card v3-est-card--plain">
+              <p className="v3-est-card-title">This is not a fixed quote.</p>
+              <p className="v3-est-card-note">
+                It is an initial planning estimate based on typical project patterns. Final scope
+                depends on requirements, design clarity, integrations, data complexity, and launch
+                expectations. Our goal is to help you avoid overbuilding and start with a practical
+                first milestone.
+              </p>
             </div>
 
             {/* Lead form */}
-            <div style={{ background:'#fff', border:`1.5px solid ${LINE}`, borderRadius:16, padding:'28px 26px' }}>
-              <h3 style={{ fontFamily:SERIF, fontSize:24, color:INK, letterSpacing:'-0.02em', marginBottom:6 }}>Want us to shape this into a practical roadmap?</h3>
-              <p style={{ fontSize:14.5, color:MUTED, marginBottom:24, lineHeight:1.65 }}>Share your details and we'll help you identify the smartest first milestone — what to build fast, what to automate, and what to plan for later.</p>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:14, marginBottom:14 }}>
-                {([['name','Name *','Your name','text'],['email','Email *','you@company.com','email'],['phone','Phone','+91 or +1...','text'],['company','Company','Company name','text']] as [string,string,string,string][]).map(([k,lbl,ph,type]) => (
+            <form onSubmit={handleSubmit} className="v3-est-form">
+              <h3 className="v3-est-form-title">Want us to shape this into a practical roadmap?</h3>
+              <p className="v3-est-form-lead">
+                Share your details and we&apos;ll help you identify the smartest first milestone —
+                what to build fast, what to automate, and what to plan for later.
+              </p>
+
+              {/* Honeypot — hidden from real users, filled by bots */}
+              <input name="honeypot" type="text" tabIndex={-1} aria-hidden="true" className="v3-form-hp" autoComplete="off" />
+
+              <div className="v3-est-form-grid">
+                {([
+                  ['name', 'Name *', 'Your name', 'text', 'name', true],
+                  ['email', 'Email *', 'you@company.com', 'email', 'email', true],
+                  ['phone', 'Phone', '+91 or +1...', 'tel', 'tel', false],
+                  ['company', 'Company', 'Company name', 'text', 'organization', false],
+                ] as [string, string, string, string, string, boolean][]).map(([k, lbl, ph, type, ac, req]) => (
                   <div key={k}>
-                    <label style={{ fontFamily:MONO, fontSize:10.5, color:MUTED, letterSpacing:'.05em', textTransform:'uppercase', display:'block', marginBottom:5 }}>{lbl}</label>
-                    <input value={form[k as keyof typeof form]} onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))} type={type} placeholder={ph} className="field-input" />
+                    <label data-lbl htmlFor={`est-${k}`}>{lbl}</label>
+                    <input
+                      data-in
+                      id={`est-${k}`}
+                      name={k}
+                      value={form[k as keyof typeof form]}
+                      onChange={e => setForm(p => ({ ...p, [k]: e.target.value }))}
+                      type={type}
+                      placeholder={ph}
+                      autoComplete={ac}
+                      required={req}
+                      aria-required={req || undefined}
+                      disabled={sending}
+                    />
                   </div>
                 ))}
               </div>
-              <div style={{ marginBottom:20 }}>
-                <label style={{ fontFamily:MONO, fontSize:10.5, color:MUTED, letterSpacing:'.05em', textTransform:'uppercase', display:'block', marginBottom:5 }}>Anything specific to share?</label>
-                <textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} placeholder="Describe your idea, timeline, or any constraints..." className="field-area" rows={3} />
+              <div className="v3-est-form-notes">
+                <label data-lbl htmlFor="est-notes">Anything specific to share?</label>
+                <textarea
+                  data-in
+                  id="est-notes"
+                  name="notes"
+                  value={form.notes}
+                  onChange={e => setForm(p => ({ ...p, notes: e.target.value }))}
+                  placeholder="Describe your idea, timeline, or any constraints..."
+                  rows={3}
+                  disabled={sending}
+                />
               </div>
-              <div style={{ display:'flex', gap:12, alignItems:'center', flexWrap:'wrap' }}>
-                <button onClick={() => { if (form.name && form.email) setSubmitted(true); }} className="btn btn-primary" style={{ opacity: form.name && form.email ? 1 : 0.5, cursor: form.name && form.email ? 'pointer' : 'default' }}>
-                  Plan my first milestone <span className="arr">→</span>
-                </button>
-                <button onClick={reset} style={{ padding:'12px 20px', borderRadius:999, fontSize:13, fontWeight:600, background:'transparent', border:`1.5px solid ${LINE}`, color:MUTED, cursor:'pointer', fontFamily:SANS }}>
+
+              {status === 'error' && (
+                <div role="alert" className="v3-form-error">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div className="v3-est-form-actions">
+                <Button type="submit" variant="pri" disabled={sending} arrow={sending ? false : '→'}>
+                  {sending ? 'Sending…' : 'Plan my first milestone'}
+                </Button>
+                <Button variant="out" arrow={false} disabled={sending} onClick={reset}>
                   Start over
-                </button>
+                </Button>
               </div>
-            </div>
+            </form>
           </div>
         )}
 
         {/* ── Success ── */}
         {submitted && (
-          <div style={{ textAlign:'center', padding:'60px 24px' }}>
-            <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(12,202,217,.1)', border:'1px solid rgba(12,202,217,.4)', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
-              <svg width="20" height="16" viewBox="0 0 20 16" fill="none"><path d="M1.5 8l5.5 5.5 11-11" stroke="var(--tq)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <div className="v3-est-success">
+            <div className="v3-est-success-mark" aria-hidden="true">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+                <path d="M1.5 8l5.5 5.5 11-11" stroke="var(--acc)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
-            <h2 style={{ fontFamily:SERIF, fontSize:32, color:INK, letterSpacing:'-0.02em', marginBottom:10 }}>We've received your roadmap request.</h2>
-            <p style={{ fontSize:15, color:MUTED, lineHeight:1.7, maxWidth:500, margin:'0 auto 32px' }}>Our team will review your selected modules and reach out to help you shape this into a practical first milestone. We'll focus on what creates value fastest, what can be automated, and what to plan for later.</p>
+            <h3 className="v3-est-success-title">We&apos;ve received your roadmap request.</h3>
+            <p className="v3-est-success-body">
+              Our team will review your selected modules and reach out to help you shape this into a
+              practical first milestone. We&apos;ll focus on what creates value fastest, what can be
+              automated, and what to plan for later.
+            </p>
             {milestone && (
-              <div style={{ background:INK, borderRadius:16, padding:'24px 32px', display:'inline-flex', gap:40, marginBottom:24, flexWrap:'wrap', justifyContent:'center' }}>
+              <div className="v3-est-success-figs">
                 <div>
-                  <div style={{ fontFamily:SERIF, fontWeight:700, fontSize:28, color:TQ, lineHeight:1 }}>{fmtMilestone(milestone)}</div>
-                  <div style={{ fontFamily:MONO, fontSize:10.5, color:'rgba(255,255,255,.3)', marginTop:4, letterSpacing:'.06em' }}>STARTING RANGE</div>
+                  <div className="v3-est-success-fig-value v3-est-success-fig-value--acc">{fmtMilestone(milestone)}</div>
+                  <div className="v3-est-success-fig-label">STARTING RANGE</div>
                 </div>
                 <div>
-                  <div style={{ fontFamily:SERIF, fontWeight:700, fontSize:28, color:'#fff', lineHeight:1 }}>{milestone.timeline}</div>
-                  <div style={{ fontFamily:MONO, fontSize:10.5, color:'rgba(255,255,255,.3)', marginTop:4, letterSpacing:'.06em' }}>TIMELINE</div>
+                  <div className="v3-est-success-fig-value">{milestone.timeline}</div>
+                  <div className="v3-est-success-fig-label">TIMELINE</div>
                 </div>
               </div>
             )}
-            <div style={{ display:'flex', gap:12, justifyContent:'center', flexWrap:'wrap' }}>
-              <Link href="/contact" className="btn btn-primary">Book a call <span className="arr">→</span></Link>
-              <button onClick={reset} className="btn btn-outline">Start a new estimate</button>
+            <div className="v3-est-success-actions">
+              <Button href={BOOKING_URL} variant="pri">{BOOKING_LABEL}</Button>
+              <Button variant="out" arrow={false} onClick={reset}>Start a new estimate</Button>
             </div>
           </div>
         )}
 
       </div>
+    </div>
+  );
+}
+
+/** USD / INR switch. Two instances — the standalone header bar and the embedded page. */
+function CurrencyToggle({
+  currency,
+  onChange,
+  dark = false,
+}: {
+  currency: string;
+  onChange: (next: string) => void;
+  dark?: boolean;
+}) {
+  return (
+    <div className={`v3-est-cur${dark ? ' v3-est-cur--dark' : ''}`} role="group" aria-label="Currency">
+      {['USD', 'INR'].map(c => {
+        const on = currency === c.toLowerCase();
+        return (
+          <button
+            key={c}
+            type="button"
+            onClick={() => onChange(c.toLowerCase())}
+            aria-pressed={on}
+            {...(on ? { 'data-on': '' } : {})}
+          >
+            {c}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,80 +1,136 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { COMPANY_FAQ } from '@/data';
-import PageHero from '@/components/PageHero';
-import FAQSection from '@/components/FAQSection';
+import { pageMeta, breadcrumbLd } from '@/lib/seo';
 import ContactForm from '@/components/ContactForm';
 import JsonLd from '@/components/JsonLd';
+import { Button, ClientQuoteCarousel, PageHero, Section } from '@/components/v3';
+import { HENRY } from '@/data';
+import { BOOKING_URL } from '@/lib/booking';
+import { COMPANY_ADDRESS_LINES, POSTAL_ADDRESS } from '@/lib/company';
 
-export const metadata: Metadata = {
-  title: "Contact — Let's Build Together",
-  description: 'Tell us about what you are building. We will respond within one business day — from a real person with a real point of view.',
-  alternates: { canonical: 'https://zasyasolutions.com/contact/' },
-};
+/**
+ * /contact — ported from V3 `Contact.dc.html`.
+ *
+ * The form is the existing ContactForm, unchanged: it already posts to
+ * /api/contact with a honeypot, UTM capture, rate limiting and an auto-reply,
+ * and it is the component the /estimate fix was modelled on. V3's own form is
+ * a design mock with a `sent` boolean and no submit path.
+ *
+ * ⚠️ V3's "Where we are" block reads "Distributed team · headquartered in
+ * India / Working across Asia & Europe" — the exact claim the register strips
+ * (§0, team location). Replaced with Shimla, which is what the Organization
+ * schema, the registered office and the open roles all already say.
+ *
+ * It now carries the full registered-office address rather than the locality
+ * alone, and the ContactPage schema below carries the complete PostalAddress
+ * rather than a locality-only one. This is the page a search engine reads
+ * against the Google Business Profile listing: a partial address here and a
+ * complete one in the sitewide Organization schema were two answers to one
+ * question, on the same rendered page. Both now come from `lib/company.ts`.
+ */
 
-const contactSchema = {
+export const metadata: Metadata = pageMeta({
+  title: "Contact — Tell Us What You're Building",
+  description: 'Bring us the workflow, the channel, or the half-built thing that is stuck. We reply within one business day.',
+  url: 'https://zasyasolutions.com/contact/',
+});
+
+const schema = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: 'Contact Zasya Solutions',
   url: 'https://zasyasolutions.com/contact/',
-  description: 'Get in touch with Zasya Solutions to discuss your engineering project.',
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'Zasya Solutions',
+    email: 'hello@zasyasolutions.com',
+    address: POSTAL_ADDRESS,
+  },
 };
 
 export default function ContactPage() {
   return (
     <>
-      <JsonLd data={contactSchema} />
+      <JsonLd data={schema} />
+      <JsonLd data={breadcrumbLd([{ name: 'Contact', url: 'https://zasyasolutions.com/contact/' }])} />
 
       <PageHero
         eyebrow="Contact"
-        title="Let&apos;s"
-        accent="build together."
-        sub="Tell us about what you are building. We will respond within one business day — with a real person and a real point of view."
-        breadcrumbs={[{ label: 'Contact' }]}
+        titleLines={['Tell us what', "you're building."]}
+        accentFromLine={1}
+        lede="Bring us the workflow, the channel, or the half-built thing that's stuck. We reply within one business day."
       />
 
-      <section className="section">
-        <div className="wrap">
-          <div className="g-asym-r" style={{ gap: 64 }}>
-            <div className="reveal">
-              <Suspense fallback={<div style={{ height: 420, background: 'var(--bg-2)', borderRadius: 20 }} />}>
-                <ContactForm />
-              </Suspense>
-            </div>
-            <div className="reveal" style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>Email</div>
-                <a href="mailto:hello@zasyasolutions.com" style={{ fontFamily: 'var(--serif)', fontSize: 22, color: 'var(--tq)', letterSpacing: '-0.015em', textDecoration: 'none' }}>
-                  hello@zasyasolutions.com
-                </a>
-                <p className="body-sm" style={{ marginTop: 8 }}>We respond within one business day — from a real engineer.</p>
-              </div>
-              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 36 }}>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>Office</div>
-                <div style={{ fontFamily: 'var(--serif)', fontSize: 19, color: 'var(--ink)', letterSpacing: '-0.015em', lineHeight: 1.3 }}>Zasya Solutions</div>
-                <p className="body-sm" style={{ marginTop: 10, lineHeight: 1.75 }}>
-                  1st Floor, Hall No. 102, STPI Building,<br />
-                  SDA Complex, Kasumpti,<br />
-                  Shimla, Himachal Pradesh 171009<br />
-                  India
-                </p>
-              </div>
-              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 36 }}>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>Response time</div>
-                <p className="body-sm">One business day. From a real engineer, not a sales inbox.</p>
-              </div>
-              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 36 }}>
-                <div className="eyebrow" style={{ marginBottom: 14 }}>LinkedIn</div>
-                <a href="https://www.linkedin.com/company/zasya-solutions" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--tq)', textDecoration: 'none', letterSpacing: '0.03em' }}>
-                  linkedin.com/company/zasya-solutions <span className="icon-arrow" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+      <Section>
+        <div className="v3-contact">
+          <div className="v3-contact-form" id="contact-form">
+            <Suspense fallback={<div className="v3-form-loading" />}>
+              <ContactForm />
+            </Suspense>
+            <p className="v3-contact-note">No lists, no sequences. A person reads it.</p>
           </div>
-        </div>
-      </section>
 
-      <FAQSection faqs={COMPANY_FAQ} eyebrow="Common questions" />
+          <aside className="v3-contact-aside">
+            <div className="v3-contact-item">
+              <p className="v3-contact-label">Email</p>
+              <p className="v3-contact-value">
+                <a href="mailto:hello@zasyasolutions.com">hello@zasyasolutions.com</a>
+              </p>
+            </div>
+
+            <div className="v3-contact-item">
+              <p className="v3-contact-label">Where we are</p>
+              <p className="v3-contact-value v3-contact-value--address">
+                {COMPANY_ADDRESS_LINES.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </p>
+              <p className="v3-contact-sub">Working with clients remotely across regions</p>
+            </div>
+
+            <div className="v3-contact-item">
+              <p className="v3-contact-label">Response time</p>
+              <p className="v3-contact-value">Within one business day</p>
+            </div>
+
+            <div className="v3-contact-item">
+              <p className="v3-contact-label">Prefer a call?</p>
+              <p className="v3-contact-sub">
+                Pick a time and it is booked — 30 minutes, free, no commitment.
+              </p>
+              {/* The two doors on this page are the form beside it and this
+                  button, and they must not be the same door. It linked to
+                  `/contact` once (the page it is already on), then to
+                  `#contact-form` (the form it is already beside) — both of which
+                  answered "prefer a call?" with "fill in the form".
+
+                  It opens the booking overlay now. The label says "instead"
+                  because that is what it is: the alternative to the form, not a
+                  second route into it. */}
+              <Button href={BOOKING_URL} variant="out">
+                Book a call instead
+              </Button>
+            </div>
+
+            {/* One named client beside the booking button: the last thing read
+                before choosing a door is someone who stayed ten years. */}
+            <div className="v3-contact-item">
+              <ClientQuoteCarousel clients={[HENRY]} variant="card" />
+            </div>
+
+            <div className="v3-contact-item">
+              <p className="v3-contact-label">Creative production</p>
+              <p className="v3-contact-sub">
+                Video, motion, podcast and product-video work is handled by Zasya Media, our own
+                division.
+              </p>
+              <a href="https://zasyamedia.com" target="_blank" rel="noopener" className="v3-credit">
+                Zasya Media ↗
+              </a>
+            </div>
+          </aside>
+        </div>
+      </Section>
     </>
   );
 }

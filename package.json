@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build && next-sitemap",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test --test-concurrency=1 tests/*.test.ts",
+    "release-check": "node scripts/release-check.mjs"
   },
   "dependencies": {
     "next": "16.2.4",

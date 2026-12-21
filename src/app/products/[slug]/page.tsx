@@ -1,20 +1,49 @@
-import Link from 'next/link';
+import { LIVE_SERVICES, LIVE_SOLUTIONS } from '@/data/livePages';
+import { Fragment, type ReactNode } from 'react';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { PRODUCTS, SERVICES, SOLUTIONS } from '@/data';
-import SectionHead from '@/components/SectionHead';
+import { CASE_STUDIES, PRODUCTS } from '@/data';
 import FAQSection from '@/components/FAQSection';
 import CtaBlock from '@/components/CtaBlock';
 import JsonLd from '@/components/JsonLd';
-import IamVectorLanding from '@/components/IamVectorLanding';
+import {
+  Button,
+  CaseCard,
+  DetailHero,
+  GridCellLink,
+  HairlineCell,
+  HairlineGrid,
+  Section,
+  SectionHeader,
+  StatusPill,
+  serviceIcon,
+} from '@/components/v3';
+import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-function isExternalHref(href: string): boolean {
-  return href.startsWith('http://') || href.startsWith('https://');
-}
+/**
+ * The drawn bands cap; these did not.
+ *
+ * `solution-*` draws Scope at six cells on all nine artboards and §06 puts
+ * disclosure rows at "three to five per page". This template rendered every
+ * array it was given, so `folioripple` ran 14 capabilities, 19 use cases and
+ * 10 FAQs — 45 rows across three consecutive bands, against a sibling
+ * template that caps at six.
+ *
+ * ⚠️ NOTHING IS DELETED. The surplus stays in `src/data/index.ts` and is still
+ * read by `llms.txt`; these two numbers decide only what the *page* draws. The
+ * product copy carries honesty clauses that `doc/v4-conformance.md` §5e marks
+ * non-negotiable — DialonCloud being the system your own AI connects to over
+ * MCP rather than an AI of its own, telephony being entirely Twilio — so an
+ * item is reordered into the first six, never dropped
+ * to make room.
+ */
+const CAP_CELLS = 6;
+const CAP_FAQ = 5;
 
 export async function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -23,25 +52,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = PRODUCTS.find((x) => x.slug === slug);
-  if (!p) return {};
-  const title = `${p.name} — ${p.tagline}`;
-  const desc = p.heroDesc ?? p.desc;
-  return {
-    title,
-    description: desc,
-    alternates: { canonical: `https://zasyasolutions.com/products/${slug}/` },
-    openGraph: { title, description: desc, url: `https://zasyasolutions.com/products/${slug}/` },
-  };
+  if (!p) return NOT_FOUND_META;
+  // Authored, not composed. `${name} — ${tagline}` ran to 122 characters on
+  // IamVector, and `heroDesc` — the hero's body paragraph — was being served as
+  // the meta description at 384-481 characters on all four products.
+  return pageMeta({
+    title: p.seoTitle,
+    description: p.seoDesc,
+    url: `https://zasyasolutions.com/products/${slug}/`,
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const p = PRODUCTS.find((x) => x.slug === slug);
   if (!p) notFound();
-
-  if (slug === 'iamvector') {
-    return <IamVectorLanding />;
-  }
 
   const heroCtas = p.primaryCTAs && p.primaryCTAs.length > 0
     ? p.primaryCTAs
@@ -54,15 +79,62 @@ export default async function ProductPage({ params }: Props) {
   const secondaryCta = heroCtas[1];
   const tertiaryCta = heroCtas[2];
   const statusTone = p.status?.toLowerCase().includes('beta') ? 'beta' : 'live';
-  const keyCapabilities = p.highlights.slice(0, 4);
 
   const relatedServices = (p.relatedServiceSlugs ?? [])
-    .map((serviceSlug) => SERVICES.find((s) => s.slug === serviceSlug))
+    .map((serviceSlug) => LIVE_SERVICES.find((s) => s.slug === serviceSlug))
     .filter((s): s is NonNullable<typeof s> => !!s);
 
+  // `worksIn` already carries typed `case:<slug>` references and /products
+  // resolves them (worksInLinks, products/page.tsx:100). The four product detail
+  // pages rendered services and solutions and no case at all — so the page
+  // describing the software did not link the page describing what it did.
+  const relatedCases = p.worksIn
+    .filter((ref) => ref.startsWith('case:'))
+    .map((ref) => CASE_STUDIES.find((c) => c.slug === ref.slice('case:'.length)))
+    .filter(Boolean) as typeof CASE_STUDIES;
+
   const relatedSolutions = (p.relatedSolutionSlugs ?? [])
-    .map((solutionSlug) => SOLUTIONS.find((s) => s.slug === solutionSlug))
+    .map((solutionSlug) => LIVE_SOLUTIONS.find((s) => s.slug === solutionSlug))
     .filter((s): s is NonNullable<typeof s> => !!s);
+
+  /**
+   * One band, not two.
+   *
+   * These shipped as "Connected Zasya services." and "Connected Zasya
+   * solutions." — the same hairline grid twice, under two headings that differ
+   * by one word, immediately above a third grid of case cards. Three
+   * consecutive card bands is what made the foot of this page unreadable.
+   *
+   * `kicker` carries the kind because the icon cannot: `SERVICE_ICON` is an
+   * exhaustive map over `SERVICES` and nothing else has one (see the note on
+   * the set in components/v3/BlockIcons.tsx), so a mixed band would otherwise
+   * have glyphs on half its cells and nothing on the rest.
+   */
+  const connectedWork: Array<{
+    key: string;
+    kicker: string;
+    href: string;
+    title: string;
+    body: string;
+    icon: ReturnType<typeof serviceIcon>;
+  }> = [
+    ...relatedServices.map((sv) => ({
+      key: `service-${sv.slug}`,
+      kicker: 'Service',
+      href: `/services/${sv.slug}`,
+      title: sv.title,
+      body: sv.desc,
+      icon: serviceIcon(sv.slug),
+    })),
+    ...relatedSolutions.map((sl) => ({
+      key: `solution-${sl.slug}`,
+      kicker: 'Solution',
+      href: `/solutions/${sl.slug}`,
+      title: sl.title,
+      body: sl.desc,
+      icon: null,
+    })),
+  ];
 
   const schema = {
     '@context': 'https://schema.org',
@@ -85,220 +157,312 @@ export default async function ProductPage({ params }: Props) {
     ],
   };
 
+  // The page draws five; the schema still answers all of them. A cap on the
+  // rendered band is a layout decision and `FAQPage` is not a layout.
+  const faqSchema = p.faq && p.faq.length > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: p.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  } : null;
+
+  /**
+   * The light half of the metre, computed rather than written down.
+   *
+   * §07: "sections alternate between the light pair (white, tint)" and
+   * "sections may be dropped, never reordered". Every band below the hero is
+   * conditional on data that three of the four products carry and the fourth
+   * may not, and the tone used to be hardcoded on each `Section` — so dropping
+   * one band flipped every band after it onto the wrong ground. The white
+   * "What makes it different" band was one `whatMakesDifferent` away from
+   * running `tint → tint`, which is the same §07 break `About.dc.html` was
+   * corrected for.
+   *
+   * Same construction as `services/[slug]:610`, for the same reason. A band
+   * added here inherits the alternation instead of having to remember it.
+   */
+  const lightBands: Array<{ key: string; node: (tone: 'light' | 'tint') => ReactNode }> = [];
+
+  // ② The thesis. This was band 3, on white, below two list bands — so the one
+  //    paragraph saying why the product exists sat under a table of features.
+  if (p.whatMakesDifferent) {
+    lightBands.push({
+      key: 'thesis',
+      node: (tone) => (
+        <Section tone={tone}>
+          <div className="v3-twoup" data-r="two">
+            <SectionHeader eyebrow="Differentiator" title="What makes it different." titleMaxCh={26} />
+            <div>
+              {p.differentCells ? null : <p className="v3-thesis-lede">{p.whatMakesDifferent}</p>}
+            </div>
+          </div>
+          {p.differentCells && (
+            <HairlineGrid cols={3}>
+              {p.differentCells.map((c, i) => (
+                <HairlineCell key={c.title}>
+                  <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
+                  <h3 className="v3-cell-title">{c.title}</h3>
+                  <p className="v3-cell-body v3-cell-body--prose">{c.body}</p>
+                </HairlineCell>
+              ))}
+            </HairlineGrid>
+          )}
+        </Section>
+      ),
+    });
+  }
+
+  // ③ The opposed pair — the construction the `solution-*` boards draw for two
+  //    related half-bands, an h3 at clamp(18,2vw,22) rather than two section
+  //    `h2`s competing for the same band.
+  lightBands.push({
+    key: 'pair',
+    node: (tone) => (
+      <Section tone={tone}>
+        <div className="v3-pairgrid v3-pairgrid--wide" data-r="split">
+          <div>
+            <span className="v3-eyebrow">Typical integrations</span>
+            <h3 className="v3-pair-title">Connects with your stack.</h3>
+            <ul className="v3-outcard-list">
+              {p.integrations.map((intg) => (
+                <li key={intg}>{intg}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <span className="v3-eyebrow">Access</span>
+            <h3 className="v3-pair-title">How to get started.</h3>
+            <div className="v3-prose">
+              <p>{p.access}</p>
+            </div>
+            <div className="v3-section-action">
+              <Button href={primaryCta?.href ?? '/contact'} variant="pri">
+                {primaryCta?.label ?? 'Contact team'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Section>
+    ),
+  });
+
+  // ④ Capabilities. Was an `IndexRow` list: a `60px 1fr 1.25fr` grid whose
+  //    third and widest column this page never filled — every other IndexRow
+  //    caller passes `copy` or `meta` — so ten rows each carried half a row of
+  //    dead space. The drawn band for a list of named things is the hairline
+  //    grid, and it has somewhere to put the name.
+  lightBands.push({
+    key: 'capabilities',
+    node: (tone) => (
+      <Section tone={tone}>
+        <SectionHeader
+          eyebrow="Product highlights"
+          title="Key capabilities."
+          lede="What the product does, in the order it matters to the teams running it."
+          titleMaxCh={26}
+          ledeMaxCh={62}
+        />
+        <HairlineGrid cols={3}>
+          {p.highlights.slice(0, CAP_CELLS).map((h, i) => (
+            <HairlineCell key={h}>
+              <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
+              <h3 className="v3-cell-title">{h}</h3>
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
+      </Section>
+    ),
+  });
+
+  // ⑤ Where it fits. Same correction as ④, and the rows are no longer links:
+  //    all eighteen used to point at the same href, so a page of use cases was
+  //    eighteen links to /contact.
+  lightBands.push({
+    key: 'usecases',
+    node: (tone) => (
+      <Section tone={tone}>
+        <SectionHeader
+          eyebrow="Use cases"
+          title="Where it fits."
+          lede="The workflows this was built around, and the ones it has been put to since."
+          titleMaxCh={26}
+          ledeMaxCh={62}
+        />
+        <HairlineGrid cols={3}>
+          {p.useCases.slice(0, CAP_CELLS).map((uc, i) => (
+            <HairlineCell key={uc}>
+              <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
+              <h3 className="v3-cell-title">{uc}</h3>
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
+      </Section>
+    ),
+  });
+
+  // ⑥ Connected work — the merged band. `bodyCut="prose"` is the whole reason
+  //    the foot of this page read in a different typeface from the rest of the
+  //    site: the default `meta` cut sets the body at 11.5px JetBrains Mono,
+  //    which is right for a dot-separated line of facts and wrong for a
+  //    sentence. Every other caller on the site passes it; this was the one
+  //    that did not. See the note on `bodyCut` in components/v3/Blocks.tsx.
+  if (connectedWork.length > 0) {
+    lightBands.push({
+      key: 'connected',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader
+            eyebrow="Connected work"
+            title="Where this shows up in the work."
+            lede="The services and solution paths this product came out of — and the ones it is still wired into."
+            titleMaxCh={26}
+            ledeMaxCh={62}
+          />
+          <HairlineGrid cols={3}>
+            {connectedWork.map((c) => (
+              <GridCellLink
+                key={c.key}
+                href={c.href}
+                icon={c.icon}
+                kicker={c.kicker}
+                title={c.title}
+                body={c.body}
+                bodyCut="prose"
+                detail
+              />
+            ))}
+          </HairlineGrid>
+        </Section>
+      ),
+    });
+  }
+
+  // ⑦ Proof.
+  if (relatedCases.length > 0) {
+    lightBands.push({
+      key: 'proof',
+      node: (tone) => (
+        <Section tone={tone}>
+          <SectionHeader eyebrow="Proof" title="What we built with it." titleMaxCh={26} />
+          <HairlineGrid cols={2}>
+            {relatedCases.map((c) => (
+              <CaseCard
+                key={c.slug}
+                href={`/case-studies/${c.slug}`}
+                label={c.client}
+                proof={c.hasVideo ? 'Client video testimonial' : c.proofLabel}
+                title={c.shortTitle ?? c.title}
+                summary={c.summary}
+              />
+            ))}
+          </HairlineGrid>
+        </Section>
+      ),
+    });
+  }
+
+  // ⑧ FAQ takes its ground from the same sequence. `FAQSection` grew the `tone`
+  //    prop for exactly this — a block that fixes its own ground breaks the
+  //    alternation wherever the page needs the other one.
+  if (p.faq.length > 0) {
+    lightBands.push({
+      key: 'faq',
+      node: (tone) => (
+        <FAQSection faqs={p.faq.slice(0, CAP_FAQ)} eyebrow={`${p.name} · FAQ`} tone={tone} />
+      ),
+    });
+  }
+
   return (
     <>
       <JsonLd data={schema} />
       <JsonLd data={breadcrumbSchema} />
+      {faqSchema && <JsonLd data={faqSchema} />}
 
-      {/* ── Hero ── */}
-      <section className="page-hero page-hero-dark product-hero" style={{ background: p.color }}>
-        <div className="page-hero-grid" />
-        <div className="wrap product-hero-layout" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="product-hero-main">
-            <div className="breadcrumb">
-              <Link href="/">Home</Link>
-              <span className="sep">/</span>
-              <Link href="/products">Products</Link>
-              <span className="sep">/</span>
-              <span>{p.name}</span>
-            </div>
-            <div className="chip chip-dark product-kind-chip">
-              <span className="chip-dot" />{p.kind}
-            </div>
-            {p.status && (
-              <span className={`product-status-chip ${statusTone}`}>{p.status}</span>
-            )}
-            <div className="product-hero-name" style={{ color: p.accent }}>{p.name}</div>
-            <div className="product-hero-tagline">{p.tagline}</div>
-            <p className="lead product-hero-desc">{p.heroDesc ?? p.desc}</p>
-            <div className="product-hero-cta-row">
-              {primaryCta && (
-                isExternalHref(primaryCta.href) ? (
-                  <a href={primaryCta.href} target="_blank" rel="noopener noreferrer" className="btn btn-tq product-hero-primary">
-                    {primaryCta.label} <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span>
-                  </a>
-                ) : (
-                  <Link href={primaryCta.href} className="btn btn-tq product-hero-primary">
-                    {primaryCta.label} <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span>
-                  </Link>
-                )
-              )}
-              {secondaryCta && (
-                isExternalHref(secondaryCta.href) ? (
-                  <a href={secondaryCta.href} target="_blank" rel="noopener noreferrer" className="btn btn-outline product-hero-outline product-hero-secondary">
-                    {secondaryCta.label}
-                  </a>
-                ) : (
-                  <Link href={secondaryCta.href} className="btn btn-outline product-hero-outline product-hero-secondary">
-                    {secondaryCta.label}
-                  </Link>
-                )
-              )}
-            </div>
-            {tertiaryCta && (
-              isExternalHref(tertiaryCta.href) ? (
-                <a href={tertiaryCta.href} target="_blank" rel="noopener noreferrer" className="product-tertiary-link">
-                  {tertiaryCta.label} <span className="icon-arrow" aria-hidden="true" />
-                </a>
-              ) : (
-                <Link href={tertiaryCta.href} className="product-tertiary-link">
-                  {tertiaryCta.label} <span className="icon-arrow" aria-hidden="true" />
-                </Link>
-              )
-            )}
+      {/* ① The hero ground is --ink for every product, not p.color. V3 has no
+          per-page hero tint in any of its 16 mockups; the per-product accent
+          rides the product name instead. */}
+      <DetailHero
+        eyebrow={p.kind}
+        title={
+          <>
+            <span className="v3-h1-accent" style={{ color: p.accent }}>{p.name}</span>
+            <span>{p.tagline}</span>
+          </>
+        }
+        sub={p.heroSub ?? p.heroDesc ?? p.desc}
+        note={p.heroNote}
+        primaryHref={primaryCta?.href ?? '/contact'}
+        primaryLabel={primaryCta?.label ?? 'Contact team'}
+        secondaryHref={secondaryCta?.href}
+        secondaryLabel={secondaryCta?.label}
+      >
+        <div className="v3-detail-side">
+          {p.status && <StatusPill label={p.status} tone={statusTone === 'live' ? 'solid' : 'dim'} />}
+          {/* The product itself, where the other detail families draw an SVG
+              composition (BrandGuidelines §11). This was a `ConsoleIndex` of
+              `highlights.slice(0, 4)` — the same four the capabilities band
+              draws again as cells 01-04, about 600px further down.
+
+              ⚠️ A screenshot publishes whatever is legible in it, and this one
+              is above the fold. `scripts/shoot.mjs` carries the gate; two of
+              the four files were already replaced for showing live client data.
+              Re-read it and doc/v4-conformance.md §5e before recapturing. */}
+          <div className="v3-hero-shot">
+            <Image
+              src={p.shot}
+              alt={p.shotCaption}
+              fill
+              sizes="(max-width: 1080px) 100vw, 40vw"
+              priority
+            />
+            <span className="v3-hero-shot-cap">{p.shotCaption}</span>
           </div>
-          <aside className="product-hero-side">
-            <div className="product-hero-side-title">Key capabilities</div>
-            <div className="product-hero-side-list">
-              {keyCapabilities.map((cap) => (
-                <div key={cap} className="product-hero-side-item">{cap}</div>
-              ))}
-            </div>
-          </aside>
+          {tertiaryCta && (
+            <Button href={tertiaryCta.href} variant="plain" className="v3-detail-tertiary">
+              {tertiaryCta.label}
+            </Button>
+          )}
         </div>
-      </section>
+      </DetailHero>
 
-      {/* ── Highlights ── */}
-      <section className="section" style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap">
-          <SectionHead eyebrow="Product highlights" title="Key" accent="capabilities." />
-          <div className="product-highlights-grid" style={{ marginTop: 36 }}>
-            {p.highlights.map((h, i) => (
-              <div key={h} className={`product-highlight-item reveal d${(i % 3) + 1}`}>
-                <span className="product-highlight-n">{String(i + 1).padStart(2, '0')}</span>
-                <span className="product-highlight-t">{h}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {lightBands.map(({ key, node }, i) => (
+        <Fragment key={key}>{node(i % 2 === 0 ? 'tint' : 'light')}</Fragment>
+      ))}
 
-      {/* ── Differentiator ── */}
-      {p.whatMakesDifferent && (
-        <section className="section" style={{ borderBottom: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <SectionHead eyebrow="Differentiator" title="What makes it" accent="different." />
-            <p className="product-diff-text" style={{ marginTop: 28 }}>{p.whatMakesDifferent}</p>
-          </div>
-        </section>
-      )}
-
-      {/* ── Use cases ── */}
-      <section className="section" style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap">
-          <SectionHead eyebrow="Use cases" title="Where it" accent="fits." />
-          <div className="product-list-block" style={{ marginTop: 32 }}>
-            {p.useCases.map((uc, i) => (
-              <div key={i} className="product-list-item">
-                <span className="product-list-arrow">→</span>
-                <span>{uc}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Who it's for ── */}
-      <section className="section" style={{ borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap">
-          <SectionHead eyebrow="Who it's for" title="Built for" accent="these teams." />
-          <div className="product-whofor-tags" style={{ marginTop: 32 }}>
-            {p.whoFor.map((w, i) => (
-              <span key={i} className="product-whofor-tag">{w}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Integrations + Access ── */}
-      <section className="section" style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--line)' }}>
-        <div className="wrap">
-          <div className="g-2" style={{ gap: 64 }}>
-            <div>
-              <SectionHead eyebrow="Integrations" title="Connects with" accent="your stack." />
-              <div className="product-integration-cloud" style={{ marginTop: 28 }}>
-                {p.integrations.map((intg) => (
-                  <span key={intg} className="product-integration-chip">{intg}</span>
-                ))}
-              </div>
-            </div>
-            <div>
-              <SectionHead eyebrow="Access" title="How to" accent="get started." />
-              <div className="card product-access-card" style={{ marginTop: 28 }}>
-                <p>{p.access}</p>
-              </div>
-              <Link href="/contact" className="btn btn-primary">
-                Contact team <span className="arr">→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Built by Zasya ── */}
-      {(p.builtByProofLine || p.whatProves) && (
-        <section className="section" style={{ borderBottom: '1px solid var(--line)' }}>
-          <div className="wrap">
-            <div className="product-proof-panel">
-              <div className="product-proof-label">Built by Zasya Solutions</div>
-              <p className="product-proof-body">
-                This product is part of Zasya&apos;s in-house product ecosystem. It reflects how we think about software: practical workflows, clean user experience, automation where it adds value, and systems that solve real business problems.
-                {p.builtByProofLine && <> {p.builtByProofLine}</>}
-              </p>
-              {p.whatProves && (
-                <div className="product-proof-proves">
-                  <div className="product-proof-proves-label">What this proves about Zasya</div>
-                  <p>{p.whatProves}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── Related Services + Solutions ── */}
-      {(relatedServices.length > 0 || relatedSolutions.length > 0) && (
-        <section className="section" style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--line)' }}>
-          <div className="wrap">
-            {relatedServices.length > 0 && (
-              <>
-                <SectionHead eyebrow="Related Services" title="Connected Zasya" accent="services." />
-                <div className="g-3" style={{ gap: 16, marginTop: 24 }}>
-                  {relatedServices.map((s, i) => (
-                    <Link key={s.slug} href={`/services/${s.slug}`} className={`card product-related-card reveal d${(i % 3) + 1}`} style={{ textDecoration: 'none' }}>
-                      <div className="product-related-kicker">{s.num} · Service</div>
-                      <div className="product-related-title">{s.title}</div>
-                      <div className="product-related-desc">{s.desc}</div>
-                      <span className="product-related-arrow">→</span>
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )}
-            {relatedServices.length > 0 && relatedSolutions.length > 0 && (
-              <div style={{ borderTop: '1px solid var(--line)', marginTop: 72, paddingTop: 72 }} />
-            )}
-            {relatedSolutions.length > 0 && (
-              <>
-                <SectionHead eyebrow="Related Solutions" title="Connected Zasya" accent="solutions." />
-                <div className="g-3" style={{ gap: 16, marginTop: 24 }}>
-                  {relatedSolutions.map((s, i) => (
-                    <Link key={s.slug} href={`/solutions/${s.slug}`} className={`card product-related-card reveal d${(i % 3) + 1}`} style={{ textDecoration: 'none' }}>
-                      <div className="product-related-kicker">{s.num} · {s.tag}</div>
-                      <div className="product-related-title">{s.title}</div>
-                      <div className="product-related-desc">{s.desc}</div>
-                      <span className="product-related-arrow">→</span>
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-      )}
-
-      <FAQSection faqs={p.faq} eyebrow={`${p.name} — FAQ`} />
       <CtaBlock />
+
+      {/* ⑩ After the close, on ink — where `solutions/[slug]` puts `productProof`
+          for the same reason: three sibling artboards draw that band as a tenth
+          section rather than a mid-page interruption.
+
+          The sub-label was `.v3-legal-n`, the legal pages' numbering class, on a
+          product page. `.v3-cell-n` is the same mono cut with a home here. */}
+      {(p.builtByProofLine || p.whatProves) && (
+        <Section tone="deep">
+          <SectionHeader eyebrow="Built by Zasya Solutions" title="One of our own products." tone="dark" titleMaxCh={26} />
+          <div className="v3-prose v3-prose--dark">
+            {p.ecosystemLine ? (
+              <p>{p.ecosystemLine}</p>
+            ) : (
+              <>
+                <p>
+                  This product is one of Zasya&apos;s own products: practical workflows, clean user experience, and automation where it adds value.
+                </p>
+                {p.whatProves && (
+                  <>
+                    <p className="v3-cell-n">What this proves about Zasya</p>
+                    <p>{p.whatProves}</p>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </Section>
+      )}
     </>
   );
 }

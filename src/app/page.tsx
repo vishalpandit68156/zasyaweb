@@ -1,927 +1,762 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
-import {
-  SOLUTIONS, SERVICE_PILLARS,
-  CASE_STUDIES, PRODUCTS, INDUSTRIES, INSIGHTS,
-} from '@/data';
-import CtaBlock from '@/components/CtaBlock';
-import ICPLaneSelector from '@/components/ICPLaneSelector';
-import ProductStickyShowcase from '@/components/ProductStickyShowcase';
-import SectionHead from '@/components/SectionHead';
+import { pageMeta } from '@/lib/seo';
+import { CASE_STUDIES, ECOSYSTEM_LAYERS, EUGENE, HENRY, HOW_WE_WORK, INDUSTRIES, INTELLIGENCE, PRODUCTS } from '@/data';
+import { HOME_CREATIVE, HOME_STEPS, HOME_VERTICAL_SLUGS, homeStepCase } from '@/data/navigation';
+import { WEDGES } from '@/data/wedges';
+import { CASE_PHOTOS, INDUSTRIES_PHOTO, INSIGHT_PHOTOS } from '@/data/photos';
+import { getAllInsights } from '@/lib/insights';
 import JsonLd from '@/components/JsonLd';
+import { BOOKING_LABEL, BOOKING_URL } from '@/lib/booking';
+import {
+  Button,
+  ClientQuoteCarousel,
+  FlowStrip,
+  PageHero,
+  ProcessCard,
+  PulseDot,
+  Section,
+  SectionHeader,
+  Photograph,
+  StatusPill,
+} from '@/components/v3';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Zasya Solutions | Software Engineering, AI Automation & Growth Systems' },
-  description: 'Zasya Solutions helps growing businesses build AI-enabled workflows, custom software, ecommerce automations, email marketing systems, internal tools, and growth systems that reduce manual work and create business value.',
-  alternates: { canonical: 'https://zasyasolutions.com/' },
-  openGraph: {
-    title: 'Zasya Solutions | Software Engineering, AI Automation & Growth Systems',
-    description: 'Zasya Solutions helps growing businesses build AI-enabled workflows, custom software, ecommerce automations, email marketing systems, internal tools, and growth systems that reduce manual work and create business value.',
+/**
+ * Homepage — ported from V3 `Home.dc.html`.
+ *
+ * Every number the previous version carried was invented. None of them existed
+ * in CASE_STUDIES, and the Gojiberry figures had been *replaced* by fabricated
+ * ones. V3's markup inherited the same set. Both are gone; see
+ * `zasya-strategy/00-claims-register.md` §A and §C2 for the row-by-row list.
+ *
+ * What is left is the model, the mechanism, and the handful of things that are
+ * actually sourced. The only figures permitted anywhere on this page are the
+ * qualitative metrics already recorded against each case study.
+ */
+
+// `pageMeta`, so the homepage states its own card image. Setting no `openGraph`
+// left the root's `opengraph-image.tsx` file convention to inject
+// `/opengraph-image?<hash>` — no trailing slash — and `trailingSlash: true`
+// makes that a 308. Every route going through `socialMeta` already emitted the
+// slashed 200 form; `/` was the last one that did not, which made the single
+// highest-traffic URL the one whose social card could fail to render.
+//
+// `titleAbsolute` because the brand is the subject here, not the signature —
+// same exception `/about` takes.
+export const metadata: Metadata = pageMeta(
+  {
+    title: 'Zasya Solutions — Digital Ecosystem Builders',
+    description:
+      'Build, Connect, Automate, Grow. Zasya builds and connects your systems, automates the manual work and helps you grow. One group, three brands.',
     url: 'https://zasyasolutions.com/',
   },
-};
-
-const AUTOMATE_ITEMS = [
-  { n: '01', t: 'Sales follow-ups', d: 'Auto-responders, SMS sequences, and lead routing designed for faster first response.', href: '/solutions/crm-lead-automation' },
-  { n: '02', t: 'Ecommerce operations', d: 'Order flows, inventory sync, returns, product feeds, customer journeys across stores.', href: '/solutions/ecommerce-operations-automation' },
-  { n: '03', t: 'Internal reporting', d: 'Live dashboards instead of weekly spreadsheets. Numbers your team actually trusts.', href: '/solutions/internal-tools-dashboards' },
-  { n: '04', t: 'AI summaries', d: 'Meeting recaps, ticket triage, content briefs — running quietly across your stack.', href: '/solutions/ai-business-automation' },
-  { n: '05', t: 'CRM workflows', d: 'Stage transitions, owner handoffs, reminders, hygiene rules — without manual upkeep.', href: '/solutions/crm-lead-automation' },
-  { n: '06', t: 'Lead journeys', d: 'Multi-step nurture, scoring, hand-off to sales — connected end to end.', href: '/solutions/crm-lead-automation' },
-  { n: '07', t: 'Email campaigns', d: 'Lifecycle flows, segmentation, deliverability, reporting — built and run as a system.', href: '/solutions/email-marketing-automation' },
-  { n: '08', t: 'Logistics operations', d: 'EDI/API, dispatch, tracking, exception handling — replacing spreadsheet-based ops.', href: '/solutions/logistics-system-modernization' },
-];
-
-function AutomationDashboardPreview({ className = '' }: { className?: string }) {
-  return (
-    <div className={`connected-dashboard ${className}`} aria-hidden="true">
-      <div className="connected-dashboard-screen">
-        <div className="connected-dashboard-stats">
-          {[
-            ['All Bot Visits', '32.6K', '+12k'],
-            ['AI Citations', '72.3K', '+12k'],
-            ['Human Referrals', '13.2K', '+0.3k'],
-            ['AI Indexing', '18.2K', '+0.2k'],
-          ].map(([label, value, delta]) => (
-            <div key={label} className="connected-dashboard-stat">
-              <span>{label}</span>
-              <strong>{value} <em>{delta}</em></strong>
-            </div>
-          ))}
-        </div>
-        <div className="connected-chart">
-          <svg viewBox="0 0 720 320" aria-hidden="true">
-            <path className="chart-gridline" d="M52 252H668" />
-            <path className="chart-gridline" d="M52 194H668" />
-            <path className="chart-gridline" d="M52 136H668" />
-            <path className="chart-line chart-line-white" d="M58 134 L82 150 L111 126 L165 132 L190 148 L220 108 L260 128 L306 114 L350 145 L405 116 L442 96 L481 82 L512 42 L548 78 L563 134 L600 116 L650 114" />
-            <path className="chart-line chart-line-amber" d="M58 186 L72 146 L90 182 L124 158 L162 186 L184 144 L216 178 L258 171 L305 152 L348 177 L392 160 L432 168 L472 178 L520 170 L558 160 L585 238 L624 238 L652 178" />
-            <path className="chart-line chart-line-cyan" d="M58 214 L92 210 L118 198 L154 206 L186 246 L220 244 L260 235 L300 228 L344 210 L384 200 L430 220 L468 230 L518 218 L562 220 L604 226 L645 145" />
-            <path className="chart-line chart-line-red" d="M58 236 L90 240 L122 218 L160 218 L202 226 L248 234 L294 210 L340 212 L386 222 L434 214 L476 224 L518 222 L556 208 L590 224 L622 216 L652 216" />
-            <path className="chart-line chart-line-purple" d="M58 286 L82 280 L98 294 L124 268 L147 286 L178 270 L205 298 L242 290 L280 300 L334 298 L384 298 L428 296 L472 292 L512 284 L552 292 L596 282 L624 292 L652 290" />
-          </svg>
-          <div className="connected-tooltip">
-            <div className="connected-tooltip-head"><span>All visits</span><span>Feb 24</span></div>
-            {[
-              ['ChatGPT', '276'],
-              ['Anthropic', '121'],
-              ['Perplexity', '97'],
-              ['Google AI', '63'],
-              ['Microsoft', '29'],
-              ['Others', '32'],
-            ].map(([label, value], i) => (
-              <div key={label} className="connected-tooltip-row">
-                <i style={{ '--tip-color': ['#7aa7ff', '#ff7a4f', '#18d1d9', '#ffffff', '#9a6cff', '#5d6670'][i] } as CSSProperties} />
-                <span>{label}</span>
-                <strong>{value}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const HOW_WE_WORK = [
-  { n: '01', t: 'Audit & discovery', d: "A focused diagnosis of the actual problem, the data, and the constraints — not the wishlist. We say what we will and will not build." },
-  { n: '02', t: 'Architecture', d: "A working technical design. Architecture, interfaces, data model, integrations. We disagree with you here so we don't disagree later." },
-  { n: '03', t: 'Build', d: 'Short delivery cycles, trunk-based development, and observability from day one. You see working software in regular demos, not only at the end.' },
-  { n: '04', t: 'Automate', d: 'We layer in workflows, AI, and integrations only where they pay back — and explain plainly where traditional automation beats AI.' },
-  { n: '05', t: 'Measure', d: 'Dashboards and reporting from launch. We instrument outcomes, not just uptime — so the business value is visible from week one.' },
-  { n: '06', t: 'Improve', d: 'A standing review cycle. We tune, extend, and harden — and hand over the runbooks your team needs to own it.' },
-];
-
-const JOURNEY_MILESTONES = [
-  { y: '2015', l: 'Founded as a software services partner' },
-  { y: '2018', l: 'First in-house product shipped' },
-  { y: '2021', l: 'Automation & integration engagements scale' },
-  { y: '2024+', l: 'AI-enabled workflows and automation become a sharper focus' },
-];
-
-const JOURNEY_GRAPH_POINTS = [
-  { x: '9%', y: '72%' },
-  { x: '34%', y: '56%' },
-  { x: '62%', y: '36%' },
-  { x: '88%', y: '18%' },
-];
-
-const SOLUTION_SLIDES = Array.from(
-  { length: Math.ceil(SOLUTIONS.length / 3) },
-  (_, i) => SOLUTIONS.slice(i * 3, i * 3 + 3),
+  true,
 );
 
-function IndustryIcon({ slug }: { slug: string }) {
-  if (slug === 'ecommerce') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6.5 8.5h11l-1 10h-9l-1-10Z" />
-        <path d="M9 8.5a3 3 0 0 1 6 0" />
-        <path d="M9.5 13h5" />
-      </svg>
-    );
-  }
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Zasya Solutions',
+  url: 'https://zasyasolutions.com',
+  logo: 'https://zasyasolutions.com/assets/logo-black.png',
+  foundingDate: '2015',
+};
 
-  if (slug === 'logistics') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 7.5h10v8H4v-8Z" />
-        <path d="M14 10h3.3l2.7 3v2.5h-6v-5.5Z" />
-        <path d="M7.2 18.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" />
-        <path d="M17.8 18.2a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z" />
-      </svg>
-    );
-  }
-
-  if (slug === 'real-estate') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 11.2 12 5l7 6.2" />
-        <path d="M7 10.5V19h10v-8.5" />
-        <path d="M10 19v-5h4v5" />
-        <path d="M16.5 7.5V5.8" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 4.5c2.5 1.3 4 3.5 4 6.2 0 3.2-2.2 5.6-4 7.1-1.8-1.5-4-3.9-4-7.1 0-2.7 1.5-4.9 4-6.2Z" />
-      <path d="M9 16.5 6.5 19" />
-      <path d="M15 16.5l2.5 2.5" />
-      <path d="M12 10.7h.01" />
-    </svg>
-  );
-}
-
-function CaseVector({ index }: { index: number }) {
-  const variant = index % 4;
-
-  if (variant === 0) {
-    return (
-      <svg className="case-vector-svg" viewBox="0 0 220 160" aria-hidden="true">
-        <rect className="case-vector-panel" x="18" y="18" width="184" height="124" rx="24" />
-        <path className="case-vector-line" d="M48 102 C78 64 104 124 132 82 S174 58 190 92" />
-        <circle className="case-vector-node" cx="48" cy="102" r="12" />
-        <circle className="case-vector-node" cx="132" cy="82" r="12" />
-        <circle className="case-vector-node" cx="190" cy="92" r="12" />
-        <rect className="case-vector-card" x="46" y="42" width="48" height="18" rx="9" />
-        <rect className="case-vector-card" x="116" y="104" width="56" height="18" rx="9" />
-      </svg>
-    );
-  }
-
-  if (variant === 1) {
-    return (
-      <svg className="case-vector-svg" viewBox="0 0 220 160" aria-hidden="true">
-        <rect className="case-vector-panel" x="18" y="22" width="184" height="116" rx="22" />
-        <rect className="case-vector-card" x="40" y="48" width="62" height="54" rx="14" />
-        <rect className="case-vector-card case-vector-card-alt" x="118" y="48" width="62" height="54" rx="14" />
-        <path className="case-vector-line" d="M70 112 C88 132 132 132 150 112" />
-        <circle className="case-vector-node" cx="70" cy="112" r="9" />
-        <circle className="case-vector-node" cx="150" cy="112" r="9" />
-        <path className="case-vector-stroke" d="M56 66h30M56 82h20M134 66h30M134 82h20" />
-      </svg>
-    );
-  }
-
-  if (variant === 2) {
-    return (
-      <svg className="case-vector-svg" viewBox="0 0 220 160" aria-hidden="true">
-        <rect className="case-vector-panel" x="16" y="20" width="188" height="120" rx="26" />
-        <path className="case-vector-line" d="M52 112 L88 82 L116 96 L168 50" />
-        <rect className="case-vector-card" x="44" y="50" width="36" height="72" rx="14" />
-        <rect className="case-vector-card case-vector-card-alt" x="94" y="70" width="36" height="52" rx="14" />
-        <rect className="case-vector-card" x="144" y="40" width="36" height="82" rx="14" />
-        <circle className="case-vector-node" cx="168" cy="50" r="11" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg className="case-vector-svg" viewBox="0 0 220 160" aria-hidden="true">
-      <rect className="case-vector-panel" x="18" y="18" width="184" height="124" rx="24" />
-      <circle className="case-vector-hub" cx="110" cy="80" r="28" />
-      <path className="case-vector-line" d="M110 52V34M110 108v20M82 80H48M138 80h34M91 60 64 44M129 100l27 18" />
-      <circle className="case-vector-node" cx="110" cy="34" r="10" />
-      <circle className="case-vector-node" cx="110" cy="128" r="10" />
-      <circle className="case-vector-node" cx="48" cy="80" r="10" />
-      <circle className="case-vector-node" cx="172" cy="80" r="10" />
-      <path className="case-vector-stroke" d="M98 80h24M110 68v24" />
-    </svg>
-  );
-}
-
-function WorkVector({ index }: { index: number }) {
-  const variant = index % 6;
-
-  if (variant === 0) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <rect x="18" y="20" width="60" height="52" rx="16" />
-        <path d="M32 38h32M32 50h22" />
-        <circle cx="68" cy="66" r="10" />
-        <path d="m74 72 8 8" />
-      </svg>
-    );
-  }
-
-  if (variant === 1) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <path d="M24 68V34l24-14 24 14v34L48 82 24 68Z" />
-        <path d="M48 20v26M24 34l24 12 24-12M48 46v36" />
-        <circle cx="48" cy="46" r="8" />
-      </svg>
-    );
-  }
-
-  if (variant === 2) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <rect x="18" y="28" width="24" height="24" rx="8" />
-        <rect x="54" y="28" width="24" height="24" rx="8" />
-        <rect x="36" y="58" width="24" height="24" rx="8" />
-        <path d="M42 40h12M48 52v6" />
-      </svg>
-    );
-  }
-
-  if (variant === 3) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <path d="M22 62c14-26 28 18 52-16" />
-        <path d="M70 34h10v10" />
-        <circle cx="24" cy="62" r="8" />
-        <circle cx="48" cy="52" r="8" />
-        <circle cx="72" cy="46" r="8" />
-      </svg>
-    );
-  }
-
-  if (variant === 4) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <rect x="20" y="24" width="56" height="48" rx="16" />
-        <path d="M34 58V44M48 58V36M62 58V50" />
-        <path d="M32 66h32" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 96 96" aria-hidden="true">
-      <circle cx="48" cy="48" r="24" />
-      <path d="M48 24v10M48 62v10M24 48h10M62 48h10M31 31l7 7M58 58l7 7M65 31l-7 7M38 58l-7 7" />
-      <path d="M42 48l5 5 11-13" />
-    </svg>
-  );
-}
-
-function JourneyGraph() {
-  return (
-    <div className="journey-graph-panel">
-      <div className="journey-graph-head">
-        <span>Growth path</span>
-        <strong>2015 - now</strong>
-      </div>
-      <div className="journey-graph-canvas">
-        <span className="journey-orbit journey-orbit-one" />
-        <span className="journey-orbit journey-orbit-two" />
-        <svg className="journey-graph-svg" viewBox="0 0 520 300" aria-hidden="true">
-          <defs>
-            <linearGradient id="journeyGrowthGradient" x1="42" y1="228" x2="484" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#0ccad9" />
-              <stop offset="58%" stopColor="#43f1ff" />
-              <stop offset="100%" stopColor="#6f8cff" />
-            </linearGradient>
-          </defs>
-          <path className="journey-grid-line" d="M34 238H486" />
-          <path className="journey-grid-line" d="M34 164H486" />
-          <path className="journey-grid-line" d="M34 90H486" />
-          <path className="journey-growth-base" d="M42 228 C112 208 142 178 194 178 C268 178 286 106 352 104 C416 102 440 62 484 48" />
-          <path className="journey-growth-line" d="M42 228 C112 208 142 178 194 178 C268 178 286 106 352 104 C416 102 440 62 484 48" />
-          <path className="journey-vector-spark" d="M426 64h38M445 45v38" />
-          <path className="journey-vector-spark journey-vector-spark-alt" d="M96 202h24M108 190v24" />
-        </svg>
-        {JOURNEY_MILESTONES.map((m, i) => (
-          <div
-            key={m.y}
-            className="journey-point"
-            style={{
-              '--jx': JOURNEY_GRAPH_POINTS[i].x,
-              '--jy': JOURNEY_GRAPH_POINTS[i].y,
-            } as CSSProperties}
-          >
-            <span className="journey-point-dot" />
-            <div className="journey-point-card">
-              <strong>{m.y}</strong>
-              <span>{m.l}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function FoundationVisual() {
-  return (
-    <div className="foundation-visual-panel">
-      <span className="foundation-visual-orbit foundation-visual-orbit-one" />
-      <span className="foundation-visual-orbit foundation-visual-orbit-two" />
-      <div className="foundation-visual-core">
-        <svg viewBox="0 0 360 300" aria-hidden="true">
-          <defs>
-            <linearGradient id="foundationCoreGradient" x1="58" y1="232" x2="300" y2="58" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#0ccad9" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#6f8cff" stopOpacity="0.72" />
-            </linearGradient>
-          </defs>
-          <path className="foundation-visual-backline" d="M72 202 C102 132 152 172 180 116 C214 48 266 78 294 126" />
-          <path className="foundation-visual-flow" d="M72 202 C102 132 152 172 180 116 C214 48 266 78 294 126" />
-          <rect className="foundation-visual-card" x="42" y="64" width="104" height="76" rx="22" />
-          <rect className="foundation-visual-card foundation-visual-card-alt" x="200" y="132" width="116" height="88" rx="24" />
-          <circle className="foundation-visual-node" cx="72" cy="202" r="14" />
-          <circle className="foundation-visual-node" cx="180" cy="116" r="14" />
-          <circle className="foundation-visual-node" cx="294" cy="126" r="14" />
-          <path className="foundation-visual-icon" d="M74 96h38M74 112h24M232 164h52M232 182h34" />
-          <path className="foundation-visual-heart" d="M180 170c-22-16-42-32-42-55 0-17 13-30 30-30 9 0 17 5 22 12 5-7 13-12 22-12 17 0 30 13 30 30 0 23-20 39-42 55l-10 7-10-7Z" />
-        </svg>
-      </div>
-      <div className="foundation-floating-card foundation-floating-card-one">
-        <span>01</span>
-        <strong>Community care</strong>
-      </div>
-      <div className="foundation-floating-card foundation-floating-card-two">
-        <span>02</span>
-        <strong>Education support</strong>
-      </div>
-      <div className="foundation-floating-card foundation-floating-card-three">
-        <span>03</span>
-        <strong>Health initiatives</strong>
-      </div>
-    </div>
-  );
-}
-
-function InsightVector({ index }: { index: number }) {
-  const variant = index % 3;
-
-  if (variant === 0) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <rect x="18" y="22" width="60" height="48" rx="16" />
-        <path d="M32 40h32M32 54h18" />
-        <circle cx="66" cy="66" r="10" />
-        <path d="m73 73 8 8" />
-      </svg>
-    );
-  }
-
-  if (variant === 1) {
-    return (
-      <svg viewBox="0 0 96 96" aria-hidden="true">
-        <rect x="18" y="24" width="26" height="26" rx="9" />
-        <rect x="54" y="24" width="24" height="24" rx="9" />
-        <rect x="36" y="58" width="24" height="24" rx="9" />
-        <path d="M44 37h10M48 50v8" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 96 96" aria-hidden="true">
-      <path d="M18 66 C30 42 42 72 56 48 S76 30 82 52" />
-      <path d="M72 36h12v12" />
-      <circle cx="18" cy="66" r="7" />
-      <circle cx="56" cy="48" r="7" />
-      <circle cx="82" cy="52" r="7" />
-    </svg>
-  );
-}
-
-export default function Home() {
-  const showcaseCases = CASE_STUDIES.slice(0, 4);
-  const caseAccents = [
-    { accent: '#12d8e8', soft: 'rgba(18,216,232,0.16)' },
-    { accent: '#7cdb92', soft: 'rgba(124,219,146,0.16)' },
-    { accent: '#8aa8ff', soft: 'rgba(138,168,255,0.18)' },
-    { accent: '#ffb35c', soft: 'rgba(255,179,92,0.16)' },
-  ];
-  const caseCompactCopy = [
-    { title: 'Dispatch cut by 68%', summary: 'Routing, exception handling, and live ops visibility.' },
-    { title: 'Email rebuilt for revenue', summary: 'Lifecycle flows and attribution connected for growth.' },
-    { title: 'MVP shipped in 10 weeks', summary: 'Production SaaS foundation from pitch to paid users.' },
-    { title: '14 systems unified', summary: 'A single integration layer for retail operations.' },
-  ];
-  const workCompactCopy = [
-    { title: 'Audit', text: 'Find the real bottlenecks, data gaps, and business constraints.' },
-    { title: 'Architect', text: 'Design the system map, integrations, and delivery path.' },
-    { title: 'Build', text: 'Ship production-ready workflows in tight, visible cycles.' },
-    { title: 'Automate', text: 'Remove repeat work with smart rules, AI, and integrations.' },
-    { title: 'Measure', text: 'Track outcomes, adoption, exceptions, and operational lift.' },
-    { title: 'Improve', text: 'Tune, harden, document, and keep the system moving.' },
-  ];
-  const featuredInsights = INSIGHTS.slice(0, 3);
-
-  const orgSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'Zasya Solutions',
-    url: 'https://zasyasolutions.com',
-    logo: 'https://zasyasolutions.com/assets/logo-black.png',
-    description: 'Meaningful automation for modern businesses — AI workflows, ecommerce systems, custom engineering, and growth infrastructure.',
-    email: 'hello@zasyasolutions.com',
-    foundingDate: '2015',
-    areaServed: 'Worldwide',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '1st Floor, Hall No. 102, STPI Building, SDA Complex, Kasumpti',
-      addressLocality: 'Shimla',
-      addressRegion: 'Himachal Pradesh',
-      postalCode: '171009',
-      addressCountry: 'IN',
-    },
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'hello@zasyasolutions.com' },
-    sameAs: [
-      'https://www.linkedin.com/company/zasya-solutions',
-      'https://x.com/zasyasolutions',
-      'https://www.instagram.com/zasyasolutions/',
-      'https://www.facebook.com/zasyasolutions',
-      'https://www.youtube.com/@zasyasolutions',
+/**
+ * The three ecosystems.
+ *
+ * `flow` is the section's whole argument, and it replaced a `MetricPair` here:
+ * the lede promises "what connected to what, not a number we can't stand
+ * behind", and two qualitative state words ("Centralized / Operations
+ * platform") were not that. Every label below is a system named in that case
+ * study's own `whatWeBuilt`, and `own` is the only claim being made — mint
+ * means we built it, white means we connected to something that already
+ * existed. That is why the legend above the grid ships with these chips and
+ * not separately: uncoloured, the chips assert nothing.
+ *
+ * `tag` and `flow` carry no figures, so neither needs a register row. The
+ * artboard's client meta line does — "Regional 3PL · five states" — so it is
+ * not ported; `study.duration` says something true instead.
+ *
+ * Note these are NOT all one owner's. Trend Transport and MySpaCover are
+ * Eugene's; The Beard Club is a separate client. The register carried the
+ * opposite as a cleared row until 2026-08-17 — see §D2.
+ */
+const ECOSYSTEM_CASES = [
+  {
+    slug: 'trend-transport-logistics-automation',
+    lane: 'Operations · logistics',
+    tag: 'TMS · Dispatch',
+    title: 'Custom TMS and automated dispatch for a regional 3PL',
+    desc: 'Dispatch, dynamic pricing, carrier integrations, invoicing with a dispute workflow and a warehouse module, connected into one operating layer — replacing spreadsheet-driven operations.',
+    // Nothing third-party in this one: the whole quote-to-invoice line is ours.
+    flow: [
+      { label: 'Quote', own: true },
+      { label: 'Dispatch', own: true },
+      { label: 'Trip', own: true },
+      { label: 'POD', own: true },
+      { label: 'Invoice', own: true },
     ],
-  };
+  },
+  {
+    slug: 'myspacover-ecommerce-automation',
+    lane: 'Commerce · ecommerce ops',
+    tag: 'Storefront → Freight',
+    title: 'Shopify operations wired to the warehouse, for a custom-products brand',
+    // The handoff is the single best line on the page: two businesses,
+    // one owner, connected system to system. It was already in the data.
+    desc: 'A custom storefront and product configurator on top of multi-warehouse inventory, demand forecasting and two Flutter apps — handing fulfillment straight into Trend Transport, system to system.',
+    // Freight is white because it is Trend Transport — a system we built for a
+    // different engagement, which this one connects out to.
+    flow: [
+      { label: 'Storefront', own: true },
+      { label: 'Configurator', own: true },
+      { label: 'Inventory', own: true },
+      { label: 'Warehouse', own: true },
+      { label: 'Freight', own: false },
+    ],
+  },
+  {
+    slug: 'the-beard-club-ecommerce-platform',
+    lane: 'Commerce · DTC',
+    tag: 'Platform · Multi-year',
+    title: 'A multi-year platform partnership for a DTC brand',
+    desc: 'Shopify migration, subscriptions, fulfillment and a Klaviyo event pipeline, with order audit and fraud workflows — carried across successive platform generations.',
+    flow: [
+      { label: 'Storefront', own: true },
+      { label: 'Subscriptions', own: true },
+      { label: 'Fulfillment', own: true },
+      { label: 'Klaviyo', own: false },
+    ],
+  },
+];
 
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Zasya Solutions',
-    url: 'https://zasyasolutions.com',
-  };
+/**
+ * How an engagement starts. Homepage-only copy, so it lives here with
+ * BUILDING_BLOCKS and ECOSYSTEM_CASES rather than in the content spine.
+ *
+ * ⚠️ NO DURATIONS AND NO FEE TERMS, DELIBERATELY. The V4 artboard carries
+ * "Fixed fee · 1–2 weeks", "Scoped · 6–16 weeks" and "the diagnosis fee comes
+ * off the project if you go ahead with us". None of that is in the codebase or
+ * the strategy docs, and `/about` deliberately *removed* "Discovery 2 weeks,
+ * Build 8–16 weeks" during the V3 port — its own comment says the numbers were
+ * real but stated "as if every engagement were the same shape". Its FAQ now
+ * answers engagement length with "it depends on scope". A homepage that prints
+ * fixed weeks contradicts a live answer two clicks away.
+ *
+ * The shapes are real and sourced: two-week sprints and observability from day
+ * one are `HOW_WE_WORK` step 03, and the retainer is how Trend Transport
+ * actually runs (`wedges.ts` — "a live retainer, not a case study closed years
+ * ago"). Add a duration here only when it is a decision someone has made, not
+ * a range that reads well.
+ */
+const ENGAGEMENT = [
+  {
+    n: '01',
+    t: 'Diagnosis',
+    d: 'A focused audit of where value leaks. You get the map, the sequence and the honest list of what we would not build — yours to keep, whoever builds it.',
+    who: 'Start here if you are not sure what the problem is.',
+  },
+  {
+    n: '02',
+    t: 'Project',
+    d: 'One connected outcome, shipped. Two-week sprints, observability from day one, runbooks at handover. Scope agreed before code.',
+    who: 'Start here if you know the problem and want it closed.',
+  },
+  {
+    n: '03',
+    t: 'Retainer',
+    d: 'A standing senior team on your systems — extending, hardening and connecting the next part. How our multi-year engagements run.',
+    who: 'Start here if the system is core to how you operate.',
+  },
+];
+
+
+/** The Foundation's three strands, in its own palette. */
+const FOUNDATION_STRANDS = [
+  { label: 'Education', tone: 'rust' },
+  { label: 'Opportunity', tone: 'gold' },
+  { label: 'Community', tone: 'mint' },
+];
+
+/** The integration row under the hero actions. Platforms we build against. */
+const WORKS_WITH = ['Klaviyo', 'AWS', 'Shopify', 'OpenAI', 'Twilio'];
+
+/**
+ * The three cards under the hero.
+ *
+ * ⚠️ Card 1 is a universal claim over the product line — every product, not
+ * most of them. It holds for the four that ship: Deskchime ran internally
+ * before it was opened up, DialonCloud and IamVector were both built for our
+ * own delivery before they were, and FolioRipple runs /team and /careers
+ * today. If a fifth product ever ships that was built for an outside market
+ * first, this sentence stops being true and becomes a claims-register row.
+ *
+ * "Opened up", not "sold" — nothing here has been sold, and the copy said so
+ * until 2026-08-31. See `InternalTool.status` in src/data/index.ts.
+ */
+const HERO_CARDS = [
+  {
+    title: 'We did it to ourselves first.',
+    body: 'Every product we opened up began as an internal tool that solved our own problem.',
+  },
+  {
+    title: 'One owner. Two businesses. Wired together.',
+    body: 'An ecommerce brand hands fulfillment straight into its own freight business, system to system.',
+    accent: true,
+  },
+  {
+    title: 'Every number traces to a source.',
+    body: 'If a figure isn’t sourced, we leave it out — so this page carries mechanism, not metrics.',
+  },
+];
+
+export default async function Home() {
+  const cases = ECOSYSTEM_CASES.map((c) => ({
+    ...c,
+    study: CASE_STUDIES.find((s) => s.slug === c.slug)!,
+  }));
+  // Three most recent, from the same merged feed /insights renders. Local
+  // insights and WordPress posts both, so the homepage cannot drift from it.
+  const latestInsights = (await getAllInsights()).slice(0, 3);
 
   return (
     <>
-      <JsonLd data={orgSchema} />
-      <JsonLd data={websiteSchema} />
-      {/* ── Hero ── */}
-      <section className="hero-diagram">
-        <div className="hero-grid" />
-        <div className="wrap hero-content">
-          <div className="hero-main-layout">
-            <div className="hero-copy">
-              <div className="chip chip-dark hero-kicker">
-                <span className="chip-dot" />Meaningful automation · Est. 2015
-              </div>
-              <h1 className="h1 hero-h1">
-                Meaningful automation<em>for modern businesses</em>
-              </h1>
-              <p className="hero-sub">
-                We help growing companies build AI-enabled workflows, custom software, ecommerce automations, email marketing systems, internal tools, and connected platforms that reduce manual work, improve decisions, and create real business value.
-              </p>
-              <div className="hero-cta">
-                <Link href="/contact" className="btn btn-tq">
-                  Discuss your automation idea <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span>
-              </Link>
-                <Link href="/solutions" className="btn btn-outline">Explore solutions</Link>
-              </div>
-              <div className="hero-meta">
-                30 min · Free · No commitment
-              </div>
-            </div>
-            <div className="hero-visual" aria-hidden="true">
-              <img src="/assets/home-hero-diagram.svg" alt="" />
-            </div>
-          </div>
-        </div>
-        <div className="hero-marquee-band">
-          <div className="marquee">
-            {[0, 1].map((dup) => (
-              <div key={dup} className="marquee-track" aria-hidden={dup === 1 ? true : undefined}>
-                {['AI workflows', 'Internal tools', 'Ecommerce automation', 'Email systems', 'Modernization', 'Real estate CRM', 'Logistics platforms', 'MVPs that scale'].map((t) => (
-                  <span key={t} className="marquee-item">{t}</span>
-                ))}
-              </div>
+      <JsonLd data={org} />
+
+      <PageHero
+        /* The field comes from `PageHero` now — every hero has it, and the
+           fade profile follows the card row rather than this page; see
+           `.v3-field:has(.v3-hero-foot)` in v3.css.
+
+           ⚠️ `glow` IS OFF ON PURPOSE. It draws a third bloom off the top-right
+           corner, within ~50px of the field's own right-hand bloom at 86.1%,
+           and in accent mint against the field's #0A4536 — two blooms of two
+           colors overlapping in one corner. Turning `glow` back on without
+           moving one of them puts that back. */
+        className="v3-hero--home"
+        eyebrow="Digital ecosystem engineering · since 2015"
+        titleLines={['We build connected', 'digital ecosystems', 'that create value.']}
+        accentFromLine={1}
+        variant="split"
+        lede="We connect fragmented platforms, workflows and customer journeys into one scalable ecosystem — using automation and AI only where they close a real gap."
+        actions={
+          <>
+            <Button href="/contact" variant="pri">
+              Discuss your systems
+            </Button>
+            <Button href="/case-studies" variant="ghost" arrow={false}>
+              Explore our work
+            </Button>
+          </>
+        }
+        aside={<EcosystemConsole />}
+        /* The artboard puts the layer words inside the hero, between the
+           heading and the lede — not in a band underneath it. */
+        belowTitle={
+          <>
+          <p className="v3-lead v3-hero-lead">{"Your business is already an ecosystem. The parts just aren't connected."}</p>
+          <p className="v3-hero-layers">
+            {[...ECOSYSTEM_LAYERS.map((l) => l.name), INTELLIGENCE.name].map((name, i) => (
+              <span key={name}>
+                {i > 0 && <i aria-hidden="true">/</i>}
+                {name}
+              </span>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Connected systems + automation map ── */}
-      <section className="connected-automation-section">
-        <div className="wrap connected-automation-wrap">
-          <div className="connected-showcase">
-            <div className="connected-copy connected-copy-primary">
-              <div className="chip connected-chip"><span className="chip-dot" />Connected systems</div>
-              <h2 className="connected-title">Most teams do not need <em>more tools.</em></h2>
-              <p>
-                Most teams do not need more tools. They need connected systems that reduce repeat work, improve visibility, and move business workflows forward.
-              </p>
-              <p>
-                Zasya brings engineering, AI, automation, growth, and creative production together to build those systems.
-              </p>
-            </div>
-            <AutomationDashboardPreview className="connected-visual connected-visual-top" />
-            <AutomationDashboardPreview className="connected-visual connected-visual-bottom" />
-            <div className="connected-copy connected-copy-automate">
-              <div className="chip connected-chip"><span className="chip-dot" />What we help you automate</div>
-              <h2 className="connected-title">The work your team should <em>not be doing by hand.</em></h2>
-              <p>
-                Most growth-stage businesses lose hours to repetitive workflows that connect their tools, follow up with customers, and move data between systems. We build the layer that handles all of it.
-              </p>
-            </div>
-          </div>
-          <div className="connected-card-grid">
-            {AUTOMATE_ITEMS.map((w, i) => (
-              <Link key={w.n} href={w.href} className="connected-card">
-                <span>{w.n}</span>
-                <strong>{w.t}</strong>
-                <p>{w.d}</p>
-              </Link>
+          </p>
+          </>
+        }
+        /* "Works with" is a statement of what we integrate with. It is not the
+           partner logo wall struck by claims-register §0, which claimed client
+           relationships — see doc/brand-system.md. */
+        belowActions={
+          <p className="v3-hero-works">
+            <span className="v3-hero-works-label">Works with</span>
+            {WORKS_WITH.map((name) => (
+              <span key={name}>{name}</span>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── ICP Lane Selector ── */}
-      <ICPLaneSelector />
-
-      {/* ── Four Engineering Pillars ── */}
-      <section className="section services-modern" id="services">
-        <div className="wrap">
-          <div className="services-modern-layout">
-            <div className="services-modern-intro">
-              <div className="chip services-modern-chip"><span className="chip-dot" />Services</div>
-              <h2 className="services-modern-heading">Four engineering pillars, <em>one operating standard.</em></h2>
-              <p className="services-modern-copy">
-                Most engagements involve work across pillars. We organize the team that way.
-              </p>
-              <Link href="/services" className="btn btn-outline services-modern-cta">
-                All services <span className="arr">→</span>
-              </Link>
-            </div>
-          <div className="services-modern-list">
-            {SERVICE_PILLARS.map((p) => {
-              const details: Record<string, { desc: string; tags: string[] }> = {
-                'core-engineering': {
-                  desc: 'Reliable digital systems for growing businesses.',
-                  tags: ['Custom Software Development', 'Web Development', 'Mobile App Development', 'Internal Tools', 'API Integrations'],
-                },
-                'ai-automation': {
-                  desc: 'Smarter business systems through practical AI and automation.',
-                  tags: ['AI Workflow Automation', 'RAG & Knowledge Systems', 'Business Process Automation'],
-                },
-                'cloud-devops-reliability': {
-                  desc: 'Modernized, stable, scalable software systems.',
-                  tags: ['DevOps & Cloud', 'Application Modernization', 'Performance Optimization'],
-                },
-                'growth-engineering-creative': {
-                  desc: 'Technical execution, creative systems, and production output that support visibility, conversion, and growth.',
-                  tags: ['Email Marketing Systems', 'Technical SEO', 'UI / UX Design', 'Paid Ads & Campaign Management', 'Video Production', 'Graphic Design'],
-                },
-              };
-              const item = details[p.slug];
-              return (
-                <Link key={p.slug} href={`/services/${p.slug}`} className="services-modern-row">
-                  <div className="services-modern-icon">{p.num}</div>
-                  <h3>{p.title}</h3>
-                  <p>{item.desc}</p>
-                  <div className="services-modern-tags">
-                    {item.tags.map((tag) => <span key={tag}>{tag}</span>)}
-                  </div>
-                  <div className="services-modern-link">Explore the pillar <span className="icon-arrow" aria-hidden="true" /></div>
-                </Link>
-              );
-            })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Solutions + Estimator ── */}
-      <section className="section solutions-showcase-section" id="solutions">
-        <div className="wrap solutions-showcase-wrap">
-          <div className="solutions-estimator-bar reveal">
-            <div className="solutions-estimator-copy">
-              <h3>Not sure about scope? Try our <em>Project Estimator</em></h3>
-              <p>Get a quick ballpark timeline and budget range — no signup needed.</p>
-            </div>
-            <Link href="/estimate" className="btn btn-tq solutions-estimator-cta">
-              Estimate my project <span className="arr">→</span>
-            </Link>
-          </div>
-
-          <div className="solutions-showcase-head reveal">
-            <div className="chip chip-dark solutions-showcase-chip"><span className="chip-dot" />Solutions</div>
-            <h2 className="solutions-showcase-title">
-              <span className="solutions-showcase-title-line">Nine ways we <em>turn business bottlenecks</em></span>
-              <span className="solutions-showcase-title-line solutions-showcase-title-line-accent"><em>into working systems.</em></span>
-            </h2>
-            <p className="solutions-showcase-lead">Outcome-oriented engagements, scoped to the problem and built around the value they create.</p>
-            <Link href="/solutions" className="btn btn-outline solutions-showcase-action">All solutions</Link>
-          </div>
-
-          <div className="solutions-showcase-slider">
-            {SOLUTION_SLIDES.map((_, i) => (
-              <input
-                key={`solutions-slide-toggle-${i + 1}`}
-                className="solutions-showcase-toggle"
-                type="radio"
-                name="solutions-slider"
-                id={`solutions-slide-${i + 1}`}
-                defaultChecked={i === 0}
-              />
-            ))}
-
-            <div className="solutions-showcase-viewport">
-              <div className="solutions-showcase-rail">
-                {SOLUTION_SLIDES.map((slide, slideIndex) => (
-                  <div key={`solutions-slide-${slideIndex + 1}`} className="solutions-showcase-slide">
-                    {slide.map((s, cardIndex) => (
-                      <Link
-                        key={s.slug}
-                        href={`/solutions/${s.slug}`}
-                        className={`solutions-showcase-card reveal d${(cardIndex % 3) + 1} ${cardIndex === 1 ? 'is-active' : ''}`}
-                      >
-                        <div className="solutions-showcase-card-num">{s.num} / {s.tag}</div>
-                        <h3>{s.title}</h3>
-                        <p>{s.desc}</p>
-                        <span className="solutions-showcase-card-arrow" aria-hidden="true">→</span>
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="solutions-showcase-controls">
-              <div className="solutions-showcase-dots" aria-label="Solutions pages">
-                {SOLUTION_SLIDES.map((_, i) => (
-                  <label
-                    key={`solutions-dot-${i + 1}`}
-                    htmlFor={`solutions-slide-${i + 1}`}
-                    className={`solutions-showcase-dot solutions-showcase-dot-${i + 1}`}
-                    aria-label={`Show solutions page ${i + 1}`}
-                  />
-                ))}
-              </div>
-
-              {SOLUTION_SLIDES.map((_, i) => {
-                const prev = i === 0 ? SOLUTION_SLIDES.length : i;
-                const next = i === SOLUTION_SLIDES.length - 1 ? 1 : i + 2;
-
-                return (
-                  <div
-                    key={`solutions-arrows-${i + 1}`}
-                    className={`solutions-showcase-arrow-set solutions-showcase-arrow-set-${i + 1}`}
-                  >
-                    <label
-                      htmlFor={`solutions-slide-${prev}`}
-                      className="solutions-showcase-nav solutions-showcase-nav-prev"
-                      aria-label="Previous solutions"
-                    >
-                      <span className="icon-arrow is-left" aria-hidden="true" />
-                    </label>
-                    <label
-                      htmlFor={`solutions-slide-${next}`}
-                      className="solutions-showcase-nav solutions-showcase-nav-next"
-                      aria-label="Next solutions"
-                    >
-                      <span className="icon-arrow" aria-hidden="true" />
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Industries ── */}
-      <section className="section industries-open-section" id="industries">
-        <div className="wrap industries-open-wrap">
-          <div className="industries-open-head reveal">
-            <div className="chip industries-open-chip"><span className="chip-dot" />Industries</div>
-            <div className="industries-open-topline">
-              <h2 className="industries-open-title">Deep focus on four 
-              <em> industries<br /> we know cold. </em> </h2>
-              <Link href="/industries" className="btn btn-outline industries-open-action">
-                All industries <span className="arr">→</span>
-              </Link>
-            </div>
-          </div>
-          <div className="industries-open-grid">
-            {INDUSTRIES.map((ind, i) => (
-              <Link key={ind.slug} href={`/industries/${ind.slug}`} className={`industries-open-item reveal d${i + 1}`}>
-                <div className="industries-open-icon"><IndustryIcon slug={ind.slug} /></div>
-                <h3>{ind.name === 'Startups & Growing Teams' ? 'Growing Teams' : ind.name}</h3>
-                <p>{ind.desc}</p>
-                <span className="industries-open-link">Learn more <span className="icon-arrow" aria-hidden="true" /></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Products ── */}
-      <ProductStickyShowcase products={PRODUCTS} />
-
-      {/* ── Featured case studies ── */}
-      <section className="section case-showcase-section">
-        <span className="case-float case-float-one" />
-        <span className="case-float case-float-two" />
-        <div className="wrap">
-          <div className="case-showcase-head reveal">
-            <div className="chip case-showcase-chip"><span className="chip-dot" />Selected work</div>
-            <h2 className="case-showcase-title">
-              Examples of the systems <em>and workflows <br></br> we help build.</em>
-            </h2>
-            <p className="case-showcase-lead">
-              Selected work from recent engagements, shaped as modern operating systems for teams that need cleaner data, faster decisions, and less manual work.
-            </p>
-            <Link href="/case-studies" className="btn btn-outline case-showcase-action">
-              All case studies <span className="icon-arrow" aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="case-showcase-grid">
-            {showcaseCases.map((cs, i) => {
-              const accent = caseAccents[i % caseAccents.length];
-              const compact = caseCompactCopy[i] ?? { title: cs.title, summary: cs.summary.split('.')[0] };
-
-              return (
-                <Link
-                  key={cs.slug}
-                  href={`/case-studies/${cs.slug}`}
-                  className={`case-showcase-card reveal d${i + 1} ${i === 0 ? 'case-showcase-feature' : ''}`}
-                  style={{
-                    '--case-accent': accent.accent,
-                    '--case-accent-soft': accent.soft,
-                  } as CSSProperties}
-                >
-                  <div className="case-card-sheen" />
-                  <div className="case-vector-wrap">
-                    <CaseVector index={i} />
-                  </div>
-                  <div className="case-showcase-content">
-                    <div className="case-showcase-top">
-                      <span className="case-showcase-tag">{cs.tag}</span>
-                      <span className="case-showcase-index">0{i + 1}</span>
-                    </div>
-                    <h3>{compact.title}</h3>
-                    <p>{compact.summary}</p>
-                    <div className="case-showcase-metrics">
-                      {cs.metrics.slice(0, 3).map((m) => (
-                        <div key={m.l}>
-                          <strong>{m.v}</strong>
-                          <span>{m.l}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <span className="case-showcase-link">View case study <span className="icon-arrow" aria-hidden="true" /></span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── How we work ── */}
-      <section className="section work-process-section">
-        <span className="work-process-glow work-process-glow-one" />
-        <span className="work-process-glow work-process-glow-two" />
-        <div className="wrap">
-          <SectionHead
-            invert
-            eyebrow="How we work"
-            title="Audit, architect, build,"
-            accent="automate, measure, improve."
-            lead="A practical six-step process — shaped by a decade of shipping real systems into real businesses."
-          />
-          <div className="work-timeline">
-            {HOW_WE_WORK.map((s, i) => {
-              const compact = workCompactCopy[i] ?? { title: s.t, text: s.d };
-
-              return (
-                <div key={s.n} className={`work-timeline-step reveal d${(i % 3) + 1}`}>
-                  <div className="work-timeline-icon">
-                    <WorkVector index={i} />
-                  </div>
-                  <div className="work-timeline-node" />
-                  <div className="work-timeline-number">{s.n}</div>
-                  <div className="work-timeline-copy">
-                    <h3>{compact.title}</h3>
-                    <p>{compact.text}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="work-process-cta reveal">
-            <Link href="/how-we-work" className="btn btn-tq">
-              Our full engineering process <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 10-year journey ── */}
-      <section className="section journey-section">
-        <span className="journey-float journey-float-one" />
-        <span className="journey-float journey-float-two" />
-        <div className="wrap">
-          <div className="journey-layout reveal">
-            <div className="journey-copy">
-              <div className="chip journey-chip"><span className="chip-dot" />Our 10-year journey</div>
-              <h2 className="h2">Entering our next decade of <em>meaningful technology.</em></h2>
-              <p className="lead journey-lead">
-                For over a decade, Zasya Solutions has helped businesses build digital products, platforms, and workflows. As we move into our next phase, our focus is sharper: intelligent automation, AI-enabled systems, ecommerce growth workflows, email marketing systems, and custom software that creates long-term business value.
-              </p>
-              <Link href="/about" className="btn btn-outline journey-link">
-                Our 10-year journey <span className="arr">→</span>
-              </Link>
-            </div>
-            <div className="journey-visual reveal d2">
-              <div className="journey-image-panel">
-                <img
-                  src="/assets/journey-decade-graphic.svg"
-                  alt="Zasya 10-year journey timeline"
-                  className="journey-image-graphic"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Foundation ── */}
-      <section className="section foundation-showcase-section">
-        <span className="foundation-bg-glow foundation-bg-glow-one" />
-        <span className="foundation-bg-glow foundation-bg-glow-two" />
-        <div className="wrap">
-          <div className="foundation-showcase-layout reveal">
-            <div className="foundation-showcase-visual reveal d2">
-              <FoundationVisual />
-            </div>
-            <div className="foundation-showcase-copy">
-              <div className="chip foundation-chip"><span className="chip-dot" />Zasya Foundation</div>
-              <h2 className="h2">Technology should create value <em>meaningful technology.</em></h2>
-              <p className="lead foundation-lead">
-                Zasya Foundation reflects our belief that growth is meaningful only when it contributes back. As we enter our next decade, we are committed to building not only better software, but a better ecosystem around us — supporting orphanages, hospitals, old age homes, and local initiatives.
-              </p>
-              <blockquote className="foundation-quote">
-                <p>&ldquo;Technology is our craft. Impact is our intent. If all we leave behind is code and revenue, we&rsquo;ve missed the point.&rdquo;</p>
-                <cite>— Anil Sharma, Founder</cite>
-              </blockquote>
-              <Link href="/foundation" className="btn btn-outline foundation-link">
-                About the foundation <span className="arr">→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Insights strip ── */}
-      {featuredInsights.length > 0 && (
-        <section className="section insights-showcase-section">
-          <span className="insights-bg-glow insights-bg-glow-one" />
-          <span className="insights-bg-glow insights-bg-glow-two" />
-          <div className="wrap">
-            <SectionHead
-              eyebrow="Insights"
-              title="Have an automation idea?"
-              accent="AI, automation, and systems."
-              lead="What we learn from building — published as we go."
-              action={<Link href="/insights" className="btn btn-tq reveal d2 insights-showcase-action">All insights <span className="arr" style={{ background: 'var(--ink)', color: 'var(--tq)' }}>→</span></Link>}
-            />
-            <div className="insights-glass-grid">
-              {featuredInsights.map((ins, i) => (
-                <Link key={ins.slug} href={`/insights/${ins.slug}`} className={`insights-glass-card reveal d${i + 1}`}>
-                  <div className="insights-card-top">
-                    <div className="insights-vector">
-                      <InsightVector index={i} />
-                    </div>
-                    <span className="insights-tag">{ins.tag}</span>
-                  </div>
-                  <h3>{ins.title}</h3>
-                  <p>{ins.desc}</p>
-                  <span className="insights-link">Read article <span className="arr">→</span></span>
-                </Link>
+          </p>
+        }
+        footer={
+          <div className="v3-hero-foot">
+            <div className="v3-hero-cards" data-r="c3">
+              {HERO_CARDS.map((card) => (
+                <article key={card.title} className="v3-hero-card">
+                  <p className={`v3-hero-card-title${card.accent ? ' v3-hero-card-title--accent' : ''}`}>
+                    {card.title}
+                  </p>
+                  <p className="v3-hero-card-body">{card.body}</p>
+                </article>
               ))}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* ── Final CTA ── */}
-      <CtaBlock
-        primaryLabel="Discuss your idea"
-        primaryUrl="/contact"
-        secondaryLabel="Estimate project"
-        secondaryUrl="/estimate"
-        trustText="30 min · Free · No commitment"
+        }
       />
+
+      {/* ── Build → Connect → Automate → Grow ───────────────────────────────
+          The reading order (positioning-2026-11 §3), and the one band that
+          replaced the "four layers" model, the four doors and the six building
+          blocks (T-28776). The four layers live on /ecosystem/ now.
+
+          Copy and links come from HOME_STEPS in `@/data/navigation`, the same
+          file the nav and footer read, so the three cannot disagree. One proof
+          case study per step. No figures: none of these has a register row. */}
+      <Section tone="tint">
+        <SectionHeader
+          cut="display"
+          eyebrow="How we work with you"
+          title="Build it. Connect it. Automate it. Grow it."
+          lede="Software that fits how you run, your systems joined into one, the manual work taken out, and the right people reached. In that order, and you can start at any step."
+          titleMaxCh={26}
+          ledeMaxCh={68}
+        />
+        <ol className="v3-steps" data-r="c4" aria-label="Build, Connect, Automate, Grow">
+          {HOME_STEPS.map((step) => {
+            const study = homeStepCase(step);
+            return (
+              <li key={step.id} className="v3-step" id={`step-${step.id}`}>
+                <span className="v3-step-num">{step.n}</span>
+                <h3 className="v3-step-title">{step.name}</h3>
+                <p className="v3-step-copy">{step.copy}</p>
+                <p className="v3-step-proof">
+                  <span className="v3-step-label">Proof</span>
+                  <Link href={`/case-studies/${study.slug}/`} data-step-case>
+                    {step.proof.line}
+                  </Link>
+                </p>
+                <p className="v3-step-pages">
+                  <Link href={step.page.href} data-step-page>
+                    {step.page.title} →
+                  </Link>
+                  {step.more.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      {link.title} →
+                    </Link>
+                  ))}
+                </p>
+                {step.id === 'grow' && (
+                  <p className="v3-step-media">
+                    <b>{HOME_CREATIVE.title}</b>
+                    <span>{HOME_CREATIVE.body}</span>
+                    <a href={HOME_CREATIVE.link.href} target="_blank" rel="noopener" data-step-media>
+                      {HOME_CREATIVE.link.title} ↗
+                    </a>
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="v3-section-action">
+          <Button href="/ecosystem/" variant="out">
+            See how the parts connect
+          </Button>
+        </div>
+      </Section>
+
+      {/* ── Ecosystems we've built ──────────────────────────────────────── */}
+      <Section tone="tint">
+        <SectionHeader
+          cut="display"
+          eyebrow="Systems we've built"
+          title="Problem, connected system, what changed."
+          lede="Three connected systems running in production today. Each one started as a set of systems that didn't talk to each other. What we report is what connected to what — not a number we can't stand behind."
+          titleMaxCh={24}
+          ledeMaxCh={64}
+        />
+
+        {/* Decodes the chip colors on every card below. It is not decoration:
+            without it mint and white are two arbitrary chip styles. */}
+        <p className="v3-case-legend">
+          <span data-own="">Built by Zasya</span>
+          <span>Connected to</span>
+        </p>
+
+        <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
+          {cases.map(({ slug, lane, tag, title, desc, flow, study }) => (
+            <article key={slug} className="v3-card v3-card--media v3-case">
+              <div className="v3-case-figure">
+                <Photograph photo={CASE_PHOTOS[slug]} className="v3-case-photo" />
+                <p className="v3-case-tag">{tag}</p>
+              </div>
+              <div className="v3-card-body">
+                <p className="v3-case-lane">{lane}</p>
+                <h3 className="v3-case-title">
+                  <Link href={`/case-studies/${slug}`}>{title}</Link>
+                </h3>
+                {/* Client and engagement shape, both read off the case record —
+                    nothing here is written twice. */}
+                <p className="v3-case-client">
+                  <i aria-hidden="true" />
+                  <span>
+                    <b>{study.client}</b>
+                    <b>{study.duration}</b>
+                  </span>
+                </p>
+                <p className="v3-case-desc">{desc}</p>
+                <p className="v3-case-flow">
+                  {flow.map((step) => (
+                    <span key={step.label} {...(step.own ? { 'data-own': '' } : {})}>
+                      {step.label}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="v3-section-action">
+          <Button href="/case-studies" variant="out">
+            See all case studies
+          </Button>
+        </div>
+      </Section>
+
+
+      {/* ── Mid CTA ─────────────────────────────────────────────────────────
+          A dark band between the two halves of the page. Same offer as the
+          closing CTA and therefore the same words for it — CtaBlock's header
+          records why there is only ever one name for these thirty minutes.
+
+          It is a divider, not a section: one line of three, at roughly half a
+          section's height. It had been rendering as a full section with a
+          full-size `.v3-h2`, which made a punctuation mark between two halves
+          of the page read as a third half. */}
+      <Section tone="dark" className="v3-midcta">
+        <div className="v3-midcta-inner">
+          <p className="v3-midcta-title">
+            <PulseDot />
+            <span>Recognize your operation in one of those?</span>
+          </p>
+          <p className="v3-midcta-lede">
+            Thirty minutes, one engineer, and a plain answer on where your value is leaking.
+          </p>
+          <Button href={BOOKING_URL} variant="pri">
+            {BOOKING_LABEL}
+          </Button>
+        </div>
+      </Section>
+
+      {/* ── Our own ecosystem ───────────────────────────────────────────── */}
+      <Section tone="dark">
+        <SectionHeader
+          cut="display"
+          tone="dark"
+          eyebrow="Our own products"
+          title="We don't only build systems for others. We run our own."
+          lede="The same value we create for clients, we create for ourselves first. Our own products run our business every day — and once they've proven their worth in production, we open them up so you get the value too."
+          titleMaxCh={26}
+          ledeMaxCh={68}
+        />
+        <p className="v3-section-restate">
+          Go and look at them. Everything here survived being depended on.
+        </p>
+
+        <FlowStrip
+          steps={[
+            { index: '01', label: 'Built for our own teams' },
+            { index: '02', label: 'Hardened in production' },
+            { index: '03', label: 'Opened to everyone' },
+          ]}
+        />
+
+        <div className="v3-cardgrid v3-cardgrid--4 v3-prod-grid" data-r="c4">
+          {PRODUCTS.map((product) => (
+            <article key={product.slug} className="v3-card v3-card--media v3-card--dark v3-prod">
+              {/* §10 rank 01 — a screenshot of the real system, shown whole: the
+                  frame holds the capture's own 16:10 ratio (see .v3-prod-shot). These are our
+                  own products, so no permission is involved: only a capture. */}
+              <div className="v3-prod-shot">
+                <Image
+                  src={product.shot}
+                  alt={product.shotCaption}
+                  fill
+                  sizes="(max-width: 1080px) 50vw, 25vw"
+                />
+              </div>
+              <div className="v3-card-body">
+                <div className="v3-prod-head">
+                  <h3 className="v3-prod-name">
+                    <Link href={`/products/${product.slug}`}>{product.name}</Link>
+                  </h3>
+                  <StatusPill
+                    label={product.status === 'Live' ? 'LIVE' : 'BETA'}
+                    tone={product.status === 'Live' ? 'solid' : 'accent'}
+                    size="xs"
+                  />
+                </div>
+                <p className="v3-prod-kind">{product.kind}</p>
+                <p className="v3-prod-desc">{product.summary}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      {/* ── Industries ──────────────────────────────────────────────────── */}
+      <Section>
+        <SectionHeader
+          cut="display"
+          eyebrow="Industries"
+          title="Logistics and ecommerce, first."
+          lede="Two industries we know cold, with the integrations, data models and patterns already built. Operators and brands in the US, UK and Australia."
+          titleMaxCh={24}
+          ledeMaxCh={62}
+        />
+        <div className="v3-industries" data-r="two">
+          {/* §10 4a: the badge says the picture is illustrative, because it sits
+              beside a claim about work we have actually done. */}
+          <Photograph
+            photo={INDUSTRIES_PHOTO}
+            illustrative="Operations · illustrative"
+            sizes="(max-width: 1080px) 100vw, 56vw"
+            className="v3-industries-photo"
+          />
+          {/* Three separate cards stacked down the column, not one hairline
+              grid of three. The artboard gives each its own border and lift,
+              because each is a link to a different page. */}
+          <div className="v3-industry-list">
+            {HOME_VERTICAL_SLUGS.map((slug) => INDUSTRIES.find((i) => i.slug === slug)!).map((industry) => (
+              <Link
+                key={industry.slug}
+                href={`/industries/${industry.slug}/`}
+                className="v3-industry-card"
+              >
+                <h3 className="v3-industry-title">{industry.name} systems</h3>
+                <p className="v3-industry-focus">{industry.focus.slice(0, 3).join(' · ')}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <p className="v3-industries-note">
+          Automation isn&apos;t an industry. Reconciliation, ops and AI workflow work sits inside
+          logistics and ecommerce and on the service pages — because what those buyers share is a
+          stack that doesn&apos;t reconcile.
+        </p>
+      </Section>
+
+      {/* ── How we work ─────────────────────────────────────────────────── */}
+      <Section tone="tint">
+        <SectionHeader
+          cut="display"
+          eyebrow="How we work"
+          title="How we engineer a connected system."
+          lede="Six steps: find where value leaks, map the system, connect it — then add intelligence where it earns its place."
+          titleMaxCh={22}
+          ledeMaxCh={64}
+        />
+        <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
+          {HOW_WE_WORK.map((step) => (
+            <article key={step.n} className="v3-card">
+              <ProcessCard index={step.n} title={step.t} body={step.d} />
+            </article>
+          ))}
+        </div>
+        <div className="v3-section-action">
+          <Button href="/how-we-work" variant="out">
+            Our full engineering process
+          </Button>
+        </div>
+      </Section>
+
+
+      {/* ── Engagement ──────────────────────────────────────────────────────
+          Also the only link to /estimate anywhere in src/. The estimator is a
+          complete, wired, qualified-lead funnel that no visitor could reach by
+          navigating — it was in the sitemap and nowhere else. */}
+      <Section>
+        <SectionHeader
+          cut="display"
+          eyebrow="How engagements run"
+          title="Three ways in. Most start at the first."
+          lede="You’re not choosing a package. You’re choosing how much certainty you want before committing — and each one can become the next."
+          titleMaxCh={26}
+          ledeMaxCh={64}
+        />
+        {/* No SelfFillingGrid here any more: its filler cells exist to stop a
+            part-filled row leaving the hairline ground bare, and a gutter grid
+            has no ground to leave bare. */}
+        <div className="v3-cardgrid v3-cardgrid--3" data-r="c3">
+          {ENGAGEMENT.map((step) => (
+            <article key={step.n} className="v3-card v3-engage">
+              <p className="v3-door-num">{step.n}</p>
+              <h3 className="v3-cell-title">{step.t}</h3>
+              <p className="v3-engage-lede">{step.d}</p>
+              <p className="v3-engage-who">{step.who}</p>
+            </article>
+          ))}
+        </div>
+        {/* One panel, the way the artboard closes this section — the sequence,
+            what it means and the way in, held together instead of scattered as
+            three loose blocks down the page. Same recipe as `.v3-block-note`
+            above, so the two closers read as one pattern.
+
+            No durations and no fee terms here either — see ENGAGEMENT's header. */}
+        <div className="v3-block-note v3-engage-note">
+          <FlowStrip
+            steps={ENGAGEMENT.map((step) => ({ index: step.n, label: step.t }))}
+            tone="light"
+          />
+          <Button href="/estimate" variant="out">
+            Estimate a project
+          </Button>
+        </div>
+        {/* The four wedge landing pages. They were reachable by typed URL only
+            until the homepage started linking them, and the doors above now
+            carry the artboard's own destinations — so the link lives here. The
+            artboard has no equivalent, so it stays outside the panel. */}
+        <p className="v3-wedge-intro">Or start from a specific problem:</p>
+        <ul className="v3-wedge-list">
+          {WEDGES.map((wedge) => (
+            <li key={`${wedge.audience}/${wedge.offer}`}>
+              <Link href={`/for/${wedge.audience}/${wedge.offer}`}>{wedge.title}</Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* ── Testimonial ─────────────────────────────────────────────────────
+          The previous homepage attributed an invented quote to Eugene, with an
+          invented title. Every slide here is a named client who approved the
+          words. Eugene leads (owner's call, 2026-09-21): his slide links to the
+          Trend Transport case study, so the homepage's lead quote has a story
+          behind it. Henry follows. Order is set here, not by FEATURED_CLIENTS,
+          which the per-vertical pages reorder anyway. */}
+      <Section tone="dark" className="v3-testimonial">
+        {/* The grid texture the artboard lays behind this section, masked so it
+            fades at the edges. */}
+        <span className="v3-testimonial-bg" aria-hidden="true" />
+        <ClientQuoteCarousel clients={[EUGENE, HENRY]} variant="band" />
+      </Section>
+
+
+      {/* ── Insights ────────────────────────────────────────────────────────
+          The same merged feed /insights renders, so the homepage cannot show a
+          post the index does not have, or miss one it does. */}
+      <Section tone="tint">
+        <SectionHeader
+          cut="display"
+          eyebrow="Insights"
+          title="Field notes from the engineering floor."
+          lede="Guides and engineering notes — what we learned shipping AI, automation and reliable systems into real businesses."
+          titleMaxCh={26}
+          ledeMaxCh={64}
+        />
+        <div className="v3-posts" data-r="c3">
+          {latestInsights.map((post, i) => (
+            <Link key={post.slug} href={`/insights/${post.slug}`} className="v3-post-card">
+              <Photograph photo={INSIGHT_PHOTOS[i % INSIGHT_PHOTOS.length]} className="v3-post-photo" />
+              <span className="v3-post-cat">{post.tag}</span>
+              <h3 className="v3-post-title">{post.title}</h3>
+              <p className="v3-post-body">{post.desc}</p>
+              <span className="v3-post-go">Read →</span>
+            </Link>
+          ))}
+        </div>
+        <div className="v3-section-action">
+          <Button href="/insights" variant="out">
+            All insights
+          </Button>
+        </div>
+      </Section>
+
+      {/* ── Foundation ──────────────────────────────────────────────────────
+          Copy only. The `1% of profit` and `100+ learners` figures are
+          unsourced and stripped; positioning §6 is explicit that the
+          Foundation is not a sales asset. It appears once, honestly, and
+          links out. */}
+      <Section>
+        <div className="v3-foundation">
+          {/* `zasya-logo.png` is the same mark at 48×53 — a quarter of the
+              pixels this 96px slot needs at DPR 2, which is why it read as
+              blurred. `logo-foundation.png` was already in `public/assets`
+              and unused. 96×106 is still only 1× here; a vector replaces it.
+
+              `unoptimized` because the optimizer re-encodes a 96px logo to
+              WebP at q75, and the ringing lands on the hard orange/green
+              edges that are already the problem. Drop it with the vector. */}
+          <Image
+            src="/assets/logo-foundation.png"
+            alt="Zasya Foundation"
+            width={96}
+            height={106}
+            unoptimized
+            className="v3-foundation-mark"
+          />
+          <div className="v3-foundation-body">
+            <p className="v3-foundation-eyebrow">Zasya Foundation</p>
+            <h2 className="v3-h2">Value we create is value we give back.</h2>
+            <p className="v3-foundation-lede">
+              Growing together means more than software. Through the Zasya Foundation we put our
+              skills, time, and profits toward education, opportunity, and community — the intention
+              behind everything we build.
+            </p>
+            {/* The one place in the system where a pill carries its own color.
+                These are the Foundation's three strands, not a status — §03's
+                "never introduce a color for status" is about state, and this
+                is a sibling brand's palette. */}
+            <div className="v3-foundation-pills">
+              {FOUNDATION_STRANDS.map((strand) => (
+                <span key={strand.label} className={`v3-foundation-pill v3-foundation-pill--${strand.tone}`}>
+                  {strand.label}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="v3-foundation-action">
+            <Button href="https://zasyafoundation.org" variant="out" arrow="↗">
+              Visit Zasya Foundation
+            </Button>
+          </div>
+        </div>
+      </Section>
     </>
+  );
+}
+
+/**
+ * The hero console. V3 renders the four layers a second time here, with
+ * shorter sub-item copy and a status word — hence `coversShort` and `status`
+ * on the layer records rather than a second hand-written copy of the model.
+ */
+/**
+ * The hero aside — the console frame, holding the brand artwork.
+ *
+ * The frame is the book's console panel (§05 pattern 06): traffic lights and a
+ * mono filename. What sits inside it on Home is the hero render, not a list.
+ *
+ * This used to draw the four ecosystem layers as console rows with status
+ * pills. That was the V3 hero, and it survived the V3→V4 port untouched
+ * because the port replaced sections rather than the parts inside them. The
+ * artboard's hero has one subject and this is it.
+ *
+ * The image is decoration carrying the brand, not evidence — §10 rank 04 —
+ * so its alt text describes the picture and claims nothing about a system.
+ */
+function EcosystemConsole() {
+  return (
+    <div className="v3-console v3-console--art">
+      <div className="v3-console-bar">
+        <i />
+        <i />
+        <i />
+        <span>console.zasya — connected system, live</span>
+      </div>
+      <div className="v3-console-art">
+        <Image
+          src="/assets/hero-banner-brand.png"
+          alt="A connected system: data, apps and services rising from one hand"
+          /* The file's own pixels. It was declared square, and since the CSS
+             sets `height: auto` the browser reserved a square box and then
+             reflowed the whole fold ~6% when the bitmap decoded. */
+          width={1110}
+          height={1042}
+          priority
+          sizes="(max-width: 1080px) 100vw, 48vw"
+        />
+      </div>
+    </div>
   );
 }
