@@ -225,7 +225,7 @@ export default async function Home() {
   const latestInsights = (await getAllInsights()).slice(0, 3);
 
   return (
-    <>
+    <div className="h5-home">
       <JsonLd data={org} />
 
       <PageHero
@@ -686,7 +686,7 @@ export default async function Home() {
           </div>
         </div>
       </Section>
-    </>
+    </div>
   );
 }
 

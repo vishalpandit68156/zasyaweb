@@ -76,3 +76,14 @@
 
 /* The site's global link underline reaches the SVG text inside the pill links. */
 .zsvg a, .zsvg a:hover, .zsvg a:focus-visible, .zsvg a text { text-decoration: none !important; }
+
+/* ── Version 5 rhythm for the homepage's bands ──────────────────────────────
+   Same section grid as the canvas: 60px bands, 48px / 600 headings, 1.08. */
+.h5-home .v3-section { --v3-pad: clamp(44px, 4.2vw, 60px); }
+.h5-home .v3-section .v3-h2 {
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.h5-home .v3-section--tint { background: #eef3f0; }
