@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""
+Regenerates src/components/cv5/homeHtml.ts from a rendered export of the
+Version 5 canvas (see doc/brand-system.md). The homepage IS that markup:
+every number, colour and spacing value is the design's own, so nothing can
+drift. This script only (1) strips the design tool's bookkeeping attributes,
+(2) points assets at /cv5/assets, and (3) wires the placeholder "#" links to
+real routes.
+
+usage: build-cv5.py <rendered-dom.html>   (body.innerHTML of the opened export)
+"""
+import re, sys, json, html as H
+
+src = open(sys.argv[1]).read()
+m = re.search(r'<div data-dc-tpl="\d+" style="font-family: Roboto', src)
+s = src[m.start():]
+# drop the two wrapper closings the dump ends with
+s = re.sub(r'</div></div></div>\s*$', '</div>', s.strip())
+s = re.sub(r' data-dc-tpl="\d+"', '', s)
+s = s.replace('./assets/', '/cv5/assets/')
+s = re.sub(r'<span class="sc-interp">(.*?)</span>', r'\1', s, flags=re.S)
+
+BOOK = 'https://deskchime.com/book/zasyasolutions/discovery-call'
+LINKS = {
+  'zasyasolutions': '/', 'Book a value call →': BOOK, 'Discuss your systems →': BOOK,
+  'Explore our work': '/case-studies/', 'See all case studies →': '/case-studies/',
+  'Our full engineering process →': '/how-we-work/', 'Estimate a project →': '/estimate/',
+  'Read the ecosystem story →': '/ecosystem/', 'All insights →': '/insights/',
+  'Visit Zasya Foundation ↗': '/foundation/', 'Explore the ecosystem': '/ecosystem/',
+  'Our story →': '/about/', 'Privacy': '/privacy-policy/', 'Terms': '/terms-and-conditions/', 'Refunds': '/refund-policy/',
+  'Zasya Media ↗': 'https://www.zasyamedia.com/',
+  'Custom Software': '/services/custom-software-development/', 'Web Development': '/services/web-development/',
+  'Mobile Apps': '/services/mobile-app-development/', 'Internal Tools': '/services/internal-tools/',
+  'Shopify Development': '/services/shopify-development/', 'UI / UX Design': '/services/ui-ux-design/',
+  'Application Modernization': '/services/application-modernization/', 'DevOps & Cloud': '/services/devops-cloud/',
+  'Performance Optimization': '/services/performance-optimization/', 'All services →': '/services/',
+  'API Integrations': '/services/api-integrations/', 'Logistics': '/industries/logistics/',
+  'The ecosystem model': '/ecosystem/', 'AI & Automation': '/services/ai-automation/',
+  'Business Process Automation': '/services/business-process-automation/',
+  'RAG & Knowledge Systems': '/services/rag-knowledge-systems/', 'MCP Server Development': '/services/mcp-server-development/',
+  'Email marketing agency': '/email-marketing-agency/', 'Email Marketing Systems': '/services/email-marketing-systems/',
+  'DialOnCloud': '/products/dialoncloud/', 'Technical SEO': '/services/technical-seo/',
+  'Video Production': '/services/video-production/', 'Graphic Design': '/services/graphic-design/', 'Paid Ads': '/services/paid-ads-campaign-management/',
+  'in': 'https://www.linkedin.com/company/zasya-solutions', 'X': 'https://x.com/zasyasolutions',
+  'ig': 'https://www.instagram.com/zasyasolutions/', 'f': 'https://www.facebook.com/zasyasolutions/',
+  'yt': 'https://www.youtube.com/@zasyasolutions',
+}
+PREFIX = [  # anchors whose text starts with a known thing
+  ('Deskchime', '/products/deskchime/'), ('DialonCloud', '/products/dialoncloud/'), ('IamVector', '/products/iamvector/'),
+  ('FolioRipple', '/products/folioripple/'),
+  ('Find where dispatch-to-invoice', '/for/freight-operators/leak-audit/'),
+  ('Production capacity that never', '/for/email-agencies/production-partnership/'),
+  ('Find out which revenue-bearing', '/for/shopify-brands/flow-coverage/'),
+  ('Welcome, checkout and post-purchase', '/for/shopify-brands/first-three-flows/'),
+  ('Find where orders get stuck', '/for/shopify-brands/integration-audit/'),
+  ('AI & AutomationRunning AI coding', '/insights/ai-coding-agents-in-an-existing-codebase/'),
+  ('Email marketingEmail deliverability', '/insights/email-deliverability-before-volume/'),
+  ('ProductWhat to require', '/insights/what-to-require-from-a-backend-team/'),
+]
+EXTERNAL = lambda h: h.startswith('http')
+
+def fix_a(m):
+    attrs, inner = m.group(1), m.group(2)
+    href = re.search(r'href="([^"]*)"', attrs)
+    href = href.group(1) if href else '#'
+    text = H.unescape(re.sub(r'<[^>]+>', '', inner)).strip()
+    new = None
+    if href.startswith('https://zasyasolutions.com'):
+        new = href.replace('https://zasyasolutions.com', '')
+    elif href == '#':
+        new = LINKS.get(text)
+        if new is None:
+            for p, u in PREFIX:
+                if text.startswith(p): new = u; break
+    if new is None: new = href
+    attrs = re.sub(r'href="[^"]*"', f'href="{new}"', attrs)
+    if EXTERNAL(new) and 'target=' not in attrs:
+        attrs += ' target="_blank" rel="noopener"'
+    return f'<a{attrs}>{inner}</a>'
+s = re.sub(r'<a\b([^>]*)>(.*?)</a>', fix_a, s, flags=re.S)
+
+# top nav labels are plain spans; make them the real destinations
+NAV = {'Build':'/services/custom-software-development/','Connect':'/services/api-integrations/','Automate':'/services/ai-automation/',
+       'Grow':'/email-marketing-agency/','Logistics':'/industries/logistics/','Ecommerce':'/industries/ecommerce/','Work':'/case-studies/','Company':'/about/'}
+def navfix(m):
+    block = m.group(0)
+    for k, v in NAV.items():
+        block = block.replace(f'<span>{k}</span>', f'<a href="{v}">{k}</a>')
+    return block
+s = re.sub(r'<div class="mono"[^>]*letter-spacing: 0\.04em[^>]*>.*?</div>', navfix, s, count=1, flags=re.S)
+
+s = s.replace('`', '\\`').replace('${', '\\${').replace('\\', '\\\\') if False else s
+out = 'src/components/cv5/homeHtml.ts'
+import os; os.makedirs('src/components/cv5', exist_ok=True)
+open(out, 'w').write('// GENERATED by scripts/build-cv5.py — do not edit by hand.\nexport const HOME_HTML = ' + json.dumps(s) + ';\n')
+print('wrote', out, len(s))
