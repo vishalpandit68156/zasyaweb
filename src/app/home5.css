@@ -264,3 +264,22 @@ body:has(.h5-home) { --v3-shell: 1160px; }
 /* Case cards: the canvas draws a gradient head, not a photograph. */
 .h5-case-fig { background: radial-gradient(90% 140% at 100% 100%, #11a97f, transparent 60%), linear-gradient(135deg, #0a5a45, #06201a); }
 .h5-case-fig img, .h5-case-fig .v3-case-photo { display: none; }
+
+/* ── Hero ground, exactly as the canvas draws it ───────────────────────────
+   #06201a with one soft bloom at 80% / 30%, and a 42×37 hairline grid in mint
+   at 21%, fading out from the centre of the band (replaces the older
+   vertical-hairline field + twin blooms). */
+.h5-home .v3-hero.v3-field {
+  background-color: #06201a;
+  background-image: radial-gradient(70% 60% at 80% 30%, rgba(16, 217, 163, 0.14), transparent 70%);
+}
+.h5-home .v3-hero.v3-field::before {
+  opacity: 0.21;
+  background-image:
+    linear-gradient(90deg, #10d9a3 1px, transparent 1px),
+    linear-gradient(0deg, rgba(16, 217, 163, 0.5) 1px, transparent 1px);
+  background-size: 42px 37px;
+  -webkit-mask-image: radial-gradient(ellipse farthest-side at 50% 50%, #000, transparent);
+  mask-image: radial-gradient(ellipse farthest-side at 50% 50%, #000, transparent);
+}
+.h5-home .v3-hero--home .v3-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
