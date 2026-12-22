@@ -17,7 +17,10 @@
 .zsvg .zs:has(.zp:hover) .zp rect { fill: rgba(16,217,163,.2); stroke: #10d9a3 }
 .zsvg .zs:has(.zp:hover) .zp text { fill: #fff }
 .zsvg .zs:has(.zp:hover) .zd { visibility: visible; animation-duration: 2.1s }
-.zsvg:has(.zp:hover) .zs:not(:has(.zp:hover)) .zd { animation-play-state: paused }
+/* On hover every other line runs in reverse, so all the traffic drains toward the
+   hovered button instead of freezing where it was. */
+.zsvg:has(.zp:hover) .zs:not(:has(.zp:hover)) .zd { visibility: visible; animation-direction: reverse; animation-play-state: running; animation-duration: 2.1s }
+.zsvg:has(.zp:hover) .zs:not(:has(.zp:hover)) .zl { animation-direction: reverse }
 .zsvg:has(.zp:hover) .zs:not(:has(.zp:hover)) .zl,
 .zsvg:has(.zp:hover) .zs:not(:has(.zp:hover)) .zp { opacity: .7 }
 .zsvg .zhalo { transform-box: fill-box; transform-origin: center; animation: zpulse 3.6s ease-in-out infinite }
