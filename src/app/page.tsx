@@ -361,7 +361,7 @@ export default async function Home() {
             <div className="h5-feat-flow">
               <p className="h5-feat-flow-k">The connected flow</p>
               {flow.map((step, i) => (
-                <span key={step.label} className="h5-feat-row" {...(step.own ? { 'data-own': '' } : {})}>
+                <span key={step.label} className="h5-feat-row" {...(i === flow.length - 1 ? { 'data-own': '' } : {})}>
                   <i>{String(i + 1).padStart(2, '0')}</i>
                   {step.label}
                 </span>
@@ -593,6 +593,7 @@ export default async function Home() {
           navigating — it was in the sitemap and nowhere else. */}
       <Section>
         <SectionHeader
+          className="h5-sechead-center"
           cut="display"
           eyebrow="How engagements run"
           title="Three ways in. Most start at the first."

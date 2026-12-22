@@ -243,3 +243,21 @@ body:has(.h5-home) .v3-cta-note { color: rgba(255,255,255,.7); margin-top: 4px; 
 /* The testimonial band already paints its own grid (.v3-testimonial-bg); a
    second one from the dark-band rule made two grids overlap. One grid only. */
 .h5-home .v3-testimonial::before { display: none; }
+
+/* ── Version 5 frame: 1160 content width, pill eyebrows, split headers ─────
+   The canvas draws everything on a 1160 column (nav and CTA included), so the
+   shell variable is narrowed for any page that carries the Version 5 homepage. */
+body:has(.h5-home) { --v3-shell: 1160px; }
+.h5-home .v3-sechead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); column-gap: 56px; align-items: end; margin-bottom: 36px; }
+.h5-home .v3-sechead > .v3-eyebrow { grid-column: 1 / -1; justify-self: start; margin-bottom: 14px; padding: 7px 12px; border-radius: 999px; background: #dcefe7; color: #0b6e50; font: 500 12px var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.h5-home .v3-section--dark .v3-sechead > .v3-eyebrow { background: rgba(16,217,163,.14); color: var(--acc); }
+.h5-home .v3-sechead > .v3-h2 { grid-column: 1; margin: 0; }
+.h5-home .v3-sechead > .v3-lead { grid-column: 2; margin: 0 0 6px; max-width: none !important; }
+.h5-home .h5-sechead-center { display: block; text-align: center; }
+.h5-home .h5-sechead-center > .v3-eyebrow { display: inline-block; }
+.h5-home .h5-sechead-center > .v3-h2, .h5-home .h5-sechead-center > .v3-lead { margin-inline: auto; max-width: 62ch !important; }
+@media (max-width: 1080px) { .h5-home .v3-sechead { grid-template-columns: 1fr; row-gap: 14px; } .h5-home .v3-sechead > .v3-lead { grid-column: 1; } }
+
+/* Case cards: the canvas draws a gradient head, not a photograph. */
+.h5-case-fig { background: radial-gradient(90% 140% at 100% 100%, #11a97f, transparent 60%), linear-gradient(135deg, #0a5a45, #06201a); }
+.h5-case-fig img, .h5-case-fig .v3-case-photo { display: none; }
