@@ -468,3 +468,27 @@
 /* Tabs sit above the panel with a clear, even gap */
 .v3 .lpx .v3-stages-tabs { margin-bottom: 18px; }
 .v3 .lpx .v3-stages { display: grid; gap: 0; }
+
+/* Tighter bands: less dead space between sections */
+.v3 .lpx .v3-section, .v3 .lpx .v3-section--tight { --v3-pad: clamp(36px, 4.4vw, 64px); }
+.v3 .lpx .v3-sechead { margin-bottom: clamp(20px, 2.4vw, 32px); }
+.v3 .lpx .lpx-join { padding-top: 0; border-top: 0; }
+.v3 .lpx .lpx-join::before { display: none; }
+.v3 .lpx .lpx-logos { margin-top: clamp(28px, 3.2vw, 44px); }
+.v3 .lpx .lpx-logos .v3-section, .v3 .lpx .lpx-logos > * { padding-top: 0; padding-bottom: 0; }
+.v3 .lpx .lp-emailwork { padding-bottom: clamp(36px, 4.4vw, 64px); }
+/* Root-cause note: clear gap under the two cards */
+.v3 .lpx .v3-rootcause { margin-bottom: 20px; }
+.v3 .lpx .v3-rootnote { margin-top: 0; }
+
+/* Deliverability on a light band */
+.v3 .lpx .v3-section--tint .lp-send-title { color: #0c2a22; }
+.v3 .lpx .v3-section--tint .lp-send-body { color: #3f5b55; }
+.v3 .lpx .v3-section--tint .lp-send-tag { color: #0a7558; }
+.v3 .lpx .v3-section--tint .lp-send-rows li { border-color: rgba(7, 34, 27, 0.12); }
+.v3 .lpx .v3-section--tint .lp-sendpath-aside { color: #3f5b55; }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-node { color: rgba(255, 255, 255, 0.9); }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-node--on { color: #fff; }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-node--in { color: #07221b; }
+.v3 .lpx .v3-section--tint .v3-sourcenote { color: #3f5b55; }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-n { color: #fff; text-shadow: 0 1px 2px rgba(4, 18, 14, 0.8); }

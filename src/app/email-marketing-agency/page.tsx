@@ -186,10 +186,7 @@ export default async function EmailMarketingAgencyPage() {
             <span>{E.proof.stats[0].label}</span>
           </div>
         </div>
-      </Section>
-
-      <Section tone="deep" density="tight">
-        <LogoGroups groups={[lp.logoGroups.platform, lp.logoGroups.built]} />
+        <div className="lpx-logos"><LogoGroups groups={[lp.logoGroups.platform, lp.logoGroups.built]} /></div>
       </Section>
 
       {/* 3 Who it is for */}
@@ -341,8 +338,8 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 9 Shorts */}
       {shorts.length > 0 && (
-        <Section tone="dark" density="tight">
-          <SectionHeader eyebrow={lp.shorts.eyebrow} title={acc(E.headings.shorts)} lede={lp.shorts.lede} tone="dark" titleMaxCh={26} ledeMaxCh={70} />
+        <Section tone="light" density="tight">
+          <SectionHeader eyebrow={lp.shorts.eyebrow} title={acc(E.headings.shorts)} lede={lp.shorts.lede} titleMaxCh={26} ledeMaxCh={70} />
           <ShortsSlider
             items={shorts}
             label={E.headings.shorts}
@@ -356,7 +353,7 @@ export default async function EmailMarketingAgencyPage() {
       )}
 
       {/* 10 Client quotes and the brands we build for */}
-      <Section>
+      <Section tone="light" density="tight" className="lpx-join">
         <div className="v3-section-block">
           <ClientQuoteCarousel clients={clientsFor('ecommerce').map((c) => ({ ...c, company: undefined }))} variant="card" label="Long-term clients" />
         </div>
@@ -364,8 +361,8 @@ export default async function EmailMarketingAgencyPage() {
       <ProofQuotes ids={[...lp.quoteIds]} />
 
       {/* 11 Deliverability */}
-      <Section tone="dark">
-        <SectionHeader eyebrow={lp.deliverability.eyebrow} dot title={acc(E.headings.deliverability)} lede={lp.deliverability.lede} tone="dark" titleMaxCh={28} ledeMaxCh={70} />
+      <Section tone="tint" density="tight">
+        <SectionHeader eyebrow={lp.deliverability.eyebrow} title={acc(E.headings.deliverability)} lede={lp.deliverability.lede} titleMaxCh={28} ledeMaxCh={70} />
         <div className="lp-send">
           <SendPathArtwork count={lp.deliverability.cards.length} />
           <ol className="lp-send-rows">
@@ -384,8 +381,8 @@ export default async function EmailMarketingAgencyPage() {
       </Section>
 
       {/* 12 First 30 days (replaces the thin four-step "How it works") */}
-      <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={lp.phases.eyebrow} title={emphasise(E.headings.phases, lp.phases.titleEmphasis)} titleMaxCh={24} />
+      <Section tone="deep" density="tight">
+        <SectionHeader eyebrow={lp.phases.eyebrow} dot title={emphasise(E.headings.phases, lp.phases.titleEmphasis)} tone="dark" titleMaxCh={24} />
         <ol className="lp-phases">
           {lp.phases.items.map((phase, i) => (
             <li key={phase.tag} className="lp-phase">
