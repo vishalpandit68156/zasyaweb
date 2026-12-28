@@ -28,7 +28,7 @@ export default function Cv5Behaviour() {
       });
     };
     const handlers = btn.map((b, i) => {
-      const h = () => set(i);
+      const h = () => set(b.getAttribute('aria-expanded') === 'true' ? -1 : i);
       b.addEventListener('click', h);
       return h;
     });
