@@ -1,0 +1,292 @@
+/*
+ * /email-marketing-agency — the "lpx" skin.
+ *
+ * Design and motion only; no copy lives here. Reference for the feel: ecomflows.io
+ * (dark ground, aurora glow, glass cards with a lit edge, italic serif accent words,
+ * logo marquee, scroll reveals). Palette stays Zasya's: --acc mint on ink green.
+ * Scoped under `.lpx` so nothing else on the site moves. Two breakpoints only (1080/720).
+ */
+.lpx {
+  --lpx-bg: #04120e;
+  --lpx-bg2: #061a14;
+  --lpx-glass: rgba(255, 255, 255, 0.035);
+  --lpx-edge: rgba(255, 255, 255, 0.1);
+  --lpx-glow: rgba(16, 217, 163, 0.16);
+  --lpx-serif: var(--font-lpx-serif), 'Instrument Serif', 'Times New Roman', serif;
+  background: var(--lpx-bg);
+  color: #fff;
+}
+
+/* ── One dark ground for every band, with a soft glow that drifts down the page ── */
+.lpx .v3-section,
+.lpx .v3-section--light,
+.lpx .v3-section--tint,
+.lpx .v3-section--dark,
+.lpx .v3-section--deep {
+  position: relative;
+  background: var(--lpx-bg);
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lpx .v3-section:nth-of-type(even) { background: var(--lpx-bg2); }
+.lpx .v3-section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 70vw;
+  height: 46vw;
+  max-width: 980px;
+  max-height: 620px;
+  left: 50%;
+  top: -18%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--lpx-glow), transparent 72%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.lpx .v3-section:nth-of-type(3n)::before { left: 18%; }
+.lpx .v3-section:nth-of-type(3n + 1)::before { left: 82%; }
+.lpx .v3-section + .v3-section { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+
+/* ── Headings: bold sans with an italic serif accent, eyebrow as a glass pill ── */
+.lpx .v3-h1,
+.lpx .v3-h2 { color: #fff; letter-spacing: -0.035em; }
+.lpx .v3-h1 em,
+.lpx .v3-h2 em,
+.lpx .v3-sechead--light .v3-h2 em {
+  font-family: var(--lpx-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: -0.01em;
+  color: transparent;
+  background: linear-gradient(100deg, #bff5e4 0%, #10d9a3 55%, #5fe9c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-right: 0.06em;
+}
+.lpx .v3-eyebrow,
+.lpx .v3-sechead--light .v3-eyebrow,
+.lpx .v3-section--light .v3-eyebrow,
+.lpx .v3-section--tint .v3-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--lpx-edge);
+  background: rgba(16, 217, 163, 0.07);
+  color: #bff5e4;
+  backdrop-filter: blur(6px);
+}
+.lpx .v3-sechead--light .v3-h2,
+.lpx .v3-section--light .v3-h2,
+.lpx .v3-section--tint .v3-h2 { color: #fff; }
+.lpx .v3-section--light .v3-lede,
+.lpx .v3-section--tint .v3-lede,
+.lpx .v3-sechead--light .v3-lede,
+.lpx .v3-lede { color: rgba(255, 255, 255, 0.64); }
+
+/* ── Hero: aurora, a slow grid, two drifting glass panes ── */
+.lpx .v3-hero { background: var(--lpx-bg); }
+.lpx .v3-hero::before,
+.lpx .v3-hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.lpx .v3-hero::before {
+  inset: -30% -10% auto -10%;
+  height: 120%;
+  background:
+    radial-gradient(40% 36% at 50% 22%, rgba(16, 217, 163, 0.28), transparent 70%),
+    radial-gradient(30% 30% at 18% 40%, rgba(60, 120, 255, 0.14), transparent 70%),
+    radial-gradient(30% 30% at 84% 34%, rgba(16, 217, 163, 0.16), transparent 70%);
+  animation: lpx-aurora 14s ease-in-out infinite alternate;
+}
+.lpx .v3-hero::after {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 20%, transparent 78%);
+}
+.lpx .v3-hero > * { position: relative; z-index: 1; }
+.lpx .v3-hero .v3-h1 { text-wrap: balance; }
+.lpx .v3-hero-body { position: relative; }
+.lpx .v3-hero-body::before,
+.lpx .v3-hero-body::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 250px;
+  height: 150px;
+  border-radius: 22px;
+  border: 1px solid var(--lpx-edge);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.13)) 20px 26px / 44% 9px no-repeat,
+    linear-gradient(rgba(16, 217, 163, 0.32), rgba(16, 217, 163, 0.32)) 20px 50px / 66% 9px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)) 20px 76px / 58% 9px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.07)) 20px 102px / 38% 9px no-repeat,
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015));
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.lpx .v3-hero-body::before { left: -40px; top: 8%; transform: rotate(-11deg); animation: lpx-float-a 9s ease-in-out infinite; }
+.lpx .v3-hero-body::after { right: -46px; top: 2%; transform: rotate(10deg); animation: lpx-float-b 10s ease-in-out infinite; }
+
+/* ── Buttons: gradient, lit edge, shine sweep ── */
+.lpx [data-btn] {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  transition: transform 0.25s cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 0.25s, background 0.25s;
+}
+.lpx [data-btn='pri'],
+.lpx [data-btn].v3-btn--pri {
+  background: linear-gradient(180deg, #2eefbb, #10d9a3);
+  color: #04221a;
+  box-shadow: 0 10px 30px -10px rgba(16, 217, 163, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.lpx [data-btn='pri']::after,
+.lpx [data-btn].v3-btn--pri::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: lpx-shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.lpx [data-btn]:hover { transform: translateY(-2px); }
+.lpx [data-btn='ghost'],
+.lpx [data-btn].v3-btn--ghost {
+  background: var(--lpx-glass);
+  border: 1px solid var(--lpx-edge);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+/* ── Glass cards instead of hairline slabs ── */
+.lpx .v3-hgrid,
+.lpx .v3-hgrid--light,
+.lpx .v3-hgrid--dark {
+  background: transparent;
+  border: 0;
+  gap: 16px;
+}
+.lpx .v3-hcell,
+.lpx .v3-hcell--white,
+.lpx .v3-hcell--tint,
+.lpx .v3-hcell--ink,
+.lpx .v3-hcell--ink2 {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--lpx-edge);
+  border-radius: 20px;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.2, 1), border-color 0.35s, box-shadow 0.35s;
+}
+.lpx .v3-hcell::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(260px 160px at var(--mx, 20%) var(--my, 0%), rgba(16, 217, 163, 0.22), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.lpx .v3-hcell:hover { transform: translateY(-4px); border-color: rgba(16, 217, 163, 0.5); box-shadow: 0 24px 50px -28px rgba(16, 217, 163, 0.55); }
+.lpx .v3-hcell:hover::before { opacity: 1; }
+.lpx .v3-hcell[aria-hidden='true'] { display: none; }
+.lpx .v3-cell-title { color: #fff; }
+.lpx .v3-cell-body,
+.lpx .v3-cell-body--prose { color: rgba(255, 255, 255, 0.62); }
+.lpx .v3-cell-n { color: var(--acc); }
+
+/* ── Other surfaces that were drawn on light grounds ── */
+.lpx .lp-vs { gap: 10px; }
+.lpx .lp-vs-label,
+.lpx .lp-vs-head,
+.lpx .lp-vs-cell { color: rgba(255, 255, 255, 0.78); }
+.lpx .lp-vs-cell,
+.lpx .lp-vs-head { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 14px; }
+.lpx .lp-vs-cell--us,
+.lpx .lp-vs-head--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: #fff; }
+.lpx .lp-phase { color: #fff; }
+.lpx .lp-phase-node { background: var(--acc); color: #04221a; box-shadow: 0 0 0 6px rgba(16, 217, 163, 0.14); }
+.lpx .lp-phase-points li { color: rgba(255, 255, 255, 0.66); }
+.lpx .lp-phase-window { color: var(--acc); }
+.lpx .lp-brief { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 20px; }
+
+/* ── Email-work marquee: tilted, edge-faded, hover slows ── */
+.lpx .lp-emailwork-bleed { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+
+/* ── Scroll reveal (classes added by <Reveal/> only when JS runs) ── */
+.lpx .lpx-rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) var(--d, 0ms), transform 0.7s cubic-bezier(0.22, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.lpx .lpx-rv.lpx-in { opacity: 1; transform: none; }
+.lpx .v3-hcell.lpx-rv.lpx-in:hover { transform: translateY(-4px); }
+
+@keyframes lpx-aurora { from { transform: translate3d(-2%, 0, 0) scale(1); } to { transform: translate3d(3%, 4%, 0) scale(1.08); } }
+@keyframes lpx-float-a { 0%, 100% { transform: rotate(-11deg) translateY(0); } 50% { transform: rotate(-8deg) translateY(-18px); } }
+@keyframes lpx-float-b { 0%, 100% { transform: rotate(10deg) translateY(0); } 50% { transform: rotate(7deg) translateY(16px); } }
+@keyframes lpx-shine { 0%, 62% { left: -60%; } 100% { left: 140%; } }
+
+@media (max-width: 1080px) { .lpx .v3-hero-body::before, .lpx .v3-hero-body::after { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lpx *, .lpx *::before, .lpx *::after { animation: none !important; transition: none !important; }
+  .lpx .lpx-rv { opacity: 1; transform: none; }
+}
+
+/* ── Specificity patch: v3.css scopes these under `.v3` ── */
+.v3 .lpx .v3-lead,
+.v3 .lpx .v3-sechead--light .v3-lead { color: rgba(255, 255, 255, 0.66); }
+.v3 .lpx .lp-vs { background: transparent; border: 0; gap: 10px; }
+.v3 .lpx .lp-vs > * { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 14px; }
+.v3 .lpx .lp-vs > .lp-vs-corner { background: transparent; border: 0; }
+.v3 .lpx .lp-vs-label { color: #fff; background: rgba(255, 255, 255, 0.05); }
+.v3 .lpx .lp-vs-head { color: rgba(255, 255, 255, 0.6); }
+.v3 .lpx .lp-vs-cell { color: rgba(255, 255, 255, 0.7); }
+.v3 .lpx .lp-vs-head--us,
+.v3 .lpx .lp-vs-cell--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: #fff; }
+.v3 .lpx .lp-vs-head--us { color: var(--acc); }
+
+/* ── Remaining light-ground surfaces → glass ── */
+.v3 .lpx .lp-engine-facts { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 20px; }
+.v3 .lpx .lp-engine-facts li { border-color: var(--lpx-edge); }
+.v3 .lpx .lp-engine-t { color: #fff; }
+.v3 .lpx .lp-engine-b { color: rgba(255, 255, 255, 0.62); }
+.v3 .lpx .lp-engine-n { color: var(--acc); }
+.v3 .lpx .lp-engine { border-radius: 22px; overflow: hidden; }
+.v3 .lpx .lp-phases { background: transparent; border: 0; gap: 14px; }
+.v3 .lpx .lp-phase { background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); border: 1px solid var(--lpx-edge); border-radius: 20px; }
+.v3 .lpx .lp-phase-title { color: #fff; }
+.v3 .lpx .lp-phase-points li { color: rgba(255, 255, 255, 0.66); }
+.v3 .lpx .lp-phase-window { color: var(--acc); }
+.v3 .lpx .v3-h2 strong { color: var(--acc); }
+.v3 .lpx [data-faq] { --v3-faq-line: var(--lpx-edge); border-color: var(--lpx-edge); }
+.v3 .lpx [data-faq] > summary { color: #fff; }
+.v3 .lpx [data-faq] > summary:hover { color: var(--acc); }
+.v3 .lpx [data-faq] > summary > i { color: var(--acc); }
+.v3 .lpx [data-faq] p,
+.v3 .lpx [data-faq] div { color: rgba(255, 255, 255, 0.66); }
+.v3 .lpx .v3-cq-card { border-left-color: var(--acc); background: var(--lpx-glass); border-radius: 0 18px 18px 0; padding-right: 22px; }
+.v3 .lpx .v3-cq-card *:not(b):not(a) { color: rgba(255, 255, 255, 0.78); }
+.v3 .lpx .v3-cq-by-text b { color: #fff; }
+.v3 .lpx .lp-engine { background: transparent; border: 1px solid var(--lpx-edge); }
+.v3 .lpx .lp-engine-facts { background: rgba(255, 255, 255, 0.03); border: 0; border-radius: 0; }
+.v3 .lpx .v3-hcell a { color: var(--acc); }

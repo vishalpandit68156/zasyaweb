@@ -29,6 +29,24 @@ import {
 } from '@/components/v3';
 import { socialMeta } from '@/lib/seo';
 import { fetchLatestShorts } from '@/lib/youtube';
+import { Instrument_Serif } from 'next/font/google';
+import Reveal from '@/components/lpx/Reveal';
+import './../lpx.css';
+
+/** The italic serif accent in headings (design only; the words are unchanged). */
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['italic', 'normal'], variable: '--font-lpx-serif', display: 'swap' });
+
+/** Sets the last two words of a heading in the accent face. Same text, one <em>. */
+function acc(text: string) {
+  const w = text.split(' ');
+  if (w.length < 4) return text;
+  const head = w.slice(0, -2).join(' ');
+  return (
+    <>
+      {head} <em>{w.slice(-2).join(' ')}</em>
+    </>
+  );
+}
 
 /**
  * The email marketing agency page (T-29171). It replaces the old lifecycle-email
@@ -131,7 +149,8 @@ export default async function EmailMarketingAgencyPage() {
   };
 
   return (
-    <>
+    <div className={`lpx ${serif.variable}`}>
+      <Reveal />
       <JsonLd data={schema} />
       <JsonLd data={breadcrumbs} />
       <JsonLd data={faqSchema} />
@@ -140,7 +159,7 @@ export default async function EmailMarketingAgencyPage() {
       <PageHero
         eyebrow={E.hero.eyebrow}
         dot
-        titleNode={<span>{E.h1}</span>}
+        titleNode={<span>{acc(E.h1)}</span>}
         lede={E.hero.lede}
         variant="centred"
         h1MaxCh={24}
@@ -158,7 +177,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 2 Email design work (visual proof), the walkthrough video and the one client's figures */}
       <Section id="proof" tone="deep" density="tight" className="lp-emailwork">
-        <SectionHeader eyebrow="Our email work" dot title={E.headings.design} lede={lp.flowDesign.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
+        <SectionHeader eyebrow="Our email work" dot title={acc(E.headings.design)} lede={lp.flowDesign.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
         <div className="lp-emailwork-bleed">
           <div className="lp-emailwork-tilt">
             <EmailWorkMarquee />
@@ -203,7 +222,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 3 Who it is for */}
       <Section tone="light" density="tight">
-        <SectionHeader eyebrow={E.who.eyebrow} title={E.headings.who} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
+        <SectionHeader eyebrow={E.who.eyebrow} title={acc(E.headings.who)} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
         <HairlineGrid cols={3}>
           {E.who.points.map((pt) => (
             <HairlineCell key={pt.title}>
@@ -216,7 +235,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 4 What we do */}
       <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={E.what.eyebrow} title={E.headings.what} titleMaxCh={26} />
+        <SectionHeader eyebrow={E.what.eyebrow} title={acc(E.headings.what)} titleMaxCh={26} />
         <HairlineGrid cols={3}>
           {E.what.cards.map((c, i) => (
             <HairlineCell key={c.title}>
@@ -230,7 +249,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 5 Framework: three stages, with the email each stage sends */}
       <Section tone="deep" density="tight">
-        <SectionHeader eyebrow={lp.framework.eyebrow} dot title={E.headings.framework} tone="dark" titleMaxCh={26} />
+        <SectionHeader eyebrow={lp.framework.eyebrow} dot title={acc(E.headings.framework)} tone="dark" titleMaxCh={26} />
         <StageSwitcher
           stages={[...lp.framework.stages]}
           cta={
@@ -243,7 +262,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 6 Leaks, then the root cause */}
       <Section density="tight">
-        <SectionHeader eyebrow={lp.leaks.eyebrow} title={E.headings.leaks} titleMaxCh={26} />
+        <SectionHeader eyebrow={lp.leaks.eyebrow} title={acc(E.headings.leaks)} titleMaxCh={26} />
         <HairlineGrid cols={4}>
           {lp.leaks.cards.map((card) => (
             <HairlineCell key={card.tag}>
@@ -258,7 +277,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 7 Them vs us */}
       <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={lp.contrast.eyebrow} title={lp.contrast.title} titleMaxCh={30} />
+        <SectionHeader eyebrow={lp.contrast.eyebrow} title={acc(lp.contrast.title)} titleMaxCh={30} />
         <div className="lp-vs">
           <p className="lp-vs-corner" aria-hidden="true" />
           <p className="lp-vs-head">{lp.contrast.themLabel}</p>
@@ -281,7 +300,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 8 The engine behind the flows (DialOnCloud) */}
       <Section tone="deep" density="tight">
-        <SectionHeader eyebrow={lp.engine.eyebrow} title={E.headings.engine} tone="dark" titleMaxCh={32} />
+        <SectionHeader eyebrow={lp.engine.eyebrow} title={acc(E.headings.engine)} tone="dark" titleMaxCh={32} />
         <div className="lp-engine" data-r="split">
           <div className="lp-engine-argue">
             <Image src="/assets/logo-dialoncloud.png" alt="DialOnCloud" width={170} height={112} className="lp-engine-mark" sizes="82px" />
@@ -309,7 +328,7 @@ export default async function EmailMarketingAgencyPage() {
       {/* 9 Shorts */}
       {shorts.length > 0 && (
         <Section tone="dark" density="tight">
-          <SectionHeader eyebrow={lp.shorts.eyebrow} title={E.headings.shorts} lede={lp.shorts.lede} tone="dark" titleMaxCh={26} ledeMaxCh={70} />
+          <SectionHeader eyebrow={lp.shorts.eyebrow} title={acc(E.headings.shorts)} lede={lp.shorts.lede} tone="dark" titleMaxCh={26} ledeMaxCh={70} />
           <ShortsSlider
             items={shorts}
             label={E.headings.shorts}
@@ -335,7 +354,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 11 Deliverability */}
       <Section tone="dark">
-        <SectionHeader eyebrow={lp.deliverability.eyebrow} dot title={E.headings.deliverability} lede={lp.deliverability.lede} tone="dark" titleMaxCh={28} ledeMaxCh={70} />
+        <SectionHeader eyebrow={lp.deliverability.eyebrow} dot title={acc(E.headings.deliverability)} lede={lp.deliverability.lede} tone="dark" titleMaxCh={28} ledeMaxCh={70} />
         <div className="lp-send">
           <SendPathArtwork count={lp.deliverability.cards.length} />
           <ol className="lp-send-rows">
@@ -379,7 +398,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 13 Why us. The Klaviyo line is plain text: no badge, no tier. */}
       <Section tone="light" density="tight">
-        <SectionHeader eyebrow={E.why.eyebrow} title={E.headings.why} titleMaxCh={26} />
+        <SectionHeader eyebrow={E.why.eyebrow} title={acc(E.headings.why)} titleMaxCh={26} />
         <HairlineGrid cols={3}>
           <HairlineCell>
             <p className="v3-cell-body v3-cell-body--prose">{E.why.store}</p>
@@ -400,7 +419,7 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 15 Closing CTA: the calendar, then the written free-audit form (kept from the old page) */}
       <Section tone="dark" id="start">
-        <SectionHeader eyebrow={E.closing.eyebrow} dot title={E.headings.closing} lede={E.closing.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
+        <SectionHeader eyebrow={E.closing.eyebrow} dot title={acc(E.headings.closing)} lede={E.closing.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
         <DeskChimeInline url={LIFECYCLE_EMAIL.start.bookingUrl} />
         <details id="brief" data-faq className="lp-brief" open>
           <summary>
@@ -413,6 +432,6 @@ export default async function EmailMarketingAgencyPage() {
           </div>
         </details>
       </Section>
-    </>
+    </div>
   );
 }
