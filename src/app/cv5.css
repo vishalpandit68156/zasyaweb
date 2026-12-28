@@ -699,3 +699,16 @@ body:has(.cv5) .v3-skip { display: none !important; }
 .cv5 .cv5-acc > div > div > p { padding-left: 0; }
 .cv5 .cv5-acc[data-open] > div > div { padding-bottom: 0; }
 .cv5 .cv5-acc > div > div > p:first-child { margin-top: 10px !important; }
+
+/* ── Steps as buttons (owner, 2026-12-28: the four rows read as plain text, not as things to press) ── */
+.cv5 .cv5-acc-list { gap: 10px; min-height: 0; }
+.cv5 .cv5-acc, .cv5 .cv5-acc:first-child { border: 1px solid rgba(6,32,26,.14); border-left: 1px solid rgba(6,32,26,.14); border-radius: 14px;
+  padding: 0 18px; background: #fff; box-shadow: 0 1px 2px rgba(6,32,26,.04); transition: border-color .25s, box-shadow .25s, background .25s, transform .25s; }
+.cv5 .cv5-acc:hover { border-color: rgba(16,217,163,.7); box-shadow: 0 8px 22px -14px rgba(6,32,26,.35); transform: translateY(-1px); }
+.cv5 .cv5-acc[data-open] { border-color: #10d9a3; border-left-color: #10d9a3; background: linear-gradient(#fff, #effaf5); box-shadow: 0 10px 26px -16px rgba(16,217,163,.6); transform: none; }
+.cv5 .cv5-acc-btn { padding: 16px 0; gap: 14px; font-size: 19px; width: 100%; }
+.cv5 .cv5-acc-btn .mono:first-child { font-size: 11px; padding: 3px 7px; border-radius: 999px; background: rgba(16,217,163,.14); }
+.cv5 .cv5-acc-arrow { display: block; flex: 0 0 30px; height: 30px; margin-left: auto; border-color: rgba(6,32,26,.22); }
+.cv5 .cv5-acc[data-open] .cv5-acc-arrow { background: #10d9a3; border-color: #10d9a3; }
+.cv5 .cv5-acc > div > div > p { padding-left: 0; }
+.cv5 .cv5-acc[data-open] > div > div { padding-bottom: 18px; }
