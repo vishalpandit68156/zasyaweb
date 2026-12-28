@@ -180,7 +180,11 @@ _BOT = {
 for _txt, _links in _BOT.items():
     _old = '<p style="margin: 0px; font-size: 14px; line-height: 1.8;">' + _txt + '</p>'
     assert s.count(_old) == 1, _txt
-    s = s.replace(_old, ''.join(f'<a href="{u}" style="display: block; margin: 0px 0px 10px; font-size: 15px;">{n}</a>' for n, u in _links))
+    s = s.replace(_old, ''.join(f'<a href="{u}" style="display: inline-block; margin: 0px 16px 4px 0px; font-family: JetBrains Mono, monospace; font-size: 12.5px; line-height: 1.9; color: rgb(138, 168, 168);">{n}</a>' for n, u in _links))
+# ruled band: a line above and below the four columns (as in the canvas reference screenshot)
+_rail_old = '<div style="max-width: 1160px; margin: 36px auto 0px; padding-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">'
+assert s.count(_rail_old) == 1
+s = s.replace(_rail_old, '<div style="max-width: 1160px; margin: 36px auto 0px; padding: 28px 0px; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">')
 
 out = 'src/components/cv5/homeHtml.ts'
 import os; os.makedirs('src/components/cv5', exist_ok=True)
