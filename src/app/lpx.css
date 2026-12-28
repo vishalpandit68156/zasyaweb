@@ -402,3 +402,6 @@
 
 .lpx .v3-section.v3-section--light { background: #f7faf8; }
 .lpx .v3-section.v3-section--tint { background: #edf4f0; }
+.v3 .lpx .lp-retention-body { color: var(--lpx-muted); }
+.v3 .lpx .lp-retention-title { color: var(--lpx-fg); }
+.v3 .lpx .v3-section--light .lp-herovideo .lp-retention-body { color: var(--lpx-fg); margin-bottom: 14px; }

@@ -187,6 +187,23 @@ export default async function EmailMarketingAgencyPage() {
             <span>{E.proof.stats[0].label}</span>
           </div>
         </div>
+      </Section>
+
+      <Section tone="deep" density="tight">
+        <LogoGroups groups={[lp.logoGroups.platform, lp.logoGroups.built]} />
+      </Section>
+
+      {/* 3 Who it is for */}
+      <Section tone="light" density="tight">
+        <SectionHeader eyebrow={E.who.eyebrow} title={acc(E.headings.who)} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
+        <HairlineGrid cols={3}>
+          {E.who.points.map((pt) => (
+            <HairlineCell key={pt.title}>
+              <h3 className="v3-cell-title">{pt.title}</h3>
+              <p className="v3-cell-body v3-cell-body--prose">{pt.body}</p>
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
         {walkthrough && (
           <div className="lp-herovideo">
             <p className="lp-retention-body">{E.headings.watch}</p>
@@ -196,6 +213,37 @@ export default async function EmailMarketingAgencyPage() {
             </video>
           </div>
         )}
+      </Section>
+
+      {/* 5 Framework: three stages, with the email each stage sends */}
+      <Section tone="deep" density="tight">
+        <SectionHeader eyebrow={lp.framework.eyebrow} dot title={acc(E.headings.framework)} tone="dark" titleMaxCh={26} />
+        <StageSwitcher
+          stages={[...lp.framework.stages]}
+          cta={
+            <Button href="#brief" variant="pri">
+              {E.hero.primaryLabel}
+            </Button>
+          }
+        />
+      </Section>
+
+      {/* 4 What we do */}
+      <Section tone="tint" density="tight">
+        <SectionHeader eyebrow={E.what.eyebrow} title={acc(E.headings.what)} titleMaxCh={26} />
+        <HairlineGrid cols={3}>
+          {E.what.cards.map((c, i) => (
+            <HairlineCell key={c.title}>
+              <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
+              <h3 className="v3-cell-title">{c.title}</h3>
+              <p className="v3-cell-body v3-cell-body--prose">{c.body}</p>
+            </HairlineCell>
+          ))}
+        </HairlineGrid>
+      </Section>
+
+      {/* Proof figures, then the leaks */}
+      <Section tone="deep" density="tight">
         <div className="lp-retention">
           <div className="lp-retention-say">
             <h2 className="lp-retention-title">{E.headings.proof}</h2>
@@ -222,46 +270,6 @@ export default async function EmailMarketingAgencyPage() {
             </li>
           </ul>
         </div>
-      </Section>
-
-      {/* 3 Who it is for */}
-      <Section tone="light" density="tight">
-        <SectionHeader eyebrow={E.who.eyebrow} title={acc(E.headings.who)} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
-        <HairlineGrid cols={3}>
-          {E.who.points.map((pt) => (
-            <HairlineCell key={pt.title}>
-              <h3 className="v3-cell-title">{pt.title}</h3>
-              <p className="v3-cell-body v3-cell-body--prose">{pt.body}</p>
-            </HairlineCell>
-          ))}
-        </HairlineGrid>
-      </Section>
-
-      {/* 4 What we do */}
-      <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={E.what.eyebrow} title={acc(E.headings.what)} titleMaxCh={26} />
-        <HairlineGrid cols={3}>
-          {E.what.cards.map((c, i) => (
-            <HairlineCell key={c.title}>
-              <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
-              <h3 className="v3-cell-title">{c.title}</h3>
-              <p className="v3-cell-body v3-cell-body--prose">{c.body}</p>
-            </HairlineCell>
-          ))}
-        </HairlineGrid>
-      </Section>
-
-      {/* 5 Framework: three stages, with the email each stage sends */}
-      <Section tone="deep" density="tight">
-        <SectionHeader eyebrow={lp.framework.eyebrow} dot title={acc(E.headings.framework)} tone="dark" titleMaxCh={26} />
-        <StageSwitcher
-          stages={[...lp.framework.stages]}
-          cta={
-            <Button href="#brief" variant="pri">
-              {E.hero.primaryLabel}
-            </Button>
-          }
-        />
       </Section>
 
       {/* 6 Leaks, then the root cause */}
@@ -352,9 +360,6 @@ export default async function EmailMarketingAgencyPage() {
         </div>
       </Section>
       <ProofQuotes ids={[...lp.quoteIds]} />
-      <Section tone="deep" density="tight">
-        <LogoGroups groups={[lp.logoGroups.platform, lp.logoGroups.built]} />
-      </Section>
 
       {/* 11 Deliverability */}
       <Section tone="dark">
