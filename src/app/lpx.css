@@ -531,7 +531,9 @@
 .v3 .lpx .lpx-join .v3-cq-card *:not(b):not(a):not(blockquote) { color: var(--lpx-muted); }
 .v3 .lpx .lpx-join .v3-snippet-label { color: #0b6e50 !important; }
 .v3 .lpx .lpx-join .v3-cq-by {
-  display: inline-flex;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
   margin-top: 28px;
   padding: 8px 26px 8px 8px;
   gap: 14px;
@@ -552,3 +554,30 @@
   .v3 .lpx .lpx-join .v3-cq--card .v3-cq-controls { padding-left: 0; }
   .v3 .lpx .lpx-join .v3-cq-by { padding-right: 18px; border-radius: 30px; }
 }
+
+/* Long reviews stop at three lines; Read more opens them */
+.v3 .lpx .lpx-join .v3-cq-card[data-clamp]:not([data-open]) .v3-snippet-quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.v3 .lpx .lpx-join .v3-cq-more {
+  display: block;
+  width: max-content;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--v3-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b6e50;
+  border-bottom: 1px solid currentColor;
+}
+.v3 .lpx .lpx-join .v3-cq-more:hover { color: #07221b; }
+.v3 .lpx .lpx-join .v3-cq-more:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.v3 .lpx .lpx-join .v3-cq-card[data-clamp] .v3-cq-by { margin-top: 22px; }

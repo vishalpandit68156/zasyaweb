@@ -132,6 +132,9 @@ function Slide({
   const meta = c.meta?.join(' · ');
   const size = variant === 'band' ? 116 : 56;
   const long = c.quote.length > LONG_QUOTE;
+  const [openRaw, setOpen] = useState(false);
+  const open = openRaw && active;
+  const clampable = c.quote.length > 150;
 
   // §10: never a stock face on a named person. A real photo, or the initial.
   // Either is decorative: the name beside it is the attribution.
@@ -173,9 +176,14 @@ function Slide({
           </div>
         </div>
       ) : (
-        <div className="v3-cq-card">
+        <div className="v3-cq-card" data-open={open || undefined} data-clamp={clampable || undefined}>
           <p className="v3-snippet-label">{c.eyebrow}</p>
           <blockquote className="v3-snippet-quote">&ldquo;{c.quote}&rdquo;</blockquote>
+          {clampable && (
+            <button type="button" className="v3-cq-more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+              {open ? 'Show less' : 'Read more'}
+            </button>
+          )}
           <figcaption className="v3-cq-by">
             {portrait}
             <span className="v3-cq-by-text">
