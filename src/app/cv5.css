@@ -683,3 +683,19 @@ body:has(.cv5) .v3-skip { display: none !important; }
 @keyframes zspk { 0%,100% { transform: scale(.85) rotate(0); opacity: .85; } 50% { transform: scale(1.1) rotate(12deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cv5 .zseal, .cv5 .zspk { animation: none; } }
 .cv5 .cv5-collage-img { max-width: none; }
+
+/* ── Compact steps, as drawn in canvas Version 9 (overrides the list-row look above) ── */
+.cv5 .cv5-acc-list { gap: 0; min-height: 368px; margin-top: 24px !important; }
+.cv5 .cv5-acc, .cv5 .cv5-acc:first-child { border: 0; border-left: 2px solid rgba(6,32,26,.1); border-radius: 0; padding: 14px 0 14px 18px;
+  background: none; box-shadow: none; transition: border-color .4s; }
+.cv5 .cv5-acc:hover { border-left-color: rgba(6,32,26,.1); }
+.cv5 .cv5-acc[data-open] { border-left-color: #10d9a3; background: none; box-shadow: none; }
+.cv5 .cv5-acc-btn { padding: 0; gap: 12px; font-size: 20px; font-weight: 500; letter-spacing: 0; color: rgba(11,42,34,.66); }
+.cv5 .cv5-acc:hover .cv5-acc-btn { color: #06201a; }
+.cv5 .cv5-acc[data-open] .cv5-acc-btn { color: #06201a; }
+.cv5 .cv5-acc-btn .mono:first-child { font-size: 11px; }
+.cv5 .cv5-acc[data-open] .cv5-acc-btn::after { display: none; }
+.cv5 .cv5-acc-arrow, .cv5 .cv5-acc-tag { display: none; }
+.cv5 .cv5-acc > div > div > p { padding-left: 0; }
+.cv5 .cv5-acc[data-open] > div > div { padding-bottom: 0; }
+.cv5 .cv5-acc > div > div > p:first-child { margin-top: 10px !important; }
