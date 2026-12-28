@@ -146,6 +146,12 @@ export default async function EmailMarketingAgencyPage() {
       <JsonLd data={faqSchema} />
 
       {/* 1 Hero */}
+      <div className="lpx-herowrap">
+      <div className="lpx-floaters" aria-hidden="true">
+        <span className="lpx-fl lpx-fl--k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4v16l16-8z" /></svg>Klaviyo</span>
+        <span className="lpx-fl lpx-fl--s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>Shopify</span>
+        <span className="lpx-fl lpx-fl--d">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/assets/logo-dialoncloud-white.png" alt="" width="96" height="32" /></span>
+      </div>
       <PageHero
         eyebrow={E.hero.eyebrow}
         dot
@@ -164,6 +170,7 @@ export default async function EmailMarketingAgencyPage() {
           </>
         }
       />
+      </div>
 
       {/* 2 Email design work (visual proof), the walkthrough video and the one client's figures */}
       <Section id="proof" tone="deep" density="tight" className="lp-emailwork">

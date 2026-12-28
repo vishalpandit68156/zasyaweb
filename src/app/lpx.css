@@ -156,6 +156,7 @@
   box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   pointer-events: none;
 }
+.lpx .v3-hero-body::before, .lpx .v3-hero-body::after { display: none; }
 .lpx .v3-hero-body::before { left: -40px; top: 8%; transform: rotate(-11deg); animation: lpx-float-a 9s ease-in-out infinite; }
 .lpx .v3-hero-body::after { right: -46px; top: 2%; transform: rotate(10deg); animation: lpx-float-b 10s ease-in-out infinite; }
 
@@ -434,3 +435,34 @@
 /* Visually hidden, still in the document (the email-work heading) */
 .lpx .lpx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .lpx .lp-emailwork { padding-top: clamp(8px, 2vw, 24px); }
+
+/* Floating partner chips in the hero */
+.lpx .lpx-herowrap { position: relative; }
+.lpx .lpx-floaters { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.lpx .lpx-fl {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--lpx-edge);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7), 0 0 34px -10px rgba(16, 217, 163, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+.lpx .lpx-fl svg { width: 22px; height: 22px; color: var(--acc); flex: none; }
+.lpx .lpx-fl img { display: block; height: 26px; width: auto; }
+.lpx .lpx-fl--k { left: 9%; top: 34%; animation: lpx-float-a 9s ease-in-out infinite; }
+.lpx .lpx-fl--s { right: 9%; top: 30%; animation: lpx-float-b 10s ease-in-out infinite; }
+.lpx .lpx-fl--d { right: 17%; top: 66%; animation: lpx-float-a 11s ease-in-out infinite; }
+@media (max-width: 1080px) {
+  .lpx .lpx-fl--k { left: 3%; top: 8%; }
+  .lpx .lpx-fl--s { right: 3%; top: 8%; }
+  .lpx .lpx-fl--d { display: none; }
+}
+@media (max-width: 720px) { .lpx .lpx-floaters { display: none; } }
