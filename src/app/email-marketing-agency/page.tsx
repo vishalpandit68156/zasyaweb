@@ -182,6 +182,10 @@ export default async function EmailMarketingAgencyPage() {
           <div className="lp-emailwork-tilt">
             <EmailWorkMarquee />
           </div>
+          <div className="lpx-badge" aria-hidden="true">
+            <b>{E.proof.stats[0].value}</b>
+            <span>{E.proof.stats[0].label}</span>
+          </div>
         </div>
         {walkthrough && (
           <div className="lp-herovideo">
