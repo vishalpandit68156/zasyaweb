@@ -29,14 +29,10 @@ import {
 } from '@/components/v3';
 import { socialMeta } from '@/lib/seo';
 import { fetchLatestShorts } from '@/lib/youtube';
-import { Instrument_Serif } from 'next/font/google';
 import Reveal from '@/components/lpx/Reveal';
 import './../lpx.css';
 
-/** The italic serif accent in headings (design only; the words are unchanged). */
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['italic', 'normal'], variable: '--font-lpx-serif', display: 'swap' });
-
-/** Sets the last two words of a heading in the accent face. Same text, one <em>. */
+/** Sets the last two words of a heading in the site's own italic accent. Same text, one <em>. */
 function acc(text: string) {
   const w = text.split(' ');
   if (w.length < 4) return text;
@@ -149,7 +145,7 @@ export default async function EmailMarketingAgencyPage() {
   };
 
   return (
-    <div className={`lpx ${serif.variable}`}>
+    <div className="lpx">
       <Reveal />
       <JsonLd data={schema} />
       <JsonLd data={breadcrumbs} />
@@ -429,6 +425,7 @@ export default async function EmailMarketingAgencyPage() {
       {/* 15 Closing CTA: the calendar, then the written free-audit form (kept from the old page) */}
       <Section tone="dark" id="start">
         <SectionHeader eyebrow={E.closing.eyebrow} dot title={acc(E.headings.closing)} lede={E.closing.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
+        <div className="lpx-cta">
         <DeskChimeInline url={LIFECYCLE_EMAIL.start.bookingUrl} />
         <details id="brief" data-faq className="lp-brief" open>
           <summary>
@@ -440,6 +437,7 @@ export default async function EmailMarketingAgencyPage() {
             <LifecycleForm />
           </div>
         </details>
+        </div>
       </Section>
     </div>
   );

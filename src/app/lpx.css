@@ -2,7 +2,7 @@
  * /email-marketing-agency — the "lpx" skin.
  *
  * Design and motion only; no copy lives here. Reference for the feel: ecomflows.io
- * (dark ground, aurora glow, glass cards with a lit edge, italic serif accent words,
+ * (dark ground, aurora glow, glass cards with a lit edge, italic accent words in the site font,
  * logo marquee, scroll reveals). Palette stays Zasya's: --acc mint on ink green.
  * Scoped under `.lpx` so nothing else on the site moves. Two breakpoints only (1080/720).
  */
@@ -12,7 +12,6 @@
   --lpx-glass: rgba(255, 255, 255, 0.035);
   --lpx-edge: rgba(255, 255, 255, 0.1);
   --lpx-glow: rgba(16, 217, 163, 0.16);
-  --lpx-serif: var(--font-lpx-serif), 'Instrument Serif', 'Times New Roman', serif;
   background: var(--lpx-bg);
   color: var(--lpx-fg);
 }
@@ -77,22 +76,15 @@
 .lpx .v3-section:nth-of-type(3n + 1)::before { left: 82%; }
 .lpx .v3-section + .v3-section { border-top: 1px solid rgba(255, 255, 255, 0.05); }
 
-/* ── Headings: bold sans with an italic serif accent, eyebrow as a glass pill ── */
+/* ── Headings: the site italic accent, eyebrow as a glass pill ── */
 .lpx .v3-h1,
 .lpx .v3-h2 { color: var(--lpx-fg); letter-spacing: -0.035em; }
 .lpx .v3-h1 em,
 .lpx .v3-h2 em,
 .lpx .v3-sechead--light .v3-h2 em {
-  font-family: var(--lpx-serif);
   font-style: italic;
-  font-weight: 400;
-  font-size: 1.12em;
-  letter-spacing: -0.01em;
-  color: transparent;
-  background: var(--lpx-em);
-  -webkit-background-clip: text;
-  background-clip: text;
-  padding-right: 0.06em;
+  font-weight: inherit;
+  color: var(--lpx-ink-acc);
 }
 .lpx .v3-eyebrow,
 .lpx .v3-sechead--light .v3-eyebrow,
@@ -405,3 +397,29 @@
 .v3 .lpx .lp-retention-body { color: var(--lpx-muted); }
 .v3 .lpx .lp-retention-title { color: var(--lpx-fg); }
 .v3 .lpx .v3-section--light .lp-herovideo .lp-retention-body { color: var(--lpx-fg); margin-bottom: 14px; }
+
+/* ══ Root cause: two lit cards and a note, not one slab ══ */
+.v3 .lpx .v3-rootcause { background: transparent; border: 0; gap: 18px; display: grid; grid-template-columns: 1fr 1.2fr; }
+.v3 .lpx .v3-rootcol { border: 1px solid var(--lpx-edge); border-radius: 22px; background: var(--lpx-card); padding: clamp(22px, 2.4vw, 32px); }
+.v3 .lpx .v3-rootcol--theirs { opacity: 0.86; }
+.v3 .lpx .v3-rootcol--ours { border-color: rgba(16, 217, 163, 0.5); background: linear-gradient(165deg, rgba(16, 217, 163, 0.14), rgba(16, 217, 163, 0.03)); box-shadow: 0 40px 80px -50px rgba(16, 217, 163, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.v3 .lpx .v3-chain-node { border-radius: 10px; }
+.v3 .lpx .v3-rootnote { border-radius: 999px; border: 1px solid rgba(16, 217, 163, 0.45); background: rgba(16, 217, 163, 0.08); padding: 14px 22px; }
+@media (max-width: 1080px) { .v3 .lpx .v3-rootcause { grid-template-columns: 1fr; } }
+
+/* ══ Closing: calendar and form side by side, in lit frames ══ */
+.lpx .lpx-cta { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 28px; }
+.lpx .lpx-cta .lp-book { margin: 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--lpx-edge); box-shadow: 0 50px 100px -60px rgba(16, 217, 163, 0.55); }
+.lpx .lpx-cta .lp-brief { margin: 0; border-radius: 24px; border: 1px solid var(--lpx-edge); background: var(--lpx-card); padding: clamp(18px, 2vw, 28px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.v3 .lpx .lp-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v3 .lpx .lp-field > span { color: var(--acc); }
+.v3 .lpx .lp-field input,
+.v3 .lpx .lp-field select,
+.v3 .lpx .lp-field textarea { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--lpx-edge); border-radius: 12px; color: #fff; }
+.v3 .lpx .lp-field select option { color: #04221a; }
+.v3 .lpx .lp-field input:focus-visible,
+.v3 .lpx .lp-field select:focus-visible,
+.v3 .lpx .lp-field textarea:focus-visible { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(16, 217, 163, 0.25); }
+.v3 .lpx .wedge-submit { border-radius: 999px; background: linear-gradient(180deg, #2eefbb, #10d9a3); box-shadow: 0 10px 30px -10px rgba(16, 217, 163, 0.7); }
+@media (max-width: 1080px) { .lpx .lpx-cta { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .v3 .lpx .lp-form-grid { grid-template-columns: 1fr; } }
