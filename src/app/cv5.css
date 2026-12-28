@@ -675,3 +675,11 @@ body:has(.cv5) .v3-skip { display: none !important; }
 .cv5 .cv5-ly-3 { background-size: 127.2% auto; background-position: 51.0% 100.0%; }
 .cv5 .cv5-acc-arrow { order: 3; }
 .cv5 .cv5-acc[data-open] .cv5-acc-btn::after { order: 1; align-self: flex-end; margin: 0 0 12px -10px; }
+
+/* Collage: seal + sparkles motion (from the canvas) */
+.cv5 .zseal { transform-box: fill-box; transform-origin: center; animation: zsealspin 24s linear infinite; }
+@keyframes zsealspin { to { transform: rotate(360deg); } }
+.cv5 .zspk { animation: zspk 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes zspk { 0%,100% { transform: scale(.85) rotate(0); opacity: .85; } 50% { transform: scale(1.1) rotate(12deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cv5 .zseal, .cv5 .zspk { animation: none; } }
+.cv5 .cv5-collage-img { max-width: none; }
