@@ -287,3 +287,16 @@ article. The durable fix is `noindex` on the WordPress side, or a canonical poin
 a 401, another workspace's URL is a 403. **Server-side only; never `NEXT_PUBLIC_`.** The build
 prerenders `/team` and `/careers`, so it has to exist as a masked GitLab CI/CD variable or staging
 bakes an empty careers page until the first revalidate.
+
+## Standing design and QA rules (owner, 2026-12-28 — apply every time, unasked)
+
+Act as senior UI/UX designer + responsive engineer. On **every** page or component built or changed:
+
+1. **Layout/spacing:** one consistent spacing scale; no random values; no overlap, clipping or stray whitespace; sections breathe.
+2. **Responsive:** check 320, 375, 390, 430 · 768, 1024 · 1280, 1440 · 1600, 1920. Adapt the layout per size, never just shrink. No horizontal scroll. (Site rule: two breakpoints, 1080 / 720.)
+3. **Type:** one hierarchy; check size, weight, line-height, tracking; no clipped or awkwardly wrapped text; readable on mobile. Use the site's own fonts, not new ones.
+4. **Components:** header/nav, hero, buttons, cards, forms, images, footer, mobile menu — consistent tokens, reusable pieces.
+5. **Visual:** strong hierarchy, consistent colour and contrast, correct image aspect ratios, no needless gradients or decoration, real hover/focus/active/disabled states, subtle motion only.
+6. **Function:** every link, button and form works; keyboard and a11y; no broken images, console errors or build errors.
+7. **QA before saying done:** run locally, screenshot the whole page at the viewports above, fix every visible problem, re-test after fixing, check console/build. Never leave visual bugs for the owner to find.
+8. **Rules:** inspect the project first; follow existing conventions; no new dependencies; never break existing behaviour; don't invent design that conflicts with the design system; copy comes from `src/data/` (claims register rule still applies).

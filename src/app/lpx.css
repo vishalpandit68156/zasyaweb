@@ -423,3 +423,8 @@
 .v3 .lpx .wedge-submit { border-radius: 999px; background: linear-gradient(180deg, #2eefbb, #10d9a3); box-shadow: 0 10px 30px -10px rgba(16, 217, 163, 0.7); }
 @media (max-width: 1080px) { .lpx .lpx-cta { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .v3 .lpx .lp-form-grid { grid-template-columns: 1fr; } }
+
+/* Proof figures: one lit card, not loose numbers */
+.v3 .lpx .lp-proof-grid { border: 1px solid var(--lpx-edge); border-radius: 22px; background: var(--lpx-card); overflow: hidden; box-shadow: 0 40px 80px -56px rgba(16, 217, 163, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.v3 .lpx .lp-retention { gap: clamp(24px, 4vw, 56px); align-items: center; }
+.v3 .lpx .lp-retention-say { max-width: 52ch; }
