@@ -30,6 +30,7 @@ import {
 import { socialMeta } from '@/lib/seo';
 import { fetchLatestShorts } from '@/lib/youtube';
 import Reveal from '@/components/lpx/Reveal';
+import Icon from '@/components/lpx/Icon';
 import './../lpx.css';
 
 /** Sets the last two words of a heading in the site's own italic accent. Same text, one <em>. */
@@ -173,7 +174,9 @@ export default async function EmailMarketingAgencyPage() {
 
       {/* 2 Email design work (visual proof), the walkthrough video and the one client's figures */}
       <Section id="proof" tone="deep" density="tight" className="lp-emailwork">
-        <SectionHeader eyebrow="Our email work" dot title={acc(E.headings.design)} lede={lp.flowDesign.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
+        <div className="lpx-sr">
+          <SectionHeader eyebrow="Our email work" dot title={acc(E.headings.design)} lede={lp.flowDesign.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
+        </div>
         <div className="lp-emailwork-bleed">
           <div className="lp-emailwork-tilt">
             <EmailWorkMarquee />
@@ -193,8 +196,9 @@ export default async function EmailMarketingAgencyPage() {
       <Section tone="light" density="tight">
         <SectionHeader eyebrow={E.who.eyebrow} title={acc(E.headings.who)} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
         <HairlineGrid cols={3}>
-          {E.who.points.map((pt) => (
+          {E.who.points.map((pt, i) => (
             <HairlineCell key={pt.title}>
+              <span className="lpx-ico"><Icon name={['audit', 'move', 'plug'][i % 3]} /></span>
               <h3 className="v3-cell-title">{pt.title}</h3>
               <p className="v3-cell-body v3-cell-body--prose">{pt.body}</p>
             </HairlineCell>
@@ -230,6 +234,7 @@ export default async function EmailMarketingAgencyPage() {
         <HairlineGrid cols={3}>
           {E.what.cards.map((c, i) => (
             <HairlineCell key={c.title}>
+              <span className="lpx-ico"><Icon name={['audit', 'flows', 'calendar', 'segment', 'data', 'move'][i % 6]} /></span>
               <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
               <h3 className="v3-cell-title">{c.title}</h3>
               <p className="v3-cell-body v3-cell-body--prose">{c.body}</p>
@@ -272,8 +277,9 @@ export default async function EmailMarketingAgencyPage() {
       <Section density="tight">
         <SectionHeader eyebrow={lp.leaks.eyebrow} title={acc(E.headings.leaks)} titleMaxCh={26} />
         <HairlineGrid cols={4}>
-          {lp.leaks.cards.map((card) => (
+          {lp.leaks.cards.map((card, i) => (
             <HairlineCell key={card.tag}>
+              <span className="lpx-ico"><Icon name={['inbox', 'signal', 'data', 'users'][i % 4]} /></span>
               <p className="v3-cell-n">{card.tag}</p>
               <h3 className="v3-cell-title">{card.title}</h3>
               <p className="v3-cell-body--prose">{card.body}</p>
