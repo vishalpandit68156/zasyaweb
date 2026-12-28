@@ -149,7 +149,7 @@ export default async function EmailMarketingAgencyPage() {
       <div className="lpx-herowrap">
       <div className="lpx-floaters" aria-hidden="true">
         <span className="lpx-fl lpx-fl--k"><img src="/assets/logo-klaviyo-white.svg" alt="" width="96" height="28" /></span>
-        <span className="lpx-fl lpx-fl--s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>Shopify</span>
+        <span className="lpx-fl lpx-fl--s"><img src="/assets/logo-shopify.svg" alt="" width="104" height="30" /></span>
         <span className="lpx-fl lpx-fl--d"><img src="/assets/logo-dialoncloud-white.png" alt="" width="96" height="32" /></span>
       </div>
       <PageHero
