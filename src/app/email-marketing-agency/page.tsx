@@ -33,16 +33,9 @@ import Reveal from '@/components/lpx/Reveal';
 import Icon from '@/components/lpx/Icon';
 import './../lpx.css';
 
-/** Sets the last two words of a heading in the site's own italic accent. Same text, one <em>. */
+/** Headings stay in the site's own plain type: no accent styling added. */
 function acc(text: string) {
-  const w = text.split(' ');
-  if (w.length < 4) return text;
-  const head = w.slice(0, -2).join(' ');
-  return (
-    <>
-      {head} <em>{w.slice(-2).join(' ')}</em>
-    </>
-  );
+  return text;
 }
 
 /**

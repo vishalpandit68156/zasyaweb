@@ -78,7 +78,7 @@
 
 /* ── Headings: the site italic accent, eyebrow as a glass pill ── */
 .lpx .v3-h1,
-.lpx .v3-h2 { color: var(--lpx-fg); letter-spacing: -0.035em; }
+.lpx .v3-h2 { color: var(--lpx-fg); }
 .lpx .v3-h1 em,
 .lpx .v3-h2 em,
 .lpx .v3-sechead--light .v3-h2 em {
