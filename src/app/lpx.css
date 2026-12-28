@@ -14,8 +14,35 @@
   --lpx-glow: rgba(16, 217, 163, 0.16);
   --lpx-serif: var(--font-lpx-serif), 'Instrument Serif', 'Times New Roman', serif;
   background: var(--lpx-bg);
-  color: #fff;
+  color: var(--lpx-fg);
 }
+
+
+/* ── Theme variables: dark by default, light bands override ── */
+.lpx {
+  --lpx-fg: #fff;
+  --lpx-muted: rgba(255, 255, 255, 0.64);
+  --lpx-card: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  --lpx-pill-bg: rgba(16, 217, 163, 0.07);
+  --lpx-pill-fg: #bff5e4;
+  --lpx-em: linear-gradient(100deg, #bff5e4 0%, #10d9a3 55%, #5fe9c4 100%);
+  --lpx-ink-acc: #10d9a3;
+}
+.lpx .v3-section--light,
+.lpx .v3-section--tint {
+  --lpx-fg: #0b2a22;
+  --lpx-muted: #4d6e71;
+  --lpx-glass: #ffffff;
+  --lpx-card: linear-gradient(165deg, #ffffff, #f6faf8);
+  --lpx-edge: rgba(6, 32, 26, 0.11);
+  --lpx-glow: rgba(16, 217, 163, 0.14);
+  --lpx-pill-bg: rgba(12, 154, 117, 0.09);
+  --lpx-pill-fg: #0a7558;
+  --lpx-em: linear-gradient(100deg, #0a8a68 0%, #10b98a 60%, #0c9a75 100%);
+  --lpx-ink-acc: #0a7558;
+}
+.lpx .v3-section--light { background: #f7faf8; }
+.lpx .v3-section--tint { background: #edf4f0; }
 
 /* ── One dark ground for every band, with a soft glow that drifts down the page ── */
 .lpx .v3-section,
@@ -25,11 +52,12 @@
 .lpx .v3-section--deep {
   position: relative;
   background: var(--lpx-bg);
-  color: #fff;
+  color: var(--lpx-fg);
   overflow: hidden;
   isolation: isolate;
 }
-.lpx .v3-section:nth-of-type(even) { background: var(--lpx-bg2); }
+.lpx .v3-section--light { background: #f7faf8; }
+.lpx .v3-section--tint { background: #edf4f0; }
 .lpx .v3-section::before {
   content: '';
   position: absolute;
@@ -51,7 +79,7 @@
 
 /* ── Headings: bold sans with an italic serif accent, eyebrow as a glass pill ── */
 .lpx .v3-h1,
-.lpx .v3-h2 { color: #fff; letter-spacing: -0.035em; }
+.lpx .v3-h2 { color: var(--lpx-fg); letter-spacing: -0.035em; }
 .lpx .v3-h1 em,
 .lpx .v3-h2 em,
 .lpx .v3-sechead--light .v3-h2 em {
@@ -61,7 +89,7 @@
   font-size: 1.12em;
   letter-spacing: -0.01em;
   color: transparent;
-  background: linear-gradient(100deg, #bff5e4 0%, #10d9a3 55%, #5fe9c4 100%);
+  background: var(--lpx-em);
   -webkit-background-clip: text;
   background-clip: text;
   padding-right: 0.06em;
@@ -76,17 +104,17 @@
   padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--lpx-edge);
-  background: rgba(16, 217, 163, 0.07);
-  color: #bff5e4;
+  background: var(--lpx-pill-bg);
+  color: var(--lpx-pill-fg);
   backdrop-filter: blur(6px);
 }
 .lpx .v3-sechead--light .v3-h2,
 .lpx .v3-section--light .v3-h2,
-.lpx .v3-section--tint .v3-h2 { color: #fff; }
+.lpx .v3-section--tint .v3-h2 { color: var(--lpx-fg); }
 .lpx .v3-section--light .v3-lede,
 .lpx .v3-section--tint .v3-lede,
 .lpx .v3-sechead--light .v3-lede,
-.lpx .v3-lede { color: rgba(255, 255, 255, 0.64); }
+.lpx .v3-lede { color: var(--lpx-muted); }
 
 /* ── Hero: aurora, a slow grid, two drifting glass panes ── */
 .lpx .v3-hero { background: var(--lpx-bg); }
@@ -170,7 +198,7 @@
 .lpx [data-btn].v3-btn--ghost {
   background: var(--lpx-glass);
   border: 1px solid var(--lpx-edge);
-  color: #fff;
+  color: var(--lpx-fg);
   backdrop-filter: blur(6px);
 }
 
@@ -189,10 +217,10 @@
 .lpx .v3-hcell--ink2 {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  background: var(--lpx-card);
   border: 1px solid var(--lpx-edge);
   border-radius: 20px;
-  color: #fff;
+  color: var(--lpx-fg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.2, 1), border-color 0.35s, box-shadow 0.35s;
 }
@@ -209,24 +237,24 @@
 .lpx .v3-hcell:hover { transform: translateY(-4px); border-color: rgba(16, 217, 163, 0.5); box-shadow: 0 24px 50px -28px rgba(16, 217, 163, 0.55); }
 .lpx .v3-hcell:hover::before { opacity: 1; }
 .lpx .v3-hcell[aria-hidden='true'] { display: none; }
-.lpx .v3-cell-title { color: #fff; }
+.lpx .v3-cell-title { color: var(--lpx-fg); }
 .lpx .v3-cell-body,
-.lpx .v3-cell-body--prose { color: rgba(255, 255, 255, 0.62); }
-.lpx .v3-cell-n { color: var(--acc); }
+.lpx .v3-cell-body--prose { color: var(--lpx-muted); }
+.lpx .v3-cell-n { color: var(--lpx-ink-acc); }
 
 /* ── Other surfaces that were drawn on light grounds ── */
 .lpx .lp-vs { gap: 10px; }
 .lpx .lp-vs-label,
 .lpx .lp-vs-head,
-.lpx .lp-vs-cell { color: rgba(255, 255, 255, 0.78); }
+.lpx .lp-vs-cell { color: var(--lpx-muted); }
 .lpx .lp-vs-cell,
 .lpx .lp-vs-head { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 14px; }
 .lpx .lp-vs-cell--us,
-.lpx .lp-vs-head--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: #fff; }
-.lpx .lp-phase { color: #fff; }
+.lpx .lp-vs-head--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: var(--lpx-fg); }
+.lpx .lp-phase { color: var(--lpx-fg); }
 .lpx .lp-phase-node { background: var(--acc); color: #04221a; box-shadow: 0 0 0 6px rgba(16, 217, 163, 0.14); }
-.lpx .lp-phase-points li { color: rgba(255, 255, 255, 0.66); }
-.lpx .lp-phase-window { color: var(--acc); }
+.lpx .lp-phase-points li { color: var(--lpx-muted); }
+.lpx .lp-phase-window { color: var(--lpx-ink-acc); }
 .lpx .lp-brief { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 20px; }
 
 /* ── Email-work marquee: tilted, edge-faded, hover slows ── */
@@ -254,42 +282,42 @@
 
 /* ── Specificity patch: v3.css scopes these under `.v3` ── */
 .v3 .lpx .v3-lead,
-.v3 .lpx .v3-sechead--light .v3-lead { color: rgba(255, 255, 255, 0.66); }
+.v3 .lpx .v3-sechead--light .v3-lead { color: var(--lpx-muted); }
 .v3 .lpx .lp-vs { background: transparent; border: 0; gap: 10px; }
 .v3 .lpx .lp-vs > * { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 14px; }
 .v3 .lpx .lp-vs > .lp-vs-corner { background: transparent; border: 0; }
-.v3 .lpx .lp-vs-label { color: #fff; background: rgba(255, 255, 255, 0.05); }
-.v3 .lpx .lp-vs-head { color: rgba(255, 255, 255, 0.6); }
-.v3 .lpx .lp-vs-cell { color: rgba(255, 255, 255, 0.7); }
+.v3 .lpx .lp-vs-label { color: var(--lpx-fg); background: var(--lpx-glass); }
+.v3 .lpx .lp-vs-head { color: var(--lpx-muted); }
+.v3 .lpx .lp-vs-cell { color: var(--lpx-muted); }
 .v3 .lpx .lp-vs-head--us,
-.v3 .lpx .lp-vs-cell--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: #fff; }
-.v3 .lpx .lp-vs-head--us { color: var(--acc); }
+.v3 .lpx .lp-vs-cell--us { background: rgba(16, 217, 163, 0.09); border-color: rgba(16, 217, 163, 0.4); color: var(--lpx-fg); }
+.v3 .lpx .lp-vs-head--us { color: var(--lpx-ink-acc); }
 
 /* ── Remaining light-ground surfaces → glass ── */
 .v3 .lpx .lp-engine-facts { background: var(--lpx-glass); border: 1px solid var(--lpx-edge); border-radius: 20px; }
 .v3 .lpx .lp-engine-facts li { border-color: var(--lpx-edge); }
-.v3 .lpx .lp-engine-t { color: #fff; }
-.v3 .lpx .lp-engine-b { color: rgba(255, 255, 255, 0.62); }
-.v3 .lpx .lp-engine-n { color: var(--acc); }
+.v3 .lpx .lp-engine-t { color: var(--lpx-fg); }
+.v3 .lpx .lp-engine-b { color: var(--lpx-muted); }
+.v3 .lpx .lp-engine-n { color: var(--lpx-ink-acc); }
 .v3 .lpx .lp-engine { border-radius: 22px; overflow: hidden; }
 .v3 .lpx .lp-phases { background: transparent; border: 0; gap: 14px; }
-.v3 .lpx .lp-phase { background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); border: 1px solid var(--lpx-edge); border-radius: 20px; }
-.v3 .lpx .lp-phase-title { color: #fff; }
-.v3 .lpx .lp-phase-points li { color: rgba(255, 255, 255, 0.66); }
-.v3 .lpx .lp-phase-window { color: var(--acc); }
-.v3 .lpx .v3-h2 strong { color: var(--acc); }
+.v3 .lpx .lp-phase { background: var(--lpx-card); border: 1px solid var(--lpx-edge); border-radius: 20px; }
+.v3 .lpx .lp-phase-title { color: var(--lpx-fg); }
+.v3 .lpx .lp-phase-points li { color: var(--lpx-muted); }
+.v3 .lpx .lp-phase-window { color: var(--lpx-ink-acc); }
+.v3 .lpx .v3-h2 strong { color: var(--lpx-ink-acc); }
 .v3 .lpx [data-faq] { --v3-faq-line: var(--lpx-edge); border-color: var(--lpx-edge); }
-.v3 .lpx [data-faq] > summary { color: #fff; }
-.v3 .lpx [data-faq] > summary:hover { color: var(--acc); }
-.v3 .lpx [data-faq] > summary > i { color: var(--acc); }
+.v3 .lpx [data-faq] > summary { color: var(--lpx-fg); }
+.v3 .lpx [data-faq] > summary:hover { color: var(--lpx-ink-acc); }
+.v3 .lpx [data-faq] > summary > i { color: var(--lpx-ink-acc); }
 .v3 .lpx [data-faq] p,
-.v3 .lpx [data-faq] div { color: rgba(255, 255, 255, 0.66); }
+.v3 .lpx [data-faq] div { color: var(--lpx-muted); }
 .v3 .lpx .v3-cq-card { border-left-color: var(--acc); background: var(--lpx-glass); border-radius: 0 18px 18px 0; padding-right: 22px; }
-.v3 .lpx .v3-cq-card *:not(b):not(a) { color: rgba(255, 255, 255, 0.78); }
-.v3 .lpx .v3-cq-by-text b { color: #fff; }
+.v3 .lpx .v3-cq-card *:not(b):not(a) { color: var(--lpx-muted); }
+.v3 .lpx .v3-cq-by-text b { color: var(--lpx-fg); }
 .v3 .lpx .lp-engine { background: transparent; border: 1px solid var(--lpx-edge); }
 .v3 .lpx .lp-engine-facts { background: rgba(255, 255, 255, 0.03); border: 0; border-radius: 0; }
-.v3 .lpx .v3-hcell a { color: var(--acc); }
+.v3 .lpx .v3-hcell a { color: var(--lpx-ink-acc); }
 
 /* ══ Section patterns taken from ecomflows.io (design only) ══ */
 
@@ -312,8 +340,8 @@
   animation: lpx-bob 5s ease-in-out infinite;
 }
 .lpx .lpx-badge b { font-size: 30px; line-height: 1; letter-spacing: -0.03em; color: var(--acc); font-weight: 600; }
-.lpx .lpx-badge span { font-family: var(--v3-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); max-width: 22ch; }
-.lpx .lp-herovideo { padding: clamp(14px, 2vw, 26px); border-radius: 26px; border: 1px solid var(--lpx-edge); background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)); box-shadow: 0 40px 90px -50px rgba(16, 217, 163, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.lpx .lpx-badge span { font-family: var(--v3-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lpx-muted); max-width: 22ch; }
+.lpx .lp-herovideo { padding: clamp(14px, 2vw, 26px); border-radius: 26px; border: 1px solid var(--lpx-edge); background: var(--lpx-card); box-shadow: 0 40px 90px -50px rgba(16, 217, 163, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
 .lpx .lp-herovideo video { border-radius: 16px; }
 
 /* Three-up cards: a staggered rhythm and a lit icon tile (the number) */
@@ -331,7 +359,7 @@
   border: 1px solid rgba(16, 217, 163, 0.35);
   background: linear-gradient(160deg, rgba(16, 217, 163, 0.2), rgba(16, 217, 163, 0.04));
   box-shadow: 0 0 24px -8px rgba(16, 217, 163, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  color: #bff5e4;
+  color: var(--lpx-pill-fg);
 }
 
 /* Stage tabs: four equal glass cards, a progress bar filling under the active one */
@@ -347,14 +375,30 @@
   border-radius: 16px;
   border: 1px solid var(--lpx-edge);
   background: var(--lpx-glass);
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--lpx-muted);
 }
-.v3 .lpx .v3-stages-tab::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 10px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
-.v3 .lpx .v3-stages-tab.is-active { background: linear-gradient(165deg, rgba(16, 217, 163, 0.16), rgba(16, 217, 163, 0.04)); border-color: rgba(16, 217, 163, 0.6); color: #fff; box-shadow: 0 16px 40px -22px rgba(16, 217, 163, 0.6); }
-.v3 .lpx .v3-stages-tab.is-active::after { background: linear-gradient(90deg, var(--acc) 0 0) left / 0% 100% no-repeat rgba(255, 255, 255, 0.1); animation: lpx-fill 6s linear infinite; }
-.v3 .lpx .v3-stages-panel { border-radius: 26px; border: 1px solid var(--lpx-edge); background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)); box-shadow: 0 50px 100px -60px rgba(16, 217, 163, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1); overflow: hidden; }
+.v3 .lpx .v3-stages-tab::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 10px; height: 3px; border-radius: 3px; background: var(--lpx-edge); }
+.v3 .lpx .v3-stages-tab.is-active { background: linear-gradient(165deg, rgba(16, 217, 163, 0.16), rgba(16, 217, 163, 0.04)); border-color: rgba(16, 217, 163, 0.6); color: var(--lpx-fg); box-shadow: 0 16px 40px -22px rgba(16, 217, 163, 0.6); }
+.v3 .lpx .v3-stages-tab.is-active::after { background: linear-gradient(90deg, var(--acc) 0 0) left / 0% 100% no-repeat var(--lpx-edge); animation: lpx-fill 6s linear infinite; }
+.v3 .lpx .v3-stages-panel { border-radius: 26px; border: 1px solid var(--lpx-edge); background: var(--lpx-card); box-shadow: 0 50px 100px -60px rgba(16, 217, 163, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1); overflow: hidden; }
 
 @keyframes lpx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes lpx-fill { to { background-size: 100% 100%; } }
 @media (max-width: 1080px) { .lpx .v3-hgrid--3 > .v3-hcell:nth-child(3n + 2) { margin-top: 0; } }
 @media (max-width: 720px) { .lpx .lpx-badge { display: none; } }
+
+/* light bands: soft shadow cards, tinted hover */
+.lpx .v3-section--light .v3-hcell,
+.lpx .v3-section--tint .v3-hcell,
+.lpx .v3-section--light .lp-phase,
+.lpx .v3-section--tint .lp-phase { box-shadow: 0 14px 34px -22px rgba(6, 32, 26, 0.35), inset 0 1px 0 #fff; }
+.lpx .v3-section--light .v3-hcell:hover,
+.lpx .v3-section--tint .v3-hcell:hover { box-shadow: 0 26px 50px -26px rgba(12, 154, 117, 0.5); border-color: rgba(12, 154, 117, 0.5); }
+.v3 .lpx .v3-section--light .lp-vs-head--us,
+.v3 .lpx .v3-section--tint .lp-vs-head--us,
+.v3 .lpx .v3-section--light .lp-vs-cell--us,
+.v3 .lpx .v3-section--tint .lp-vs-cell--us { background: #e6f7f0; border-color: rgba(12, 154, 117, 0.45); color: #0b2a22; }
+.v3 .lpx .v3-section--light .v3-cell-n, .v3 .lpx .v3-section--tint .v3-cell-n { background: linear-gradient(160deg, #dff6ec, #f1fbf7); border-color: rgba(12, 154, 117, 0.35); box-shadow: 0 8px 18px -10px rgba(12, 154, 117, 0.5); }
+
+.lpx .v3-section.v3-section--light { background: #f7faf8; }
+.lpx .v3-section.v3-section--tint { background: #edf4f0; }
