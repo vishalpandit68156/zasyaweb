@@ -639,3 +639,39 @@ body:has(.cv5) .v3-skip { display: none !important; }
 .cv5 .cv5-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 10.5px;
   letter-spacing: .08em; text-transform: uppercase; color: #0b6e50; background: #fff; border: 1px solid rgba(16,217,163,.45); }
 .cv5 .cv5-chip i { width: 6px; height: 6px; border-radius: 50%; background: #10d9a3; box-shadow: 0 0 8px rgba(16,217,163,.9); }
+
+/* ── Reference layout: large list rows + image beside (overrides the card style above) ── */
+.cv5 .cv5-acc-list { gap: 0; }
+.cv5 .cv5-acc { border: 0; border-bottom: 1px solid rgba(6,32,26,.14); border-radius: 0; padding: 0; background: none; box-shadow: none; }
+.cv5 .cv5-acc:first-child { border-top: 1px solid rgba(6,32,26,.14); }
+.cv5 .cv5-acc:hover, .cv5 .cv5-acc[data-open] { border-color: rgba(6,32,26,.14); background: none; box-shadow: none; }
+.cv5 .cv5-acc-btn { padding: 22px 0; gap: 18px; font-size: 38px; font-weight: 500; letter-spacing: -.02em; color: rgba(6,32,26,.34); }
+.cv5 .cv5-acc:hover .cv5-acc-btn { color: rgba(6,32,26,.7); }
+.cv5 .cv5-acc[data-open] .cv5-acc-btn { color: #06201a; }
+.cv5 .cv5-acc-btn .mono:first-child { font-size: 11px; letter-spacing: .08em; align-self: center; }
+.cv5 .cv5-acc[data-open] .cv5-acc-btn::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #10d9a3; align-self: flex-end; margin: 0 0 14px -8px; }
+.cv5 .cv5-acc-tag { display: none; }
+.cv5 .cv5-acc-arrow { position: relative; flex: 0 0 38px; height: 38px; margin-left: auto; border-radius: 50%; border: 1px solid rgba(6,32,26,.25);
+  background: none; transform: none; transition: background .3s, border-color .3s, transform .4s; }
+.cv5 .cv5-acc-arrow::before { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: #06201a; transform: translate(-50%,-50%); }
+.cv5 .cv5-acc-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-top: 1.5px solid #06201a; border-right: 1.5px solid #06201a;
+  background: none; transform: translate(-10%,-50%) rotate(45deg); }
+.cv5 .cv5-acc:hover .cv5-acc-arrow { border-color: #10d9a3; }
+.cv5 .cv5-acc[data-open] .cv5-acc-arrow { background: #10d9a3; border-color: #10d9a3; transform: rotate(90deg); }
+.cv5 .cv5-acc[data-open] > div > div { padding-bottom: 26px; }
+.cv5 .cv5-acc > div > div > p { padding-left: 38px; }
+
+/* Image stage: full artwork when idle, a close-up per step when a row is open */
+.cv5 .cv5-stage { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1374 / 1145; margin: -8px auto 18px; }
+.cv5 .cv5-ly { position: absolute; inset: 0; display: block; background: url(/cv5/assets/glass-stack.png) no-repeat; mix-blend-mode: multiply;
+  opacity: 0; transition: opacity .55s ease; }
+.cv5 .cv5-ly-all { background-size: 100% 100%; background-position: 0 0; }
+.cv5 .cv5-stage[data-step="none"] .cv5-ly-all,
+.cv5 .cv5-stage[data-step="0"] .cv5-ly-0, .cv5 .cv5-stage[data-step="1"] .cv5-ly-1,
+.cv5 .cv5-stage[data-step="2"] .cv5-ly-2, .cv5 .cv5-stage[data-step="3"] .cv5-ly-3 { opacity: 1; }
+.cv5 .cv5-ly-0 { background-size: 190.8% auto; background-position: 50.5% 9.2%; }
+.cv5 .cv5-ly-1 { background-size: 143.1% auto; background-position: 50.7% 100.0%; }
+.cv5 .cv5-ly-2 { background-size: 229.0% auto; background-position: 53.0% 80.6%; }
+.cv5 .cv5-ly-3 { background-size: 127.2% auto; background-position: 51.0% 100.0%; }
+.cv5 .cv5-acc-arrow { order: 3; }
+.cv5 .cv5-acc[data-open] .cv5-acc-btn::after { order: 1; align-self: flex-end; margin: 0 0 12px -10px; }

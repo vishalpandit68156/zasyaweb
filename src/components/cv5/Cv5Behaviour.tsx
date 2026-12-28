@@ -14,7 +14,9 @@ export default function Cv5Behaviour() {
     if (!root) return;
     const btn = Array.from(root.querySelectorAll<HTMLButtonElement>('.cv5-acc-btn'));
     if (!btn.length) return;
+    const stage = root.querySelector<HTMLElement>('.cv5-stage');
     const set = (open: number) => {
+      stage?.setAttribute('data-step', open < 0 ? 'none' : String(open));
       btn.forEach((b, i) => {
         const on = i === open;
         const item = b.parentElement as HTMLElement;
