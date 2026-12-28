@@ -338,9 +338,7 @@
 .lpx .lp-herovideo video { border-radius: 16px; }
 
 /* Three-up cards: a staggered rhythm and a lit icon tile (the number) */
-.lpx .v3-hgrid--3 > .v3-hcell:nth-child(3n + 2) { margin-top: 28px; }
-.lpx .v3-hgrid--3 > .v3-hcell:nth-child(3n + 2).lpx-in,
-.lpx .v3-hgrid--3 > .v3-hcell:nth-child(3n + 2):not(.lpx-rv) { margin-top: 28px; }
+.lpx .v3-hgrid--3 { align-items: stretch; }
 .lpx .lpx-ico {
   display: grid;
   place-items: center;
@@ -466,3 +464,7 @@
   .lpx .lpx-fl--d { display: none; }
 }
 @media (max-width: 720px) { .lpx .lpx-floaters { display: none; } }
+
+/* Tabs sit above the panel with a clear, even gap */
+.v3 .lpx .v3-stages-tabs { margin-bottom: 18px; }
+.v3 .lpx .v3-stages { display: grid; gap: 0; }
