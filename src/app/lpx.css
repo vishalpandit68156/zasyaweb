@@ -594,3 +594,12 @@
 .v3 .lpx .lpx-join .v3-cq-more { color: #0b6e50 !important; padding: 13px 0; margin-top: 0; min-height: 44px; border-bottom: 0; text-decoration: underline; text-underline-offset: 4px; }
 .v3 .lpx .lp-book-fallback, .v3 .lpx .lp-dial-link { display: inline-flex; align-items: center; min-height: 44px; }
 .v3 .lpx .v3-cq-dot::after { inset: auto; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+
+/* Send-path artwork on a light band: solid gates, visible guides */
+.v3 .lpx .v3-section--tint .lp-sendpath svg rect[transform] { opacity: 1; fill: #0c2a22; }
+.v3 .lpx .v3-section--tint .lp-sendpath svg path[stroke-dasharray] { stroke: #0a7558; stroke-opacity: 0.6; }
+.v3 .lpx .v3-section--tint .lp-sendpath svg rect[stroke-dasharray] { stroke: #0a7558; stroke-opacity: 0.6; }
+.v3 .lpx .v3-section--tint .lp-sendpath-aside { color: #2f4a44; font-size: 10.5px; width: 24%; letter-spacing: 0; }
+.v3 .lpx .v3-section--tint .lp-sendpath svg rect[fill="rgba(16,217,163,.14)"] { fill: #0c2a22; }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-node--in { color: var(--acc); }
+.v3 .lpx .v3-section--tint .lp-sendpath-labels .lp-sendpath-n { color: #fff; }
