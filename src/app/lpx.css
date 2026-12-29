@@ -581,3 +581,8 @@
 .v3 .lpx .lpx-join .v3-cq-more:hover { color: #07221b; }
 .v3 .lpx .lpx-join .v3-cq-more:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .v3 .lpx .lpx-join .v3-cq-card[data-clamp] .v3-cq-by { margin-top: 22px; }
+
+/* Spacing: no doubled gaps at the top of a band */
+.v3 .lpx .v3-section > .lp-retention:first-child,
+.v3 .lpx .lp-retention { margin-top: 0; }
+.v3 .lpx .lpx-join .v3-section-block { margin-top: 0; padding-top: 0; }
