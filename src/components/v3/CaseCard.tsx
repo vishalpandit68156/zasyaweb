@@ -51,6 +51,7 @@ export function CaseCard({
   readMore = 'READ THE BUILD →',
   tone = 'light',
   image,
+  gradient,
 }: {
   href: string;
   /** Filled accent chip. One to three words. */
@@ -64,8 +65,30 @@ export function CaseCard({
   tone?: 'light' | 'dark';
   /** Optional decorative illustration shown above the chips. */
   image?: string;
+  /** 0–2: draw the homepage proof-card head (gradient, chip top-left, outlined label as a pill bottom-right). */
+  gradient?: number;
 }) {
   const dark = tone === 'dark';
+
+  if (gradient !== undefined) {
+    return (
+      <HairlineCell bg="white" className={`v3-case v3-case--g v3-case--g${gradient % 3}`}>
+        <div className="v3-case-hd" aria-hidden="true">
+          <span className="v3-case-hd-chip">{label}</span>
+          {proof && <span className="v3-case-hd-pill">{proof}</span>}
+        </div>
+        <div className="v3-case-bd">
+          <h3 className="v3-case-title">
+            <Link href={href}>{title}</Link>
+          </h3>
+          <p className="v3-case-desc">{summary}</p>
+          <span aria-hidden="true" className="v3-case-more">
+            {readMore}
+          </span>
+        </div>
+      </HairlineCell>
+    );
+  }
 
   return (
     <HairlineCell bg={dark ? 'ink2' : 'white'} className="v3-case">

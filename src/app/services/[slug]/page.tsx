@@ -40,11 +40,6 @@ import { ProblemIcon, StackLayers, WeeksSteps, ScopeRoadmap } from '@/components
 import './../../lpx.css';
 
 /** Decorative illustrations for the custom-software work cards (no data in them). */
-const CASE_ART = [
-  '/images/custom-software-portal.png',
-  '/images/custom-software-workflow.png',
-  '/images/custom-software-tools.png',
-];
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -596,7 +591,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
             {relatedCases.map((cs, ci) => (
               <CaseCard
                 key={cs.slug}
-                image={s.slug === 'custom-software-development' ? CASE_ART[ci % CASE_ART.length] : undefined}
+                gradient={ci}
                 href={`/case-studies/${cs.slug}`}
                 label={cs.tag}
                 proof={cs.hasVideo ? 'Client video testimonial' : cs.proofLabel}
