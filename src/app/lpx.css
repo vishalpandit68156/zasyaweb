@@ -863,3 +863,29 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .lpx.lpx--svc .v3-case--g .v3-case-title, .lpx.lpx--svc .v3-case--g .v3-case-title a { color: #06201a; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
 .lpx.lpx--svc .v3-case--g .v3-case-desc { font-size: 15px; line-height: 1.6; color: #4b6a61; }
 @media (max-width: 720px) { .lpx.lpx--svc .v3-case--g .v3-case-title, .lpx.lpx--svc .v3-case--g .v3-case-title a { font-size: 21px; } }
+
+/* Closing CTA = the homepage close: mint grid panel + dark "Value call" card */
+.v3 .v3-valuecta { background: #fff; padding: 24px 0 60px; }
+.v3 .v3-valuecta .v3-shell { padding-left: clamp(20px, 5vw, 48px); padding-right: clamp(20px, 5vw, 48px); }
+.v3 .v3-valuecta-panel { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; padding: 48px 40px; border-radius: 28px; color: #06201a;
+  background-color: #10d9a3; background-image: linear-gradient(rgba(6, 32, 26, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(6, 32, 26, 0.06) 1px, transparent 1px); background-size: 56px 56px; }
+.v3 .v3-valuecta-copy { flex: 1 1 480px; min-width: 0; }
+.v3 .v3-valuecta-eyebrow { display: inline-block; margin: 0; padding: 8px 14px; border-radius: 999px; background: #06201a; color: #10d9a3; font-family: var(--v3-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.v3 .v3-valuecta-title { margin: 18px 0 0; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; color: #06201a; text-wrap: balance; }
+.v3 .v3-valuecta-body { margin: 18px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.6; color: rgba(6, 32, 26, 0.78); }
+.v3 .v3-valuecta-card { flex: 0 1 360px; min-width: 0; width: 100%; max-width: 360px; padding: 26px; border-radius: 24px; background: #06201a; color: #fff; box-shadow: 0 24px 48px rgba(6, 32, 26, 0.25); }
+.v3 .v3-valuecta-head { margin: 0 0 6px; display: flex; justify-content: space-between; font-family: var(--v3-mono); font-size: 12px; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.6); }
+.v3 .v3-valuecta-open { color: #10d9a3; }
+.v3 .v3-valuecta-row { margin: 0; display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 15px; color: #fff; }
+.v3 .v3-valuecta-row:last-of-type { border-bottom: 0; margin-bottom: 18px; }
+.v3 .v3-valuecta-row span { color: rgba(255, 255, 255, 0.7); }
+.v3 .v3-valuecta-card [data-btn] { display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; }
+.v3 .v3-valuecta-card [data-btn] + [data-btn] { margin-top: 10px; }
+@media (max-width: 720px) {
+  .v3 .v3-valuecta-panel { padding: 32px 22px; gap: 28px; border-radius: 22px; }
+  .v3 .v3-valuecta-card { max-width: none; flex-basis: 100%; }
+}
+.v3 .v3-valuecta-title { font-family: var(--v3-display); }
+.v3 .v3-valuecta-card [data-btn="pri"] { background: #10d9a3; color: #06201a; border: 0; border-radius: 999px; padding: 15px; font-weight: 700; }
+.v3 .v3-valuecta-card [data-btn="out"] { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 15px; font-weight: 700; }
+.v3 .v3-valuecta-card [data-btn="out"]:hover { border-color: #10d9a3; color: #10d9a3; }

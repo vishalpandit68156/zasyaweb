@@ -41,6 +41,8 @@ interface CtaBlockProps {
   secondaryLabel?: string;
   secondaryUrl?: string;
   trustText?: string;
+  /** 'value' draws the homepage close: mint panel with the Value-call card. */
+  variant?: 'band' | 'value';
 }
 
 /** mailto: and external URLs cannot go through next/link. */
@@ -60,7 +62,43 @@ export default function CtaBlock({
   secondaryLabel,
   secondaryUrl,
   trustText,
+  variant = 'band',
 }: CtaBlockProps = {}) {
+  if (variant === 'value') {
+    return (
+      <section className="v3-valuecta">
+        <div className="v3-shell">
+          <div className="v3-valuecta-panel">
+            <div className="v3-valuecta-copy">
+              <p className="v3-valuecta-eyebrow">Start a conversation</p>
+              <h2 className="v3-valuecta-title">
+                {heading ?? <>Let&apos;s find where value is leaking in your systems.</>}
+              </h2>
+              <p className="v3-valuecta-body">
+                {body ??
+                  "Bring us the workflow, the channel, or the half-built thing that's stuck. In 30 minutes we'll tell you plainly which parts should connect, where intelligence pays back — and what it takes to ship."}
+              </p>
+            </div>
+            <div className="v3-valuecta-card">
+              <p className="v3-valuecta-head">
+                <span>VALUE CALL</span>
+                <span className="v3-valuecta-open">● open</span>
+              </p>
+              <p className="v3-valuecta-row"><span>Length</span>30 min</p>
+              <p className="v3-valuecta-row"><span>Cost</span>Free</p>
+              <p className="v3-valuecta-row"><span>Commitment</span>None</p>
+              <CtaLink href={primaryUrl ?? BOOKING_URL} variant="pri">
+                {primaryLabel ?? BOOKING_LABEL} <em>→</em>
+              </CtaLink>
+              <CtaLink href={secondaryUrl ?? '/ecosystem'} variant="out">
+                {secondaryLabel ?? 'Explore the ecosystem'}
+              </CtaLink>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="v3-ctaband">
       <div className="v3-shell v3-ctaband-inner">

@@ -371,7 +371,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
 
         {pillarReading}
 
-        <CtaBlock />
+        <CtaBlock variant="value" />
       </>
     );
   }
@@ -883,6 +883,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
           trust line on `CtaBlock`'s defaults. The `cta` object is the same
           seven fields the solution pages pass, and each still falls back. */}
       <CtaBlock
+        variant="value"
         heading={s.cta?.heading ?? s.heroCTA}
         body={s.cta?.body}
         primaryLabel={s.cta?.primaryLabel}
