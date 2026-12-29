@@ -472,8 +472,9 @@
 /* Tighter bands: less dead space between sections */
 .v3 .lpx .v3-section, .v3 .lpx .v3-section--tight { --v3-pad: clamp(36px, 4.4vw, 64px); }
 .v3 .lpx .v3-sechead { margin-bottom: clamp(20px, 2.4vw, 32px); }
-.v3 .lpx .lpx-join { padding-top: 0; border-top: 0; }
-.v3 .lpx .lpx-join::before { display: none; }
+.v3 .lpx .lpx-join { padding-top: clamp(36px, 4.4vw, 64px); background: radial-gradient(circle at 86% 18%, rgba(16, 217, 163, 0.24) 0, rgba(16, 217, 163, 0) 38%), linear-gradient(120deg, #cdf3e1 0%, #e3f6ed 48%, #f1faf6 100%); border-top: 1px solid rgba(16, 217, 163, 0.35); }
+.v3 .lpx .lpx-join::before { display: none !important; }
+.v3 .lpx .lpx-join .v3-cq-by { background: rgba(255, 255, 255, 0.92); }
 .v3 .lpx .lpx-logos { margin-top: clamp(28px, 3.2vw, 44px); }
 .v3 .lpx .lpx-logos .v3-section, .v3 .lpx .lpx-logos > * { padding-top: 0; padding-bottom: 0; }
 .v3 .lpx .lp-emailwork { padding-bottom: clamp(36px, 4.4vw, 64px); }
