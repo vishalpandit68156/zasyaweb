@@ -48,20 +48,19 @@ export function StackLayers() {
   );
 }
 
-/** Engagement: a track the phases sit on. Data-driven, so any service can use it. */
-export function WeeksTrack({ phases }: { phases: string[] }) {
+/** Engagement: four numbered steps on one line. Data-driven, so any four-phase service can use it. */
+export function WeeksSteps({ steps }: { steps: { phase: string; title: string; body?: string }[] }) {
   return (
-    <div className="lpx-fig lpx-track" aria-hidden="true" style={{ ['--n' as string]: phases.length }}>
-      <div className="tk-line"><i /></div>
-      <ol>
-        {phases.map((p, i) => (
-          <li key={p} style={{ ['--i' as string]: i }}>
-            <span className="tk-dot" />
-            <span className="tk-lbl">{p}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol className="lpx-fig lpx-steps" style={{ ['--n' as string]: steps.length }}>
+      {steps.map((st, i) => (
+        <li key={st.phase} style={{ ['--i' as string]: i }}>
+          <span className="st-dot" aria-hidden="true">{i + 1}</span>
+          <p className="st-ph">{st.phase.toUpperCase()}</p>
+          <h3 className="st-t">{st.title}</h3>
+          {st.body && <p className="st-b">{st.body}</p>}
+        </li>
+      ))}
+    </ol>
   );
 }
 

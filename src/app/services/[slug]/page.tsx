@@ -36,7 +36,7 @@ import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 import { serviceJsonLd } from '@/lib/serviceLd';
 import Reveal from '@/components/lpx/Reveal';
 import CodeHeroArt from '@/components/lpx/CodeHeroArt';
-import { ProblemIcon, StackLayers, WeeksTrack, ScopeRoadmap } from '@/components/lpx/Infographics';
+import { ProblemIcon, StackLayers, WeeksSteps, ScopeRoadmap } from '@/components/lpx/Infographics';
 import './../../lpx.css';
 
 /** Decorative illustrations for the custom-software work cards (no data in them). */
@@ -567,16 +567,19 @@ export default async function ServiceOrPillarPage({ params }: Props) {
     node: (tone) => (
       <Section tone={tone}>
         <SectionHeader eyebrow="Typical engagement" title="How the weeks run." titleMaxCh={26} />
-        {engagement.length === 4 && <WeeksTrack phases={engagement.map((e) => e.phase.toUpperCase())} />}
-        <HairlineGrid cols={4}>
-          {engagement.map((step) => (
-            <HairlineCell key={step.phase}>
-              <p className="v3-cell-n">{step.phase.toUpperCase()}</p>
-              <h3 className="v3-cell-title">{step.title}</h3>
-              {step.body && <p className="v3-cell-body--prose">{step.body}</p>}
-            </HairlineCell>
-          ))}
-        </HairlineGrid>
+        {engagement.length === 4 ? (
+          <WeeksSteps steps={engagement} />
+        ) : (
+          <HairlineGrid cols={4}>
+            {engagement.map((step) => (
+              <HairlineCell key={step.phase}>
+                <p className="v3-cell-n">{step.phase.toUpperCase()}</p>
+                <h3 className="v3-cell-title">{step.title}</h3>
+                {step.body && <p className="v3-cell-body--prose">{step.body}</p>}
+              </HairlineCell>
+            ))}
+          </HairlineGrid>
+        )}
       </Section>
     ),
   });
@@ -865,14 +868,15 @@ export default async function ServiceOrPillarPage({ params }: Props) {
             tone="dark"
             titleMaxCh={26}
           />
-          <SelfFillingGrid dark>
-            {s.whyZasya.map((w) => (
-              <HairlineCell key={w.t} bg="ink2">
-                <h3 className="v3-cell-title">{w.t}</h3>
-                <p className="v3-cell-body--prose">{w.d}</p>
-              </HairlineCell>
+          <ul className="lpx-why">
+            {s.whyZasya.map((w, wi) => (
+              <li key={w.t}>
+                <ProblemIcon i={wi + 2} />
+                <h3>{w.t}</h3>
+                <p>{w.d}</p>
+              </li>
             ))}
-          </SelfFillingGrid>
+          </ul>
         </Section>
       )}
 
