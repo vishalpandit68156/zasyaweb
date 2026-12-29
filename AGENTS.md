@@ -307,3 +307,12 @@ Act as senior UI/UX designer + responsive engineer. On **every** page or compone
 github.com/nextlevelbuilder/ui-ux-pro-max-skill (local data only, no network). Use it for UI/UX
 checks and ideas. **It never overrides this site's brand system** (`doc/brand-system.md`, `v3.css`
 tokens, the site's own fonts) or the copy rules above: take its guidance, not its palettes or fonts.
+
+## Design skill: web-design (added 2026-12-29)
+
+`.claude/skills/web-design/` is the MIT-licensed skill from github.com/xiaopu-ai/web-design (SKILL.md is
+written in Chinese; it produces a DESIGN.md spec first, then code). Its `scripts/` fetch reference pages
+and Unsplash images from the network, so they only run where network access is allowed. **It never
+overrides this site's brand system** (`doc/brand-system.md`, `v3.css`/`lpx.css` tokens, the site's own
+fonts), the copy rules, or the claims register: take its guidance, not its palettes, fonts or sample
+design systems. Do not write a second DESIGN.md that competes with `doc/brand-system.md`.
