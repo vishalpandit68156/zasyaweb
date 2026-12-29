@@ -50,6 +50,7 @@ export function CaseCard({
   summary,
   readMore = 'READ THE BUILD →',
   tone = 'light',
+  image,
 }: {
   href: string;
   /** Filled accent chip. One to three words. */
@@ -61,11 +62,19 @@ export function CaseCard({
   /** The foot. Overridable because a related-work grid is not a build. */
   readMore?: string;
   tone?: 'light' | 'dark';
+  /** Optional decorative illustration shown above the chips. */
+  image?: string;
 }) {
   const dark = tone === 'dark';
 
   return (
     <HairlineCell bg={dark ? 'ink2' : 'white'} className="v3-case">
+      {image && (
+        <div className="v3-case-img" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt="" width={1120} height={780} loading="lazy" decoding="async" />
+        </div>
+      )}
       <div className="v3-case-chips">
         <span className={`v3-case-chip${dark ? ' v3-case-chip--dark' : ''}`}>{label}</span>
         {proof && (

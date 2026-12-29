@@ -39,6 +39,13 @@ import CodeHeroArt from '@/components/lpx/CodeHeroArt';
 import { ProblemIcon, StackLayers, WeeksTrack, ScopeRoadmap } from '@/components/lpx/Infographics';
 import './../../lpx.css';
 
+/** Decorative illustrations for the custom-software work cards (no data in them). */
+const CASE_ART = [
+  '/images/custom-software-portal.png',
+  '/images/custom-software-workflow.png',
+  '/images/custom-software-tools.png',
+];
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
@@ -511,7 +518,13 @@ export default async function ServiceOrPillarPage({ params }: Props) {
     key: 'deliverables',
     node: (tone) => (
       <Section tone={tone}>
-        {s.slug === 'custom-software-development' && <StackLayers />}
+        {s.slug === 'custom-software-development' && (
+          <div className="lpx-stackrow">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="lpx-stackimg" src="/images/custom-software-dashboard.png" alt="" aria-hidden="true" width={1120} height={749} loading="lazy" decoding="async" />
+            <StackLayers />
+          </div>
+        )}
         <div className="v3-pairgrid v3-pairgrid--wide" data-r="split">
           <div>
             <span className="v3-eyebrow">What you get</span>
@@ -576,10 +589,11 @@ export default async function ServiceOrPillarPage({ params }: Props) {
       node: (tone) => (
         <Section tone={tone}>
           <SectionHeader eyebrow="Proof" title="Work in this area." titleMaxCh={26} />
-          <HairlineGrid cols={2}>
-            {relatedCases.map((cs) => (
+          <HairlineGrid cols={s.slug === 'custom-software-development' && relatedCases.length === 3 ? 3 : 2}>
+            {relatedCases.map((cs, ci) => (
               <CaseCard
                 key={cs.slug}
+                image={s.slug === 'custom-software-development' ? CASE_ART[ci % CASE_ART.length] : undefined}
                 href={`/case-studies/${cs.slug}`}
                 label={cs.tag}
                 proof={cs.hasVideo ? 'Client video testimonial' : cs.proofLabel}
