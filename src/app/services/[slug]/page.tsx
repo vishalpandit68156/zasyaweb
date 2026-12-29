@@ -34,6 +34,9 @@ import {
 } from '@/components/v3';
 import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 import { serviceJsonLd } from '@/lib/serviceLd';
+import Reveal from '@/components/lpx/Reveal';
+import CodeHeroArt from '@/components/lpx/CodeHeroArt';
+import './../../lpx.css';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -719,7 +722,8 @@ export default async function ServiceOrPillarPage({ params }: Props) {
   const band = (key: string) => light.find((b) => b.key === key)?.node(ground.get(key));
 
   return (
-    <>
+    <div className="lpx lpx--svc">
+      <Reveal />
       {jsonLd.map((node, i) => (
         <JsonLd key={i} data={node} />
       ))}
@@ -742,7 +746,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
         h1MaxCh={22}
         meta={s.klaviyoBadge ? <StatusPill label="Klaviyo Partner Program" tone="accent" /> : undefined}
       >
-        <ServiceArtwork variant={s.slug} />
+        {s.slug === 'custom-software-development' ? <CodeHeroArt /> : <ServiceArtwork variant={s.slug} />}
       </DetailHero>
 
       {band('problems')}
@@ -856,6 +860,6 @@ export default async function ServiceOrPillarPage({ params }: Props) {
         secondaryUrl={s.cta?.secondaryUrl}
         trustText={s.cta?.trustText}
       />
-    </>
+    </div>
   );
 }
