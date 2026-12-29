@@ -4,46 +4,22 @@
  * "honest read" paragraph). No figures, clients or results.
  */
 
-const TOOLS = ['Spreadsheets', 'Off-the-shelf tools', 'Manual steps', 'Admin by hand'];
+const ICON_PATHS: string[][] = [
+  ['M12 3 3 8l9 5 9-5-9-5Z', 'm3 13 9 5 9-5', 'm3 17.5 9 5 9-5'],
+  ['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+  ['m8 7-5 5 5 5', 'm16 7 5 5-5 5', 'm14 4-4 16'],
+  ['M3 5h18v14H3z', 'M3 9h18', 'M7 16v-3M11 16v-5M15 16v-2'],
+  ['M3 6h18v12H3z', 'M3 10h18', 'M6 15h4'],
+  ['M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z', 'M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6', 'M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3'],
+];
 
-/** Problems: scattered tools converging into one system. */
-export function ProblemsMap() {
+/** A small line icon for a problem card. Decorative; the card text carries the meaning. */
+export function ProblemIcon({ i }: { i: number }) {
+  const d = ICON_PATHS[i % ICON_PATHS.length];
   return (
-    <figure className="lpx-fig lpx-pmap" aria-label="Several disconnected tools replaced by one custom system">
-      <svg viewBox="0 0 520 340" role="img" aria-hidden="true">
-        <defs>
-          <linearGradient id="pmG" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#10d9a3" stopOpacity=".15" />
-            <stop offset="1" stopColor="#10d9a3" stopOpacity=".95" />
-          </linearGradient>
-        </defs>
-        {/* tangled links between the tools */}
-        <g className="pm-tangle" fill="none" strokeWidth="1.4" strokeDasharray="4 5">
-          <path d="M120 60 C 190 120, 60 200, 120 130" />
-          <path d="M120 130 C 200 170, 70 250, 120 280" />
-          <path d="M120 60 C 230 100, 60 240, 120 280" />
-          <path d="M120 200 C 40 160, 190 120, 120 60" />
-        </g>
-        {/* flows into the system */}
-        <g className="pm-flow" fill="none" strokeWidth="2" stroke="url(#pmG)">
-          {[60, 130, 200, 270].map((y, i) => (
-            <path key={y} d={`M178 ${y} C 280 ${y}, 290 170, 346 170`} style={{ ['--i' as string]: i }} />
-          ))}
-        </g>
-        {TOOLS.map((t, i) => (
-          <g key={t} transform={`translate(24 ${i * 70 + 36})`}>
-            <rect className="pm-tool" width="154" height="48" rx="12" />
-            <text x="77" y="29" textAnchor="middle" className="pm-tt">{t}</text>
-          </g>
-        ))}
-        <g transform="translate(346 118)">
-          <rect className="pm-sys-glow" x="-8" y="-8" width="170" height="116" rx="22" />
-          <rect className="pm-sys" width="154" height="104" rx="16" />
-          <text x="77" y="46" textAnchor="middle" className="pm-st">One custom</text>
-          <text x="77" y="68" textAnchor="middle" className="pm-st">system</text>
-        </g>
-      </svg>
-    </figure>
+    <svg className="lpx-pico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {d.map((x) => <path key={x} d={x} />)}
+    </svg>
   );
 }
 

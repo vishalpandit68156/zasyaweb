@@ -10,7 +10,7 @@
 export default function CodeHeroArt() {
   return (
     <div className="lpx-hero-img" aria-hidden="true">
-      <img src="/images/custom-software-hero.webp" alt="" width={897} height={810} loading="eager" decoding="async" />
+      <img src="/images/custom-software-hero.png" alt="" width={897} height={810} loading="eager" decoding="async" />
     </div>
   );
 }

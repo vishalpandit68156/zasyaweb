@@ -36,7 +36,7 @@ import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 import { serviceJsonLd } from '@/lib/serviceLd';
 import Reveal from '@/components/lpx/Reveal';
 import CodeHeroArt from '@/components/lpx/CodeHeroArt';
-import { ProblemsMap, StackLayers, WeeksTrack, ScopeRoadmap } from '@/components/lpx/Infographics';
+import { ProblemIcon, StackLayers, WeeksTrack, ScopeRoadmap } from '@/components/lpx/Infographics';
 import './../../lpx.css';
 
 interface Props {
@@ -450,16 +450,19 @@ export default async function ServiceOrPillarPage({ params }: Props) {
           <div className="v3-twoup" data-r="split">
             <div>
               <SectionHeader eyebrow="The problem" title="Problems this service solves." titleMaxCh={26} />
-              {s.slug === 'custom-software-development' && <ProblemsMap />}
+              {s.slug === 'custom-software-development' && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="lpx-fig lpx-pimg" src="/images/custom-software-problems.png" alt="Spreadsheets, off-the-shelf tools, manual steps and admin by hand converging into one custom system" width={740} height={415} loading="lazy" decoding="async" />
+              )}
             </div>
-            <ol className="v3-numlist">
+            <ul className="lpx-pcards">
               {s.problems!.map((prob, i) => (
                 <li key={prob}>
-                  <span className="v3-numlist-n">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="v3-numlist-t">{prob}</span>
+                  <ProblemIcon i={i} />
+                  <span>{prob}</span>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
         </Section>
       ),
