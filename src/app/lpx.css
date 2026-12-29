@@ -805,3 +805,14 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .lpx.lpx--svc .lpx-ide-win { border-radius: 14px; box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.8); border-color: rgba(255, 255, 255, 0.14); background: #0a2b23; }
 .lpx.lpx--svc .lpx-ide-glow { opacity: 0.45; }
 .lpx.lpx--svc .lpx-ide-card { border-radius: 12px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: #0a2b23; border-color: rgba(255, 255, 255, 0.14); }
+
+/* Custom-software hero picture: fades into the hero ground, floats slowly */
+.lpx .lpx-hero-img { width: 100%; max-width: 640px; margin: 0 auto; }
+.lpx .lpx-hero-img img {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 48%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 48%, transparent 100%);
+  animation: lpx-bob 9s ease-in-out infinite;
+}
+@media (max-width: 720px) { .lpx .lpx-hero-img { max-width: 420px; } }
+@media (prefers-reduced-motion: reduce) { .lpx .lpx-hero-img img { animation: none; } }
