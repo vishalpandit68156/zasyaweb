@@ -300,3 +300,10 @@ Act as senior UI/UX designer + responsive engineer. On **every** page or compone
 6. **Function:** every link, button and form works; keyboard and a11y; no broken images, console errors or build errors.
 7. **QA before saying done:** run locally, screenshot the whole page at the viewports above, fix every visible problem, re-test after fixing, check console/build. Never leave visual bugs for the owner to find.
 8. **Rules:** inspect the project first; follow existing conventions; no new dependencies; never break existing behaviour; don't invent design that conflicts with the design system; copy comes from `src/data/` (claims register rule still applies).
+
+## Design skill: ui-ux-pro-max (added 2026-12-29)
+
+`.claude/skills/ui-ux-pro-max/` is the MIT-licensed skill from
+github.com/nextlevelbuilder/ui-ux-pro-max-skill (local data only, no network). Use it for UI/UX
+checks and ideas. **It never overrides this site's brand system** (`doc/brand-system.md`, `v3.css`
+tokens, the site's own fonts) or the copy rules above: take its guidance, not its palettes or fonts.
