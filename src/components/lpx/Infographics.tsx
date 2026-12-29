@@ -65,25 +65,36 @@ export function WeeksSteps({ steps }: { steps: { phase: string; title: string; b
 }
 
 /** Honest read: the first release is one journey, the rest comes after. */
+const FLOW_ICON = {
+  pin: ['M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z', 'M12 8.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z'],
+  bars: ['M4 20v-5h4v5zM10 20V9h4v11zM16 20V4h4v16z'],
+  loop: ['M20 11a8 8 0 0 0-14-4.5L4 9', 'M4 4v5h5', 'M4 13a8 8 0 0 0 14 4.5L20 15', 'M20 20v-5h-5'],
+  layers: ['M12 3 3 8l9 5 9-5-9-5Z', 'm3 13 9 5 9-5', 'm3 17.5 9 5 9-5'],
+};
+
+function FlowIcon({ k }: { k: keyof typeof FLOW_ICON }) {
+  return (
+    <svg className="fl-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {FLOW_ICON[k].map((d) => <path key={d} d={d} />)}
+    </svg>
+  );
+}
+
+/** v1 scope: three boxes in a row, then "later features" off a dashed line. Same four labels as before. */
 export function ScopeRoadmap() {
   return (
-    <figure className="lpx-fig lpx-road" aria-label="The first release covers one core user journey, then usage is instrumented and iteration follows">
-      <svg viewBox="0 0 520 300" role="img" aria-hidden="true">
-        <path className="rd-path" d="M40 220 C 140 220, 150 120, 250 120 S 380 70, 480 70" fill="none" strokeWidth="2.5" />
-        <path className="rd-later" d="M250 120 C 300 190, 380 200, 480 210" fill="none" strokeWidth="1.5" strokeDasharray="4 6" />
-        <g>
-          <circle className="rd-n rd-n1" cx="40" cy="220" r="12" />
-          <circle className="rd-n" cx="250" cy="120" r="12" />
-          <circle className="rd-n" cx="480" cy="70" r="12" />
-          <circle className="rd-ghost" cx="480" cy="210" r="12" />
-        </g>
-        <g className="rd-t">
-          <text x="24" y="256" textAnchor="start">Core user journey</text>
-          <text x="228" y="98" textAnchor="end">Usage instrumented</text>
-          <text x="470" y="40" textAnchor="end">Iteration</text>
-          <text x="470" y="246" textAnchor="end" className="rd-tg">Later features</text>
-        </g>
-      </svg>
+    <figure className="lpx-fig lpx-flow" aria-label="The first release covers one core user journey, then usage is instrumented and iteration follows; later features come after">
+      <div className="fl-row" aria-hidden="true">
+        <div className="fl-box"><FlowIcon k="pin" /><span>Core user journey</span></div>
+        <i className="fl-arr" />
+        <div className="fl-box"><FlowIcon k="bars" /><span>Usage instrumented</span></div>
+        <i className="fl-arr" />
+        <div className="fl-box"><FlowIcon k="loop" /><span>Iteration</span></div>
+      </div>
+      <div className="fl-later" aria-hidden="true">
+        <div className="fl-dash"><FlowIcon k="layers" /><span>Later features</span></div>
+        <i className="fl-elbow" />
+      </div>
     </figure>
   );
 }

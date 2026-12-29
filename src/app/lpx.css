@@ -889,3 +889,28 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .v3 .v3-valuecta-card [data-btn="pri"] { background: #10d9a3; color: #06201a; border: 0; border-radius: 999px; padding: 15px; font-weight: 700; }
 .v3 .v3-valuecta-card [data-btn="out"] { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; padding: 15px; font-weight: 700; }
 .v3 .v3-valuecta-card [data-btn="out"]:hover { border-color: #10d9a3; color: #10d9a3; }
+
+/* v1 scope flow: outlined boxes with line icons, arrows, a dashed "later" branch — no card behind it */
+.lpx .lpx-flow { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.lpx .lpx-flow .fl-row { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); align-items: stretch; }
+.lpx .lpx-flow .fl-box { display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 124px; padding: 18px 10px; text-align: center; border: 2px solid #10d9a3; border-radius: 18px; color: #fff; font-size: 15px; line-height: 1.25; font-weight: 600; }
+.lpx .lpx-flow .fl-ico { width: 34px; height: 34px; color: #10d9a3; }
+.lpx .lpx-flow .fl-arr { align-self: center; justify-self: center; position: relative; width: 22px; height: 2px; background: #10d9a3; opacity: 0.8; }
+.lpx .lpx-flow .fl-arr::after { content: ''; position: absolute; right: 0; top: -4px; width: 8px; height: 8px; border-top: 2px solid #10d9a3; border-right: 2px solid #10d9a3; transform: rotate(45deg); }
+.lpx .lpx-flow .fl-later { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); margin-top: 0; }
+.lpx .lpx-flow .fl-dash { grid-column: 3; grid-row: 1; margin-top: 40px; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; padding: 14px 18px; border: 2px dashed rgba(16, 217, 163, 0.75); border-radius: 18px; color: #fff; font-size: 15px; font-weight: 600; }
+.lpx .lpx-flow .fl-dash .fl-ico { width: 34px; height: 34px; flex: none; }
+/* elbow: down from Iteration, then left into the dashed box */
+.lpx .lpx-flow .fl-elbow { grid-column: 4 / 6; grid-row: 1; justify-self: start; width: calc((100% + 30px) / 2); height: 82px; border-right: 2px dashed rgba(16, 217, 163, 0.75); border-bottom: 2px dashed rgba(16, 217, 163, 0.75); border-bottom-right-radius: 16px; position: relative; }
+.lpx .lpx-flow .fl-elbow::before { content: ''; position: absolute; left: -1px; bottom: -6px; width: 9px; height: 9px; border-left: 2px solid #10d9a3; border-bottom: 2px solid #10d9a3; transform: rotate(45deg); }
+@media (max-width: 720px) {
+  .lpx .lpx-flow .fl-row { grid-template-columns: minmax(0, 1fr); }
+  .lpx .lpx-flow .fl-box { min-height: 0; grid-auto-flow: column; justify-content: start; justify-items: start; text-align: left; gap: 16px; padding: 16px 20px; }
+  .lpx .lpx-flow .fl-arr { width: 2px; height: 22px; margin: 4px 0; }
+  .lpx .lpx-flow .fl-arr::after { right: -4px; top: auto; bottom: 0; transform: rotate(135deg); }
+  .lpx .lpx-flow .fl-later { grid-template-columns: minmax(0, 1fr); }
+  .lpx .lpx-flow .fl-dash { grid-column: 1; margin-top: 18px; justify-content: flex-start; width: 100%; }
+  .lpx .lpx-flow .fl-elbow { display: none; }
+}
+.lpx .lpx-flow .fl-box .fl-ico { width: 40px; height: 40px; }
+@media (max-width: 720px) { .lpx .lpx-flow .fl-box { align-items: center; } .lpx .lpx-flow .fl-box .fl-ico { width: 32px; height: 32px; } }
