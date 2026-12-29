@@ -719,3 +719,89 @@
   .lpx .lpx-pmap { display: none; }
   .lpx .rd-t text { font-size: 19px; }
 }
+
+/* ═════════ Service pages = the homepage design ═════════
+ * The homepage (cv5) is the reference: 1160 shell, solid bands (#06201a / #0a2b23 / #fff / #eef3f0),
+ * flat cards (1px hairline, 14px radius, no glass, no blur, no aurora), H1 700 / H2 600 with tight
+ * tracking, mono eyebrow chip (#0b6e50 on #d6e8e0). Everything below is scoped to .lpx--svc so the
+ * email page keeps its own skin. */
+body:has(.lpx--svc),
+body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); --v3-shell-outer: calc(1160px + 2 * clamp(20px, 5vw, 48px)); }
+
+.lpx.lpx--svc {
+  --lpx-bg: #06201a;
+  --lpx-glow: transparent;
+  --lpx-card: rgba(255, 255, 255, 0.03);
+  --lpx-glass: rgba(255, 255, 255, 0.03);
+  --lpx-edge: rgba(255, 255, 255, 0.12);
+  --lpx-muted: rgba(255, 255, 255, 0.62);
+  --lpx-pill-bg: rgba(16, 217, 163, 0.1);
+  --lpx-pill-fg: #8df0d0;
+}
+.lpx.lpx--svc .v3-section--light,
+.lpx.lpx--svc .v3-section--tint {
+  --lpx-fg: #0b2a22;
+  --lpx-muted: rgba(11, 42, 34, 0.65);
+  --lpx-card: #fff;
+  --lpx-glass: #fff;
+  --lpx-edge: rgba(6, 32, 26, 0.14);
+  --lpx-pill-bg: #d6e8e0;
+  --lpx-pill-fg: #0b6e50;
+  --lpx-ink-acc: #0b6e50;
+}
+.lpx.lpx--svc .v3-section--light { background: #fff; }
+.lpx.lpx--svc .v3-section--tint { background: #eef3f0; }
+.lpx.lpx--svc .v3-section--dark { background: #06201a; }
+.lpx.lpx--svc .v3-section--deep { background: #0a2b23; }
+.lpx.lpx--svc .v3-section::before { display: none; }
+.lpx.lpx--svc .v3-section + .v3-section { border-top: 0; }
+
+/* Hero: the homepage's quiet grid on #06201a, no aurora, no drifting panes */
+.lpx.lpx--svc .v3-hero { background: #06201a; }
+.lpx.lpx--svc .v3-hero::before { animation: none; background: radial-gradient(60% 70% at 78% 30%, rgba(16, 217, 163, 0.12), transparent 70%); }
+.lpx.lpx--svc .v3-hero::after { background-size: 56px 56px; opacity: 0.55; }
+
+/* Type: H1 700 / H2 600, accent words stay upright in mint like the homepage */
+.lpx.lpx--svc .v3-h1 { font-size: clamp(32px, 3.7vw, 52px); line-height: 1.08; letter-spacing: -0.04em; font-weight: 700; text-wrap: pretty; }
+.lpx.lpx--svc .v3-h2 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; }
+.lpx.lpx--svc .v3-h1 em,
+.lpx.lpx--svc .v3-h2 em { font-style: normal; }
+.lpx.lpx--svc .v3-lede,
+.lpx.lpx--svc .v3-hero-lead { font-size: 16px; line-height: 1.6; }
+
+/* Eyebrow: flat mono chip, no blur */
+.lpx.lpx--svc .v3-eyebrow,
+.lpx.lpx--svc .v3-sechead--light .v3-eyebrow,
+.lpx.lpx--svc .v3-section--light .v3-eyebrow,
+.lpx.lpx--svc .v3-section--tint .v3-eyebrow {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: 0; font-size: 12px; letter-spacing: 0.08em; padding: 7px 14px;
+}
+.lpx.lpx--svc .v3-hero .v3-eyebrow { background: transparent; padding: 0; color: #10d9a3; }
+
+/* Cards: flat, hairline, 14px — no lift, no lit edge */
+.v3 .lpx.lpx--svc [data-g6] { gap: 14px; }
+.v3 .lpx.lpx--svc [data-g6] > .v3-cell,
+.v3 .lpx.lpx--svc [data-g6] > .v3-hcell,
+.v3 .lpx.lpx--svc .v3-hcell,
+.v3 .lpx.lpx--svc .v3-pairgrid > *,
+.v3 .lpx.lpx--svc .v3-pairfoot {
+  border-radius: 14px; box-shadow: 0 1px 2px rgba(6, 32, 26, 0.04);
+  background: var(--lpx-card); border: 1px solid var(--lpx-edge);
+}
+.v3 .lpx.lpx--svc .v3-section--dark [data-g6] > *,
+.v3 .lpx.lpx--svc .v3-section--deep [data-g6] > * { box-shadow: none; border-radius: 12px; }
+.v3 .lpx.lpx--svc [data-g6] > [data-cell]:hover,
+.v3 .lpx.lpx--svc [data-g6] > [data-celld]:hover {
+  transform: none; background: var(--lpx-card); border-color: #10d9a3; box-shadow: 0 1px 2px rgba(6, 32, 26, 0.04);
+}
+.v3 .lpx.lpx--svc .v3-pairgrid--wide > :nth-child(2) .v3-outcard-list li { background: #eef3f0; border-color: transparent; color: #0b2a22; }
+
+/* Infographics: same flat surfaces */
+.lpx.lpx--svc .lpx-pmap { border-radius: 20px; box-shadow: none; background: #fff; }
+.lpx.lpx--svc .lpx-layers { border-radius: 20px; box-shadow: none; background: #06201a; border-color: rgba(255, 255, 255, 0.12); }
+.lpx.lpx--svc .lpx-layers li { border-radius: 12px; box-shadow: none; }
+.lpx.lpx--svc .lpx-road { border-radius: 20px; box-shadow: none; }
+.lpx.lpx--svc .lpx-ide-win { border-radius: 14px; box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.8); border-color: rgba(255, 255, 255, 0.14); background: #0a2b23; }
+.lpx.lpx--svc .lpx-ide-glow { opacity: 0.45; }
+.lpx.lpx--svc .lpx-ide-card { border-radius: 12px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: #0a2b23; border-color: rgba(255, 255, 255, 0.14); }
