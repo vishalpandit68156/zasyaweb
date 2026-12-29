@@ -21,6 +21,7 @@ const TARGETS = [
   '.lpx .lp-retention-say',
   '.lpx .lp-herovideo',
   '.lpx .v3-cq-card',
+  '.lpx .lpx-fig',
 ].join(',');
 
 export default function Reveal() {

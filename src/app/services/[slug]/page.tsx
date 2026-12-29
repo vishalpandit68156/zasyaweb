@@ -36,6 +36,7 @@ import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 import { serviceJsonLd } from '@/lib/serviceLd';
 import Reveal from '@/components/lpx/Reveal';
 import CodeHeroArt from '@/components/lpx/CodeHeroArt';
+import { ProblemsMap, StackLayers, WeeksTrack, ScopeRoadmap } from '@/components/lpx/Infographics';
 import './../../lpx.css';
 
 interface Props {
@@ -447,7 +448,10 @@ export default async function ServiceOrPillarPage({ params }: Props) {
       node: (tone) => (
         <Section tone={tone}>
           <div className="v3-twoup" data-r="split">
-            <SectionHeader eyebrow="The problem" title="Problems this service solves." titleMaxCh={26} />
+            <div>
+              <SectionHeader eyebrow="The problem" title="Problems this service solves." titleMaxCh={26} />
+              {s.slug === 'custom-software-development' && <ProblemsMap />}
+            </div>
             <ol className="v3-numlist">
               {s.problems!.map((prob, i) => (
                 <li key={prob}>
@@ -504,6 +508,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
     key: 'deliverables',
     node: (tone) => (
       <Section tone={tone}>
+        {s.slug === 'custom-software-development' && <StackLayers />}
         <div className="v3-pairgrid v3-pairgrid--wide" data-r="split">
           <div>
             <span className="v3-eyebrow">What you get</span>
@@ -546,6 +551,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
     node: (tone) => (
       <Section tone={tone}>
         <SectionHeader eyebrow="Typical engagement" title="How the weeks run." titleMaxCh={26} />
+        {engagement.length === 4 && <WeeksTrack phases={engagement.map((e) => e.phase.toUpperCase())} />}
         <HairlineGrid cols={4}>
           {engagement.map((step) => (
             <HairlineCell key={step.phase}>
@@ -813,9 +819,18 @@ export default async function ServiceOrPillarPage({ params }: Props) {
               </div>
             </div>
           )}
-          <div className="v3-prose v3-prose--dark v3-section-action">
-            <blockquote>{s.principlesSection.body}</blockquote>
-          </div>
+          {s.slug === 'custom-software-development' ? (
+            <div className="lpx-road-wrap">
+              <div className="v3-prose v3-prose--dark v3-section-action">
+                <blockquote>{s.principlesSection.body}</blockquote>
+              </div>
+              <ScopeRoadmap />
+            </div>
+          ) : (
+            <div className="v3-prose v3-prose--dark v3-section-action">
+              <blockquote>{s.principlesSection.body}</blockquote>
+            </div>
+          )}
         </Section>
       )}
 
