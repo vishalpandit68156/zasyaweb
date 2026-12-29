@@ -712,3 +712,11 @@ body:has(.cv5) .v3-skip { display: none !important; }
 .cv5 .cv5-acc[data-open] .cv5-acc-arrow { background: #10d9a3; border-color: #10d9a3; }
 .cv5 .cv5-acc > div > div > p { padding-left: 0; }
 .cv5 .cv5-acc[data-open] > div > div { padding-bottom: 18px; }
+
+/* One button shape site-wide: the homepage CTAs match the 10px v3 buttons. */
+.cv5 a[style*="border-radius: 999px"][style*="background: rgb(16, 217, 163)"],
+.cv5 a[style*="border-radius: 999px"][style*="background: rgb(6, 32, 26)"],
+.cv5 a[style*="border-radius: 999px"][style*="border: 1px solid"][style*="font-weight"] {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}

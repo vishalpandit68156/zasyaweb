@@ -5277,6 +5277,7 @@ ol.v3-prose > li::before {
   line-height: 1.2;
   text-decoration: none;
   text-align: center;
+  border-radius: var(--rad);
 }
 .v3 .wedge-topbtn:active { background: var(--acc2); border-color: var(--acc2); }
 .v3 .wedge-topbtn:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
@@ -5564,7 +5565,7 @@ ol.v3-prose > li::before {
   color: var(--on-acc);
   background: var(--acc);
   border: 2px solid var(--acc);
-  border-radius: 0;
+  border-radius: var(--rad);
   cursor: pointer;
   text-wrap: balance;
 }

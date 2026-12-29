@@ -160,40 +160,7 @@
 .lpx .v3-hero-body::before { left: -40px; top: 8%; transform: rotate(-11deg); animation: lpx-float-a 9s ease-in-out infinite; }
 .lpx .v3-hero-body::after { right: -46px; top: 2%; transform: rotate(10deg); animation: lpx-float-b 10s ease-in-out infinite; }
 
-/* ── Buttons: gradient, lit edge, shine sweep ── */
-.lpx [data-btn] {
-  position: relative;
-  overflow: hidden;
-  border-radius: 999px;
-  transition: transform 0.25s cubic-bezier(0.22, 0.7, 0.2, 1), box-shadow 0.25s, background 0.25s;
-}
-.lpx [data-btn='pri'],
-.lpx [data-btn].v3-btn--pri {
-  background: linear-gradient(180deg, #2eefbb, #10d9a3);
-  color: #04221a;
-  box-shadow: 0 10px 30px -10px rgba(16, 217, 163, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-.lpx [data-btn='pri']::after,
-.lpx [data-btn].v3-btn--pri::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  transform: skewX(-18deg);
-  animation: lpx-shine 4.5s ease-in-out infinite;
-  pointer-events: none;
-}
-.lpx [data-btn]:hover { transform: translateY(-2px); }
-.lpx [data-btn='ghost'],
-.lpx [data-btn].v3-btn--ghost {
-  background: var(--lpx-glass);
-  border: 1px solid var(--lpx-edge);
-  color: var(--lpx-fg);
-  backdrop-filter: blur(6px);
-}
+/* Buttons: no override here. The page uses the site-wide v3 buttons ([data-btn]) so every page matches. */
 
 /* ── Glass cards instead of hairline slabs ── */
 .lpx .v3-hgrid,
@@ -421,7 +388,6 @@
 .v3 .lpx .lp-field input:focus-visible,
 .v3 .lpx .lp-field select:focus-visible,
 .v3 .lpx .lp-field textarea:focus-visible { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(16, 217, 163, 0.25); }
-.v3 .lpx .wedge-submit { border-radius: 999px; background: linear-gradient(180deg, #2eefbb, #10d9a3); box-shadow: 0 10px 30px -10px rgba(16, 217, 163, 0.7); }
 @media (max-width: 1080px) { .lpx .lpx-cta { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .v3 .lpx .lp-form-grid { grid-template-columns: 1fr; } }
 
