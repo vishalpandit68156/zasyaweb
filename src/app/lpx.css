@@ -776,11 +776,11 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .v3 .lpx.lpx--svc .v3-hcell,
 .v3 .lpx.lpx--svc .v3-pairgrid > *,
 .v3 .lpx.lpx--svc .v3-pairfoot {
-  border-radius: 14px; box-shadow: 0 1px 2px rgba(6, 32, 26, 0.04);
+  border-radius: 28px; box-shadow: none;
   background: var(--lpx-card); border: 1px solid var(--lpx-edge);
 }
 .v3 .lpx.lpx--svc .v3-section--dark [data-g6] > *,
-.v3 .lpx.lpx--svc .v3-section--deep [data-g6] > * { box-shadow: none; border-radius: 12px; }
+.v3 .lpx.lpx--svc .v3-section--deep [data-g6] > * { box-shadow: none; border-radius: 28px; }
 .v3 .lpx.lpx--svc [data-g6] > [data-cell]:hover,
 .v3 .lpx.lpx--svc [data-g6] > [data-celld]:hover {
   transform: none; background: var(--lpx-card); border-color: #10d9a3; box-shadow: 0 1px 2px rgba(6, 32, 26, 0.04);
@@ -811,8 +811,8 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
   -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%);
   mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%); }
 .lpx .lpx-pcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.lpx .lpx-pcards li { display: flex; align-items: center; gap: 18px; padding: 22px 22px; min-height: 112px; border-radius: 14px;
-  background: var(--lpx-card); border: 1px solid var(--lpx-edge); box-shadow: 0 1px 2px rgba(6, 32, 26, 0.04);
+.lpx .lpx-pcards li { display: flex; align-items: center; gap: 18px; padding: 24px 26px; min-height: 112px; border-radius: 28px;
+  background: var(--lpx-card); border: 1px solid var(--lpx-edge); box-shadow: none;
   font-size: 16px; line-height: 1.4; color: var(--lpx-fg); }
 .lpx .lpx-pcards .lpx-pico { flex: 0 0 30px; width: 30px; height: 30px; color: #0b5c45; }
 @media (max-width: 720px) { .lpx .lpx-pcards { grid-template-columns: minmax(0, 1fr); } .lpx .lpx-pcards li { min-height: 0; padding: 18px; } }
@@ -836,3 +836,16 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .lpx .lpx-why h3 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600; color: #fff; }
 .lpx .lpx-why p { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(255, 255, 255, 0.68); }
 @media (max-width: 1080px) { .lpx .lpx-why { grid-template-columns: minmax(0, 1fr); gap: 28px; } .lpx .lpx-why li, .lpx .lpx-why li:first-child { border-left: 0; padding: 0 0 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); } .lpx .lpx-why li:last-child { border-bottom: 0; padding-bottom: 0; } }
+
+/* Cards = homepage cards: 28px corners, #dfe9e4 hairline, roomy padding, image inset inside the card */
+.v3 .lpx.lpx--svc [data-g6] > .v3-hcell, .v3 .lpx.lpx--svc .v3-hcell { padding: 12px 12px 28px; }
+.v3 .lpx.lpx--svc .v3-hcell > :not(.v3-case-img) { margin-left: 16px; margin-right: 16px; }
+.v3 .lpx.lpx--svc .v3-hcell > .v3-cell-n:first-child, .v3 .lpx.lpx--svc .v3-hcell > h3:first-child { margin-top: 16px; }
+.lpx.lpx--svc .v3-case-img { border-radius: 18px; margin: 0 0 18px; }
+.v3 .lpx.lpx--svc .v3-pairgrid > *, .v3 .lpx.lpx--svc .v3-pairfoot { padding: 32px 32px 34px; }
+.lpx.lpx--svc .lpx-layers, .lpx.lpx--svc .lpx-road { border-radius: 28px; }
+.lpx.lpx--svc .lpx-stackimg { border-radius: 28px; }
+@media (max-width: 720px) {
+  .v3 .lpx.lpx--svc .v3-pairgrid > *, .v3 .lpx.lpx--svc .v3-pairfoot { padding: 24px 20px 26px; }
+  .v3 .lpx.lpx--svc [data-g6] > *, .v3 .lpx.lpx--svc .v3-hcell, .v3 .lpx.lpx--svc .v3-pairgrid > *, .v3 .lpx.lpx--svc .v3-pairfoot, .lpx .lpx-pcards li { border-radius: 22px; }
+}
