@@ -653,7 +653,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
       node: (tone) => (
         <Section tone={tone}>
           <SectionHeader eyebrow="Related services" title="Services that work alongside this." titleMaxCh={26} />
-          <SelfFillingGrid>
+          <SelfFillingGrid className="lpx-rel">
             {relatedServices.map((svc) => (
               <GridCellLink
                 key={svc.slug}

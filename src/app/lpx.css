@@ -914,3 +914,14 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 }
 .lpx .lpx-flow .fl-box .fl-ico { width: 40px; height: 40px; }
 @media (max-width: 720px) { .lpx .lpx-flow .fl-box { align-items: center; } .lpx .lpx-flow .fl-box .fl-ico { width: 32px; height: 32px; } }
+
+/* Spacing pass: four related services sit in one row, the stack and teams boxes stop stacking as heavy slabs */
+@media (min-width: 1081px) { .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 721px) and (max-width: 1080px) { .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v3 .lpx.lpx--svc .lpx-rel > * { grid-column: auto; }
+.v3 .lpx.lpx--svc .v3-pairgrid + .v3-pairfoot, .v3 .lpx.lpx--svc .v3-pairfoot + .v3-pairfoot { margin-top: 20px; }
+.v3 .lpx.lpx--svc .v3-pairfoot { background: transparent; border: 0; border-top: 1px solid var(--lpx-edge); border-radius: 0; padding: 32px 0 0; box-shadow: none; }
+.v3 .lpx.lpx--svc .v3-pairgrid--wide > :first-child { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 8px 0 0; }
+@media (max-width: 720px) { .v3 .lpx.lpx--svc .v3-pairfoot { padding: 24px 0 0; } }
+.v3 .lpx.lpx--svc .v3-pairgrid--wide > :nth-child(2) { background: transparent; border: 0; border-top: 1px solid var(--lpx-edge); border-radius: 0; box-shadow: none; padding: 32px 0 0; }
+.v3 .lpx.lpx--svc .v3-pairgrid--wide { gap: 32px; }
