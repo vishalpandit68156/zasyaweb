@@ -981,7 +981,7 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 .v3 .lpx--em .em-hero h1 { font-size: 64px; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; margin: 0 auto; max-width: 940px; color: #fff; text-wrap: balance; }
 .v3 .lpx--em .em-hero-in > p { font-size: 19px; line-height: 1.55; color: rgba(255, 255, 255, 0.84); max-width: 600px; margin: 24px auto 0; }
 .v3 .lpx--em .em-hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
-.v3 .lpx--em .em-strip { display: flex; justify-content: center; align-items: flex-start; gap: 17px; width: max-content; margin: 56px auto 0; height: 360px; overflow: hidden; position: relative; left: 50%; transform: translateX(-50%); padding-top: 52px; box-sizing: border-box; }
+.v3 .lpx--em .em-strip { display: flex; justify-content: center; align-items: flex-start; gap: 17px; width: 100%; margin: 56px 0 0; height: 360px; overflow: hidden; padding-top: 52px; box-sizing: border-box; }
 .v3 .lpx--em .em-strip img { flex: none; width: 198px; height: auto; border-radius: 10px 10px 0 0; display: block; }
 .v3 .lpx--em .em-strip img:nth-child(2), .v3 .lpx--em .em-strip img:nth-child(6) { transform: translateY(-40px); }
 .v3 .lpx--em .em-strip img:nth-child(4) { transform: translateY(-52px); }
