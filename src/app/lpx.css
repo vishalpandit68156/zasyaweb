@@ -925,3 +925,20 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
 @media (max-width: 720px) { .v3 .lpx.lpx--svc .v3-pairfoot { padding: 24px 0 0; } }
 .v3 .lpx.lpx--svc .v3-pairgrid--wide > :nth-child(2) { background: transparent; border: 0; border-top: 1px solid var(--lpx-edge); border-radius: 0; box-shadow: none; padding: 32px 0 0; }
 .v3 .lpx.lpx--svc .v3-pairgrid--wide { gap: 32px; }
+
+/* Web-development page pass: a lone work card spans the row as a horizontal card
+   (no dead two-thirds), and a five-card related row fills its columns. */
+.v3 .lpx.lpx--svc .v3-hgrid:has(> .v3-case--g:first-child + .v3-hcell:not(.v3-case):last-child) { grid-template-columns: minmax(0, 1fr); }
+.v3 .lpx.lpx--svc .v3-case--g + .v3-hcell:not(.v3-case):last-child { display: none; }
+@media (min-width: 1081px) {
+  .v3 .lpx.lpx--svc .v3-case--g:first-child:has(+ .v3-hcell:not(.v3-case):last-child) { display: grid !important; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; }
+  .v3 .lpx.lpx--svc .v3-case--g:first-child:has(+ .v3-hcell:not(.v3-case):last-child) .v3-case-hd { height: 100%; min-height: 240px; }
+  .v3 .lpx.lpx--svc .v3-case--g:first-child:has(+ .v3-hcell:not(.v3-case):last-child) .v3-case-bd { align-self: center; }
+  .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 1080px) {
+  .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) > :nth-child(4) { grid-column: 2 / span 2; }
+  .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) > :nth-child(5) { grid-column: 4 / span 2; }
+}
