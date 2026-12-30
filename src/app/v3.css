@@ -626,7 +626,7 @@
      ⚠️ RE-MEASURE, DO NOT CARRY OVER. The previous pair (#098166 / #5a787b)
      was derived against the old tint #f4fafa and clears only 4.31 / 4.25
      against this one. Any value measured before 2026-08-27 is stale. */
-  --v3-acc-ink: #097c61;  /* 4.60:1 on tint, 5.16:1 on white */
+  --v3-acc-ink: #075f49;  /* brand board "Green for text" */
   --v3-muted: #547174;    /* 4.69:1 on tint, 5.26:1 on white */
 
   /* The V2 alias block that used to sit here is gone (2026-08-20). It mapped
