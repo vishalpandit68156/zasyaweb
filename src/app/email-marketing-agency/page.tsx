@@ -1,36 +1,19 @@
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { SOLUTIONS, clientsFor } from '@/data';
+import { SOLUTIONS, TESTIMONIALS, HENRY } from '@/data';
+import { EMAIL_BOARD } from '@/data/emailBoard';
+import { PosterVideo, ShortsFour } from '@/components/lpx/EmailBoardClient';
 import { EMAIL_AGENCY } from '@/data/emailAgency';
 import { LIFECYCLE_EMAIL } from '@/data/lifecycleEmail';
 import JsonLd from '@/components/JsonLd';
 import FAQSection from '@/components/FAQSection';
 import LifecycleForm from '@/components/LifecycleForm';
 import DeskChimeInline from '@/components/DeskChimeInline';
-import {
-  LogoGroups,
-  Button,
-  ClientQuoteCarousel,
-  EmailWorkMarquee,
-  HairlineCell,
-  HairlineGrid,
-  PageHero,
-  ProofQuotes,
-  RootCause,
-  SendPathArtwork,
-  Section,
-  SectionHeader,
-  ShortsSlider,
-  StageSwitcher,
-  StatTile,
-  StatusPill,
-} from '@/components/v3';
+import { Button, HairlineCell, HairlineGrid, Section, SectionHeader } from '@/components/v3';
 import { socialMeta } from '@/lib/seo';
 import { fetchLatestShorts } from '@/lib/youtube';
 import Reveal from '@/components/lpx/Reveal';
-import Icon from '@/components/lpx/Icon';
 import './../lpx.css';
 
 /** Headings stay in the site's own plain type: no accent styling added. */
@@ -53,6 +36,8 @@ function acc(text: string) {
  */
 const E = EMAIL_AGENCY;
 const lp = LIFECYCLE_EMAIL;
+const B = EMAIL_BOARD;
+const henry = HENRY;
 const PAGE_URL = 'https://zasyasolutions.com/email-marketing-agency/';
 
 export const metadata: Metadata = {
@@ -61,40 +46,6 @@ export const metadata: Metadata = {
   alternates: { canonical: PAGE_URL },
   ...socialMeta({ title: E.seoTitle, description: E.seoDesc, url: PAGE_URL }),
 };
-
-/** The tick and cross in the contrast table. currentColor; the column rules in v3.css set the colors. */
-function VsMark({ kind }: { kind: 'no' | 'yes' }) {
-  return (
-    <svg
-      className={`lp-vs-mark lp-vs-mark--${kind}`}
-      viewBox="0 0 20 20"
-      width="18"
-      height="18"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="10" cy="10" r="9" fill="currentColor" />
-      {kind === 'yes' ? (
-        <path
-          d="M6 10.4l2.7 2.7L14.2 7.6"
-          fill="none"
-          stroke="var(--on-acc)"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          d="M7 7l6 6M13 7l-6 6"
-          fill="none"
-          stroke="var(--tint)"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
-}
 
 function emphasise(text: string, phrase: string) {
   const at = text.indexOf(phrase);
@@ -110,6 +61,11 @@ function emphasise(text: string, phrase: string) {
 
 export default async function EmailMarketingAgencyPage() {
   const shorts = await fetchLatestShorts(lp.shorts.limit, lp.shorts.items);
+  const shortFour = B.shortIds.map((id) => {
+    const live = shorts.find((x) => x.id === id);
+    const fallback = lp.shorts.items.find((x) => x.id === id);
+    return { id, title: live?.title ?? fallback?.title ?? '', thumb: live?.thumb };
+  });
   const walkthrough = SOLUTIONS.find((x) => x.slug === 'email-marketing-automation')?.walkthrough;
   const schema = {
     '@context': 'https://schema.org',
@@ -139,246 +95,255 @@ export default async function EmailMarketingAgencyPage() {
   };
 
   return (
-    <div className="lpx">
+    <div className="lpx lpx--em">
       <Reveal />
       <JsonLd data={schema} />
       <JsonLd data={breadcrumbs} />
       <JsonLd data={faqSchema} />
 
-      {/* 1 Hero */}
-      <div className="lpx-herowrap">
-      <div className="lpx-floaters" aria-hidden="true">
-        <span className="lpx-fl lpx-fl--k"><img src="/assets/logo-klaviyo-white.svg" alt="" width="96" height="28" /></span>
-        <span className="lpx-fl lpx-fl--s"><img src="/assets/logo-shopify.svg" alt="" width="104" height="30" /></span>
-        <span className="lpx-fl lpx-fl--d"><img src="/assets/logo-dialoncloud-white.png" alt="" width="96" height="32" /></span>
-      </div>
-      <PageHero
-        eyebrow={E.hero.eyebrow}
-        dot
-        titleNode={<span>{acc(E.h1)}</span>}
-        lede={E.hero.lede}
-        variant="centred"
-        h1MaxCh={24}
-        actions={
-          <>
-            <Button href={E.hero.primaryHref} variant="pri">
-              {E.hero.primaryLabel}
-            </Button>
-            <Button href={E.hero.secondaryHref} variant="ghost" arrow={false}>
-              {E.hero.secondaryLabel}
-            </Button>
-          </>
-        }
-      />
-      </div>
-
-      {/* 2 Email design work (visual proof), the walkthrough video and the one client's figures */}
-      <Section id="proof" tone="deep" density="tight" className="lp-emailwork">
-        <div className="lpx-sr">
-          <SectionHeader eyebrow="Our email work" dot title={acc(E.headings.design)} lede={lp.flowDesign.lede} tone="dark" titleMaxCh={26} ledeMaxCh={64} />
-        </div>
-        <div className="lp-emailwork-bleed">
-          <div className="lp-emailwork-tilt">
-            <EmailWorkMarquee />
-          </div>
-          <div className="lpx-badge" aria-hidden="true">
-            <b>{E.proof.stats[0].value}</b>
-            <span>{E.proof.stats[0].label}</span>
+      {/* Board layout (T-29185 "ZC. Email marketing agency"): hero, strip, proof, who, film, stages, what, ESP, leaks, compare, engine, inbox, shorts, quotes */}
+      <header className="em-hero">
+        <nav className="em-crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <b>Email marketing agency</b>
+        </nav>
+        <div className="em-shell em-hero-in">
+          <h1>{E.h1}</h1>
+          <p>{E.hero.lede}</p>
+          <div className="em-hero-cta">
+            <Button href={E.hero.primaryHref} variant="pri">{E.hero.primaryLabel}</Button>
+            <Button href={E.hero.secondaryHref} variant="ghost" arrow={false}>{E.hero.secondaryLabel}</Button>
           </div>
         </div>
-        <div className="lpx-logos"><LogoGroups groups={[lp.logoGroups.platform, lp.logoGroups.built]} /></div>
-      </Section>
-
-      {/* 3 Who it is for */}
-      <Section tone="light" density="tight">
-        <SectionHeader eyebrow={E.who.eyebrow} title={acc(E.headings.who)} lede={E.who.lede} titleMaxCh={26} ledeMaxCh={64} />
-        <HairlineGrid cols={3}>
-          {E.who.points.map((pt, i) => (
-            <HairlineCell key={pt.title}>
-              <span className="lpx-ico"><Icon name={['audit', 'move', 'plug'][i % 3]} /></span>
-              <h3 className="v3-cell-title">{pt.title}</h3>
-              <p className="v3-cell-body v3-cell-body--prose">{pt.body}</p>
-            </HairlineCell>
+        <div className="em-strip" aria-hidden="true">
+          {B.strip.map((id, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={id} src={`/assets/emails/${id}-top.webp`} alt="" width={198} height={436} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
           ))}
-        </HairlineGrid>
-        {walkthrough && (
-          <div className="lp-herovideo">
-            <p className="lp-retention-body">{E.headings.watch}</p>
-            <video controls preload="metadata" playsInline poster={walkthrough.poster} aria-label={walkthrough.label}>
-              <source src={walkthrough.src} type="video/mp4" />
-              Your browser cannot play this video. <a href={walkthrough.src}>Open it directly</a>.
-            </video>
+        </div>
+      </header>
+
+      <section id="proof" className="em-mint">
+        <div className="em-shell em-mint-in">
+          <div>
+            <h2>{E.headings.proof}</h2>
+            <p>{B.proofBody}</p>
+            <Link href={E.proof.href} className="em-mint-link">{E.proof.linkLabel} <span aria-hidden="true">→</span></Link>
           </div>
-        )}
-      </Section>
-
-      {/* 5 Framework: three stages, with the email each stage sends */}
-      <Section tone="deep" density="tight">
-        <SectionHeader eyebrow={lp.framework.eyebrow} dot title={acc(E.headings.framework)} tone="dark" titleMaxCh={26} />
-        <StageSwitcher
-          stages={[...lp.framework.stages]}
-          cta={
-            <Button href="#brief" variant="pri">
-              {E.hero.primaryLabel}
-            </Button>
-          }
-        />
-      </Section>
-
-      {/* 4 What we do */}
-      <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={E.what.eyebrow} title={acc(E.headings.what)} titleMaxCh={26} />
-        <HairlineGrid cols={3}>
-          {E.what.cards.map((c, i) => (
-            <HairlineCell key={c.title}>
-              <span className="lpx-ico"><Icon name={['audit', 'flows', 'calendar', 'segment', 'data', 'move'][i % 6]} /></span>
-              <p className="v3-cell-n">{String(i + 1).padStart(2, '0')}</p>
-              <h3 className="v3-cell-title">{c.title}</h3>
-              <p className="v3-cell-body v3-cell-body--prose">{c.body}</p>
-            </HairlineCell>
-          ))}
-        </HairlineGrid>
-      </Section>
-
-      {/* Proof figures, then the leaks */}
-      <Section tone="deep" density="tight">
-        <div className="lp-retention">
-          <div className="lp-retention-say">
-            <h2 className="lp-retention-title">{E.headings.proof}</h2>
-            <p className="lp-retention-body">{E.proof.body}</p>
-            <Button href={E.proof.href} variant="pri">
-              {E.proof.linkLabel}
-            </Button>
-          </div>
-          <ul className="lp-proof-grid">
-            {E.proof.stats.map((stat) => (
-              <li key={stat.label} className="lp-proof-cell">
-                <StatTile value={stat.value} label={stat.label} size="lg" tone="dark" accentValue />
+          <ul>
+            {E.proof.stats.map((st, i) => (
+              <li key={st.value}>
+                <b>{st.value}</b>
+                <span>{B.proofStatLabels[i]}</span>
               </li>
             ))}
-            <li className="lp-proof-cell lp-proof-cell--badge">
-              <p className="lp-proof-badge-label">Works with</p>
-              <ul className="lp-proof-badge-row" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {E.partnerPills.map((label, i) => (
-                  <li key={label}>
-                    <StatusPill label={label} tone={i === E.partnerPills.length - 1 ? 'own' : 'accent'} size="xs" />
-                  </li>
-                ))}
-              </ul>
-            </li>
           </ul>
         </div>
-      </Section>
+      </section>
 
-      {/* 6 Leaks, then the root cause */}
-      <Section density="tight">
-        <SectionHeader eyebrow={lp.leaks.eyebrow} title={acc(E.headings.leaks)} titleMaxCh={26} />
-        <HairlineGrid cols={4}>
-          {lp.leaks.cards.map((card, i) => (
-            <HairlineCell key={card.tag}>
-              <span className="lpx-ico"><Icon name={['inbox', 'signal', 'data', 'users'][i % 4]} /></span>
-              <p className="v3-cell-n">{card.tag}</p>
-              <h3 className="v3-cell-title">{card.title}</h3>
-              <p className="v3-cell-body--prose">{card.body}</p>
-            </HairlineCell>
-          ))}
-        </HairlineGrid>
-      </Section>
-      <RootCause {...lp.rootCause} tone="dark" />
-
-      {/* 7 Them vs us */}
-      <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={lp.contrast.eyebrow} title={acc(lp.contrast.title)} titleMaxCh={30} />
-        <div className="lp-vs">
-          <p className="lp-vs-corner" aria-hidden="true" />
-          <p className="lp-vs-head">{lp.contrast.themLabel}</p>
-          <p className="lp-vs-head lp-vs-head--us">{lp.contrast.usLabel}</p>
-          {lp.contrast.rows.map((row) => (
-            <Fragment key={row.label}>
-              <p className="lp-vs-label">{row.label}</p>
-              <p className="lp-vs-cell lp-vs-cell--them">
-                <VsMark kind="no" />
-                {row.them}
-              </p>
-              <p className="lp-vs-cell lp-vs-cell--us">
-                <VsMark kind="yes" />
-                {row.us}
-              </p>
-            </Fragment>
-          ))}
+      <section className="em-sec em-sec--white">
+        <div className="em-shell">
+          <h2 className="em-h2">{E.headings.who}</h2>
+          <p className="em-lede em-lede--green">{E.who.lede}</p>
+          <ul className="em-who">
+            {E.who.points.map((pt) => (
+              <li key={pt.title}>
+                <h3>{pt.title}</h3>
+                <p>{pt.body}</p>
+              </li>
+            ))}
+          </ul>
+          {walkthrough && (
+            <>
+              <h2 className="em-h2 em-h2--film">{E.headings.watch}</h2>
+              <PosterVideo poster={walkthrough.poster} src={walkthrough.src} label={walkthrough.label} pill={B.watchLabel} />
+            </>
+          )}
         </div>
-      </Section>
+      </section>
 
-      {/* 8 The engine behind the flows (DialOnCloud) */}
-      <Section tone="deep" density="tight">
-        <SectionHeader eyebrow={lp.engine.eyebrow} title={acc(E.headings.engine)} tone="dark" titleMaxCh={32} />
-        <div className="lp-engine" data-r="split">
-          <div className="lp-engine-argue">
-            <Image src="/assets/logo-dialoncloud.png" alt="DialOnCloud" width={170} height={112} className="lp-engine-mark" sizes="82px" />
-            <p className="lp-engine-lead">{lp.engine.lead}</p>
-            <p className="lp-engine-body">{lp.engine.body}</p>
-            <p className="lp-engine-note">{lp.engine.note}</p>
-            <div className="lp-engine-cta">
-              <Button href={lp.engine.ctaHref} variant="pri">
-                {lp.engine.ctaLabel}
-              </Button>
+      <section className="em-sec em-sec--dark">
+        <div className="em-shell">
+          <h2 className="em-h2 em-h2--w">{E.headings.framework}</h2>
+          <div className="em-stages">
+            {B.stages.map((st) => (
+              <div key={st.word} className="em-stage">
+                <p className="em-stage-word">{st.word}</p>
+                <h3>{st.title[0]}<br />{st.title[1]}</h3>
+                <p className="em-stage-body">{st.body}</p>
+                <div className="em-fires">
+                  <span>Fires on</span>
+                  <b>{st.fires}</b>
+                </div>
+                <ul>
+                  {st.items.map((it) => (
+                    <li key={it}>
+                      {st.kind === 'check' ? (
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.4l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      ) : (
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M2 4.5l6 4.5 6-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+                      )}
+                      {it}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="em-sec em-sec--tint">
+        <div className="em-shell">
+          <h2 className="em-h2">{E.headings.what}</h2>
+          <ul className="em-what">
+            {E.what.cards.map((c) => (
+              <li key={c.title}>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="em-sec em-sec--white">
+        <div className="em-shell">
+          <h2 className="em-h2 em-h2--narrow">{B.esp.title}</h2>
+          <p className="em-lede em-lede--narrow">{B.esp.lede}</p>
+          <div className="em-split">
+            <div className="em-split-l">
+              <h3>{B.esp.theirs.label}</h3>
+              <div className="em-chain">
+                {B.esp.theirs.chain.map((c, i) => (
+                  <Fragment key={c}>{i > 0 && <i aria-hidden="true">---</i>}<span className="em-chip">{c}</span></Fragment>
+                ))}
+              </div>
+              <p>{B.esp.theirs.body}</p>
+            </div>
+            <div className="em-split-r">
+              <h3>{B.esp.ours.label}</h3>
+              <div className="em-chain">
+                {B.esp.ours.chain.map((c, i, arr) => (
+                  <Fragment key={c}>{i > 0 && <i aria-hidden="true">---</i>}<span className={`em-chip ${i === arr.length - 1 ? 'em-chip--w' : 'em-chip--m'}`}>{c}</span></Fragment>
+                ))}
+              </div>
+              <p>{B.esp.ours.body}</p>
             </div>
           </div>
-          <ol className="lp-engine-facts">
-            {lp.engine.facts.map((f) => (
-              <li key={f.n}>
-                <span className="lp-engine-n">{f.n}</span>
-                <span className="lp-engine-t">{f.title}</span>
-                <span className="lp-engine-b">{f.body}</span>
+
+          <h2 className="em-h2 em-h2--narrow em-h2--gap">{E.headings.leaks}</h2>
+          <ul className="em-leaks">
+            {B.leaks.map((l) => (
+              <li key={l.title}>
+                <h3>{l.title}</h3>
+                <p>{l.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="em-sec em-sec--tint">
+        <div className="em-shell">
+          <h2 className="em-h2 em-h2--narrow">{B.compare.title[0]}<br />{B.compare.title[1]}<br />{B.compare.title[2]}</h2>
+          <div className="em-vs" role="table" aria-label="Typical email agency compared with Zasya Solutions">
+            <div className="em-vs-row em-vs-row--h" role="row">
+              <p role="columnheader">{B.compare.head[0]}</p>
+              <p role="columnheader">{B.compare.head[1]}</p>
+              <p role="columnheader">{B.compare.head[2]}</p>
+            </div>
+            {B.compare.rows.map((r) => (
+              <div key={r[0]} className="em-vs-row" role="row">
+                <p role="rowheader">{r[0]}</p>
+                <p role="cell"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg><span>{r[1]}</span></p>
+                <p role="cell"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2.5 7.4l3 3L11.5 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg><span>{r[2]}</span></p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="em-sec em-sec--dark em-engine">
+        <div className="em-shell em-engine-in">
+          <div className="em-engine-l">
+            <h2 className="em-h2 em-h2--w">{B.engine.title[0]}<br />{B.engine.title[1]}<br />{B.engine.title[2]}</h2>
+            <p className="em-lede em-lede--w">{B.engine.lede}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/shots/shot-dialoncloud-home.png" alt="DialOnCloud, the multi-channel campaign platform" width={1200} height={760} loading="lazy" decoding="async" />
+            <Link href={lp.engine.ctaHref} className="em-mintlink">{lp.engine.ctaLabel} <span aria-hidden="true">→</span></Link>
+          </div>
+          <ol className="em-engine-r">
+            {B.engine.facts.map((f) => (
+              <li key={f.title}>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
               </li>
             ))}
           </ol>
         </div>
-      </Section>
+      </section>
 
-      {/* 9 Shorts */}
-      {shorts.length > 0 && (
-        <Section tone="light" density="tight">
-          <SectionHeader eyebrow={lp.shorts.eyebrow} title={acc(E.headings.shorts)} lede={lp.shorts.lede} titleMaxCh={26} ledeMaxCh={70} />
-          <ShortsSlider
-            items={shorts}
-            label={E.headings.shorts}
-            action={
-              <Button href={lp.shorts.channelHref} variant="ghost" arrow="↗" external>
-                {lp.shorts.channelLabel}
-              </Button>
-            }
-          />
-        </Section>
-      )}
-
-      {/* 10 Client quotes and the brands we build for */}
-      <Section tone="light" density="tight" className="lpx-join">
-        <div className="v3-section-block">
-          <ClientQuoteCarousel clients={clientsFor('ecommerce').map((c) => ({ ...c, company: undefined }))} variant="card" label="Long-term clients" />
-        </div>
-      </Section>
-      <ProofQuotes ids={[...lp.quoteIds]} />
-
-      {/* 11 Deliverability */}
-      <Section tone="tint" density="tight">
-        <SectionHeader eyebrow={lp.deliverability.eyebrow} title={acc(E.headings.deliverability)} lede={lp.deliverability.lede} titleMaxCh={28} ledeMaxCh={70} />
-        <div className="lp-send">
-          <SendPathArtwork count={lp.deliverability.cards.length} />
-          <ol className="lp-send-rows">
-            {lp.deliverability.cards.map((card) => (
-              <li key={card.tag}>
-                <p className="lp-send-tag">{card.tag}</p>
-                <h3 className="lp-send-title">{card.title}</h3>
-                <p className="lp-send-body">{card.body}</p>
+      <section className="em-sec em-sec--white">
+        <div className="em-shell">
+          <h2 className="em-h2 em-h2--narrow">{B.inbox.title}</h2>
+          <p className="em-lede em-lede--narrow">{B.inbox.lede}</p>
+          <div className="em-path" aria-hidden="true">
+            <span className="em-path-a">send.yourdomain.com</span>
+            <i />
+            <span className="em-path-b">Inbox</span>
+          </div>
+          <ul className="em-inbox">
+            {B.inbox.cards.map((c) => (
+              <li key={c.title}>
+                <span className="em-ico" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    {c.icon === 'shield' && <path d="M10 2.5l6 2.2v4.6c0 3.8-2.6 6.4-6 8.2-3.4-1.8-6-4.4-6-8.2V4.7z M7 9.8l2.2 2.2L13 8" />}
+                    {c.icon === 'filter' && <path d="M3 4h14l-5.4 6.4V16l-3.2-1.8v-3.8z" />}
+                    {c.icon === 'gauge' && <path d="M3.5 14a6.5 6.5 0 1113 0 M10 14l3-4" />}
+                    {c.icon === 'doc' && <path d="M5 2.8h7l3 3v11.4H5z M7.5 10.6l1.8 1.8 3.4-3.6" />}
+                  </svg>
+                </span>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
-        <div className="v3-section-action">
-          <p className="v3-sourcenote v3-sourcenote--lead">{lp.deliverability.note}</p>
+      </section>
+
+      <section className="em-sec em-sec--tint">
+        <div className="em-shell">
+          <div className="em-shorts-head">
+            <div>
+              <h2 className="em-h2">{B.shortsTitle}</h2>
+              <p className="em-lede">{B.shortsLede}</p>
+            </div>
+            <a className="em-greenlink" href={lp.shorts.channelHref} target="_blank" rel="noopener noreferrer">{lp.shorts.channelLabel} <span aria-hidden="true">→</span></a>
+          </div>
+          <ShortsFour items={shortFour} />
         </div>
-      </Section>
+      </section>
+
+      <section className="em-sec em-sec--white em-quotes">
+        <div className="em-shell">
+          <figure className="em-feat">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {henry.photo && <img src={henry.photo} alt={`${henry.name}, ${henry.title}, ${henry.company}`} width={140} height={140} loading="lazy" decoding="async" />}
+            <div>
+              <blockquote>“{henry.quote}”</blockquote>
+              <figcaption><b>{henry.name}</b>, {henry.title}, {henry.company}</figcaption>
+            </div>
+          </figure>
+          <ul className="em-q4">
+            {lp.quoteIds.map((id) => {
+              const t = TESTIMONIALS.find((x) => x.id === id);
+              return t ? <li key={id}>“{t.quote}”</li> : null;
+            })}
+          </ul>
+        </div>
+      </section>
 
       {/* 12 First 30 days (replaces the thin four-step "How it works") */}
       <Section tone="deep" density="tight">
