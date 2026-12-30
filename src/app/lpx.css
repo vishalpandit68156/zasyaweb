@@ -1168,3 +1168,19 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
   .v3 .lpx--em .v3-section { padding-top: 64px; padding-bottom: 64px; }
   .v3 .lpx--em .v3-sechead .v3-h2 { font-size: 32px; }
 }
+
+/* Email page FAQ: heading left, hairline accordion right */
+.v3 .lpx--em .em-faq { background: #fff; padding: 96px 0; }
+.v3 .lpx--em .em-faq-in { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+.v3 .lpx--em .em-faq-head .em-h2 { margin: 0; max-width: 8em; }
+.v3 .lpx--em .em-faq-head p { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: var(--v3-acc-ink); }
+.v3 .lpx--em .em-faq-list { border-top: 1px solid #d5e3dc; }
+.v3 .lpx--em .em-faq-list details { border-bottom: 1px solid #d5e3dc; }
+.v3 .lpx--em .em-faq-list summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 14px 0; font: 600 17px/1.35 var(--v3-display); color: var(--em-ink, #06201a); }
+.v3 .lpx--em .em-faq-list summary::-webkit-details-marker { display: none; }
+.v3 .lpx--em .em-faq-list summary::after { content: '+'; font: 300 26px/1 var(--v3-sans); color: var(--v3-acc-ink); flex: none; }
+.v3 .lpx--em .em-faq-list details[open] summary::after { content: '\2212'; }
+.v3 .lpx--em .em-faq-list summary:focus-visible { outline: 2px solid var(--v3-acc-ink); outline-offset: 2px; }
+.v3 .lpx--em .em-faq-list details p { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: #35514a; max-width: 62ch; }
+@media (max-width: 1080px) { .v3 .lpx--em .em-faq-in { grid-template-columns: 1fr; gap: 32px; } }
+@media (max-width: 720px) { .v3 .lpx--em .em-faq { padding: 64px 0; } }

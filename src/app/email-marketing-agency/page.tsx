@@ -7,10 +7,9 @@ import { PosterVideo, ShortsFour } from '@/components/lpx/EmailBoardClient';
 import { EMAIL_AGENCY } from '@/data/emailAgency';
 import { LIFECYCLE_EMAIL } from '@/data/lifecycleEmail';
 import JsonLd from '@/components/JsonLd';
-import FAQSection from '@/components/FAQSection';
 import LifecycleForm from '@/components/LifecycleForm';
 import DeskChimeInline from '@/components/DeskChimeInline';
-import { Button, HairlineCell, HairlineGrid, Section, SectionHeader } from '@/components/v3';
+import { Button, Section, SectionHeader } from '@/components/v3';
 import { socialMeta } from '@/lib/seo';
 import { fetchLatestShorts } from '@/lib/youtube';
 import Reveal from '@/components/lpx/Reveal';
@@ -369,26 +368,23 @@ export default async function EmailMarketingAgencyPage() {
         </div>
       </Section>
 
-      {/* 13 Why us. The Klaviyo line is plain text: no badge, no tier. */}
-      <Section tone="light" density="tight">
-        <SectionHeader eyebrow={E.why.eyebrow} title={acc(E.headings.why)} titleMaxCh={26} />
-        <HairlineGrid cols={3}>
-          <HairlineCell>
-            <p className="v3-cell-body v3-cell-body--prose">{E.why.store}</p>
-          </HairlineCell>
-          <HairlineCell>
-            <p className="v3-cell-body v3-cell-body--prose">
-              {E.why.dialoncloud.text} <Link href={E.why.dialoncloud.href}>{E.why.dialoncloud.linkLabel}</Link>
-            </p>
-          </HairlineCell>
-          <HairlineCell>
-            <p className="v3-cell-body v3-cell-body--prose">{E.why.partner}</p>
-          </HairlineCell>
-        </HairlineGrid>
-      </Section>
-
       {/* 14 FAQ */}
-      <FAQSection faqs={[...E.faqs]} eyebrow="Before you ask" title={E.headings.faq} tone="tint" />
+      <section className="em-faq">
+        <div className="em-shell em-faq-in">
+          <div className="em-faq-head">
+            <h2 className="em-h2">{E.headings.faq}</h2>
+            <p>{E.why.partner}.</p>
+          </div>
+          <div className="em-faq-list">
+            {E.faqs.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 15 Closing CTA: the calendar, then the written free-audit form (kept from the old page) */}
       <Section tone="dark" id="start">
