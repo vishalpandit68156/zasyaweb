@@ -36,6 +36,7 @@ import { pageMeta, NOT_FOUND_META } from '@/lib/seo';
 import { serviceJsonLd } from '@/lib/serviceLd';
 import Reveal from '@/components/lpx/Reveal';
 import CodeHeroArt from '@/components/lpx/CodeHeroArt';
+import HologramHeroArt from '@/components/lpx/HologramHeroArt';
 import { ProblemIcon, StackLayers, WeeksSteps, ScopeRoadmap } from '@/components/lpx/Infographics';
 import './../../lpx.css';
 
@@ -767,7 +768,7 @@ export default async function ServiceOrPillarPage({ params }: Props) {
         h1MaxCh={22}
         meta={s.klaviyoBadge ? <StatusPill label="Klaviyo Partner Program" tone="accent" /> : undefined}
       >
-        {s.slug === 'custom-software-development' ? <CodeHeroArt /> : <ServiceArtwork variant={s.slug} />}
+        {s.slug === 'custom-software-development' ? <CodeHeroArt /> : s.slug === 'web-development' ? <HologramHeroArt /> : <ServiceArtwork variant={s.slug} />}
       </DetailHero>
 
       {band('problems')}

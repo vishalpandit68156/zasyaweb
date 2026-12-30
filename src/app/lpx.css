@@ -942,3 +942,10 @@ body:has(.lpx--svc) .v3 { --v3-shell: 1160px; --v3-gut: clamp(20px, 5vw, 48px); 
   .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) > :nth-child(4) { grid-column: 2 / span 2; }
   .v3 .lpx.lpx--svc .lpx-rel:has(> :nth-child(5):last-child) > :nth-child(5) { grid-column: 4 / span 2; }
 }
+
+/* Web-development hologram hero: SVG, no mask needed; planes breathe slowly */
+.lpx .lpx-holo svg { display: block; width: 100%; height: auto; animation: lpx-bob 9s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(16, 217, 163, 0.25)); }
+.lpx .lpx-holo .lpx-holo-planes { animation: lpx-holo-pulse 5s ease-in-out infinite; }
+@keyframes lpx-holo-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+@media (prefers-reduced-motion: reduce) { .lpx .lpx-holo svg, .lpx .lpx-holo .lpx-holo-planes { animation: none; } }
+.lpx .lpx-holo svg { -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 52%, #000 55%, transparent 100%); }
